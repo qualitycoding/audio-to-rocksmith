@@ -1,0 +1,24 @@
+{
+ "positive": {
+  "DLCBuilder.Domain.Tests/instrumental.xml": true,
+  "Rocksmith2014.Conversion.Tests/chordnotes.xml": true,
+  "Rocksmith2014.Conversion.Tests/instrumental.xml": true,
+  "Rocksmith2014.Conversion.Tests/instrumental_1level_chordsonly.xml": true,
+  "Rocksmith2014.Conversion.Tests/instrumental_1level_notesonly.xml": true,
+  "Rocksmith2014.DLCProject.Tests/instrumental.xml": true,
+  "Rocksmith2014.DLCProject.Tests/instrumental_capo.xml": true,
+  "Rocksmith2014.IntegrationTests/project/arr_bass_RS2.xml": true,
+  "Rocksmith2014.IntegrationTests/project/arr_lead_RS2.xml": true,
+  "Rocksmith2014.XML.Tests/instrumental.xml": true
+ },
+ "negative": {
+  "note without string": "rejected",
+  "note fret = 25": "rejected",
+  "note string = 6": "rejected",
+  "unknown element under song": "rejected",
+  "missing ebeats": "rejected",
+  "level without anchors": "rejected",
+  "phrase without name": "rejected",
+  "time not numeric": "rejected"
+ }
+}

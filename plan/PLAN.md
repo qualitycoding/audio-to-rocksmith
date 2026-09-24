@@ -1,6 +1,10 @@
 # PLAN — audio-to-rocksmith (v3: pure Python, no .NET)
 
-**Status: READY — G-000 passed 2026-09-24 (plan/GATE_LOG.md). Execution starts at S-001.**
+**Status: READY — G-000 passed 2026-09-24. S-001 complete (2026-09-24). Next: S-002.**
+
+S-001 outcome: research rounds 3–5 run (loop terminated clean at round 5); datasets verified; `tests/schema/instrumental.xsd`
+and `tests/fixtures/rsnet/integration_project.json` produced; D-006 (beat grid) and D-012 (benchmark) revised;
+T-017, T-066, T-073, T-074 re-specified. Deviations DEV-001, DEV-002 logged. See research/rounds/round-3.md.
 
 Accepted at G-000: Wwise as the sole proprietary dependency (A-010); pure-Python packaging via vendored MIT library
 plus ports (A-003); Python 3.11 only (A-013); flat DD in v1 (A-015).

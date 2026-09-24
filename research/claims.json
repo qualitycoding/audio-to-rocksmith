@@ -1,6 +1,7 @@
 {
  "generated": "2026-09-24",
  "confidence_levels": [
+  "refuted",
   "unverified",
   "single-source",
   "corroborated",
@@ -88,10 +89,10 @@
    "claim": "RS2014 instrumental XML requires ebeats, phrases, phraseIterations, sections, chordTemplates, levels (each with notes, chords, anchors, handShapes), tuning and arrangementProperties.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "unverified",
-   "source": "Rocksmith2014.XML InstrumentalArrangement type (to read in S-001)",
-   "evidence": null,
-   "notes": "Schema to be extracted from source in S-001 and fixture-tested in T-020."
+   "confidence": "verified",
+   "source": "Rocksmith2014.XML writers @ b87c9a3 + survey of 10 fixtures",
+   "evidence": "research/spikes/S9-instrumental-xsd/result.json",
+   "notes": "tests/schema/instrumental.xsd: 10/10 fixtures valid, 8/8 corruptions rejected."
   },
   {
    "id": "C-009",
@@ -168,10 +169,10 @@
    "claim": "librosa 0.11.0 beat_track provides beat times usable as an ebeat grid for steady-tempo material.",
    "kind": "computational",
    "load_bearing": true,
-   "confidence": "unverified",
+   "confidence": "refuted",
    "source": "librosa docs",
    "evidence": null,
-   "notes": "Verify on click-track fixture T-017; tempo drift handled by D-006."
+   "notes": "S10: raw beat_track beats lag onsets ~26 ms and miss the first beat; fails T-017. Replaced by C-031."
   },
   {
    "id": "C-018",
@@ -188,20 +189,20 @@
    "claim": "GuitarSet: 360 excerpts, 6 players (00\u201305), per-string JAMS note annotations, CC BY 4.0.",
    "kind": "computational",
    "load_bearing": true,
-   "confidence": "unverified",
-   "source": "Model knowledge; verify on Zenodo record in S-001",
-   "evidence": null,
-   "notes": "If licence or split differs, adjust D-012 at G-001 prep."
+   "confidence": "verified",
+   "source": "Zenodo 3371780 record page (licence, version, md5s); mirdata 1.1.0 index (360 = 6 \u00d7 60)",
+   "evidence": "research/spikes/S8-datasets/README.md",
+   "notes": "Two mis-timed excerpts in player 04 (issue #5) excluded by D-012."
   },
   {
    "id": "C-021",
    "claim": "Slakh2100 test split contains bass stems with aligned MIDI, CC BY 4.0.",
    "kind": "computational",
    "load_bearing": true,
-   "confidence": "unverified",
-   "source": "Model knowledge; verify in S-001",
-   "evidence": null,
-   "notes": "Synthetic bass; see R-006."
+   "confidence": "verified",
+   "source": "Zenodo 4599666 record page; slakh-utils splits/redux.json + README",
+   "evidence": "research/spikes/S8-datasets/README.md",
+   "notes": "Redux test split = 151 tracks; single 104.3 GB tarball."
   },
   {
    "id": "C-022",
@@ -281,6 +282,36 @@
    "confidence": "verified",
    "source": "Rocksmith2014.NET @ b87c9a3 tests/",
    "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt",
+   "notes": ""
+  },
+  {
+   "id": "C-030",
+   "claim": "The IntegrationTests reference package was built by DLC Builder v0.2.2 (package version 5.4, 2021-05-28) from Integration_Test.rs2dlc (PersistentID and MasterID match) with DD generated (lead 6 levels, bass 4).",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "toolkit.version + manifest in the package; rs2dlc project file",
+   "evidence": "research/rounds/round-3.md",
+   "notes": "Makes it a partial oracle: DD-dependent manifest fields and 2021-era generator behaviour may differ from the 2026 code being ported."
+  },
+  {
+   "id": "C-031",
+   "claim": "Beat grid strategy D (beat_track \u2192 onset snap \u00b140 ms \u2192 gap fill \u2192 end extrapolation) puts every true beat within 20 ms on five synthetic fixtures including \u00b14 % tempo drift.",
+   "kind": "computational",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Spike S10",
+   "evidence": "research/spikes/S10-beat-track/result_compare.json",
+   "notes": "Synthetic only; real-audio beat accuracy reported on GuitarSet in S-010."
+  },
+  {
+   "id": "C-032",
+   "claim": "GuitarSet v1.1.0 has two excerpts with all annotations shifted (04_BN3-154-E_comp +0.409 s, 04_Jazz1-200-B_comp +0.309 s).",
+   "kind": "computational",
+   "load_bearing": false,
+   "confidence": "verified",
+   "source": "marl/GuitarSet issue #5 (open)",
+   "evidence": "research/spikes/S8-datasets/README.md",
    "notes": ""
   }
  ]

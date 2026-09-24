@@ -1,0 +1,38 @@
+{
+ "click_120": {
+  "true_bpm": 120.0,
+  "est_bpm": 120.19,
+  "n_true": 60,
+  "n_est": 59,
+  "matched": 59,
+  "max_err_ms": 21.8,
+  "median_err_ms": 16.4,
+  "frac_within_20ms": 0.797,
+  "first_est_beat_s": 0.511,
+  "first_true_beat_s": 0.0
+ },
+ "riff_120": {
+  "true_bpm": 120.0,
+  "est_bpm": 120.19,
+  "n_true": 58,
+  "n_est": 58,
+  "matched": 58,
+  "max_err_ms": 35.7,
+  "median_err_ms": 26.4,
+  "frac_within_20ms": 0.121,
+  "first_est_beat_s": 0.511,
+  "first_true_beat_s": 0.5
+ },
+ "riff_97_offset": {
+  "true_bpm": 97.0,
+  "est_bpm": 97.51,
+  "n_true": 48,
+  "n_est": 47,
+  "matched": 47,
+  "max_err_ms": 36.9,
+  "median_err_ms": 28.5,
+  "frac_within_20ms": 0.0,
+  "first_est_beat_s": 0.395,
+  "first_true_beat_s": 0.37
+ }
+}

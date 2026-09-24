@@ -13,7 +13,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 uv pip install -r requirements.lock
 python -c "import basic_pitch, tensorflow, construct, cryptography, PIL; print(tensorflow.__version__)"   # expect 2.15.0
 ```
-Dev-only additions (S-004 adds them to `requirements-dev.lock`): pytest, pytest-timeout, hypothesis, pip-audit, matplotlib.
+Dev-only additions (S-004 adds them to `requirements-dev.lock`): pytest, pytest-timeout, hypothesis, pip-audit, matplotlib, lxml (XSD validation, T-020; lxml 5.3.0 used in spike S9).
 
 ## No .NET (v3)
 Nothing in build, test or runtime needs .NET. Rocksmith2014.NET is read as source (for porting) and its MIT test

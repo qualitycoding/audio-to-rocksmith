@@ -1,8 +1,8 @@
 # Test specification (NOT FROZEN)
 
 Status: specification only. Test code is written in S-003 against interface stubs, verified red, then frozen
-(`tests/FROZEN_MANIFEST.sha256` + CI hash check). C-002 (package entry list) is now verified (S5), so T-061's expected
-list is frozen in S-003 directly. C-008 and C-017 are still unverified; T-020 and T-017 depend on them.
+(`tests/FROZEN_MANIFEST.sha256` + CI hash check). C-002 (package entry list), C-008 (schema, S9) and C-031 (beat grid, S10) are verified, so
+T-061, T-020 and T-017 can be frozen in S-003 as written.
 
 Conventions: pytest; every test docstring cites `Req:`/`Claim:`/`Decision:` IDs; no network; fixtures generated
 deterministically by `tests/fixtures/make_fixtures.py` (seed 0) and hashed; tolerances stated in-line.
@@ -20,7 +20,7 @@ deterministically by `tests/fixtures/make_fixtures.py` (seed 0) and hashed; tole
 | T-014 | fretmap: infeasible chord (7 notes on 6 strings) → highest note dropped, count reported | D-008 |
 | T-015 | fretmap: capo=2 → no fret < 2 except none; open strings become capo fret | D-008 |
 | T-016 | fretmap: bass tuning E1 A1 D2 G2, 4 strings, notes map correctly | A-001 |
-| T-017 | beats.grid on 120 BPM click fixture: every beat within 20 ms of truth; downbeats every 4th beat | D-006, C-017 |
+| T-017 | beats.grid on the five S10 fixtures (click 120, riff 120, riff 97 offset, ramps 118→122 and 115→125): every true beat within 20 ms of an estimated beat; downbeats every 4th beat | D-006, C-031 |
 | T-018 | beats.grid with < 8 beats and no `--bpm` → exit 3; with `--bpm 100` → constant grid | D-006 |
 | T-019 | chords.group: onsets within 30 ms grouped; 31 ms apart not grouped | D-009 |
 | T-030 | clean: bass octave suppression removes the +12 ghost when overlap ≥ 70 % and weaker; keeps genuine octave doubles (overlap < 70 %) | D-007, C-006 |
@@ -47,12 +47,12 @@ deterministically by `tests/fixtures/make_fixtures.py` (seed 0) and hashed; tole
 | T-063 | Manifest JSON: DLC key, arrangement name, tuning, song length within 0.5 s of audio length | SC-2 |
 | T-064 | First and last note times in SNG within 1 ms of XML | SC-3 |
 | T-065 | Vendored reader/writer: parse → build is byte-identical for every oracle SNG (unpacked, packed_pc, packed_mac, instrumental) and every oracle PSARC; re-pack → re-parse gives identical content | C-022 |
-| T-066 | BNK writer reproduces `test.bnk` byte-for-byte from the parameters used by Rocksmith2014.NET's SoundBank tests | D-010 |
+| T-066 | BNK writer reproduces `audio/windows/song_integrationtest.bnk` from the IntegrationTests reference package byte-for-byte, given DLC key `IntegrationTest`, volume −0.2, the WEM id/size from that package; `test.bnk` is read-only: ported `readVolume`/`readFileId` return −8.0 and 1882293402 | D-010, C-030 |
 | T-067 | SNG oracle: `sng.from_xml(instrumental.xml)` equals `Song.parse(decrypt(instrumental.sng))` field-for-field, except `metadata.lastConversionDateTime` | D-016 |
 | T-068 | (CI job, Node) psarcjs opens an `a2rs`-written package, lists the same entries, and extracts a decrypted SNG byte-identical to `a2rs verify`'s | C-023 |
 | T-069 | Volume: pyloudnorm-based value equals the ported `LufsMeter` value within 0.1 on the BWV0573 fixture audio | D-019 |
-| T-073 | XBlock writer reproduces `test.xblock` (XML-canonicalised) from its recorded inputs | D-010 |
-| T-074 | Manifest JSON + HSAN for `integration_project.json` equal the IntegrationTests `test_p.psarc` entries, excluding fields listed as volatile in the test | D-010 |
+| T-073 | XBlock writer output for `integration_project.json` equals `gamexblocks/nsongs/integrationtest.xblock` in the reference package after XML canonicalisation | D-010, C-030 |
+| T-074 | Manifest JSON + HSAN for `integration_project.json`: identical key sets to the reference package entries (top level and all 71 attribute keys), and equal values for project-derived fields (names, sort values, year, DLC key, IDs, URNs, arrangement name/properties, tuning, song length). DD-dependent fields and conversion timestamps are excluded because the reference was built with DD by DLC Builder v0.2.2 in 2021 (C-030) | D-010 |
 
 ## Operational / security / performance
 | ID | Asserts |

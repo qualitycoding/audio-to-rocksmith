@@ -2,22 +2,23 @@
  "plan_version": 3,
  "updated_utc": "2026-09-24",
  "status": "READY",
- "awaiting": "S-001",
+ "awaiting": "S-002",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
-  "1": "rounds 1-2 complete (author); spikes S1-S3, S5-S6 committed",
+  "1": "research loop terminated at round 5 (clean round); spikes S1-S3, S5, S6, S8-S10 committed",
   "2": "tests specified, not frozen (S-003)",
   "3": "plan constructed; cold read pending (S-002)",
   "4": "author rounds 1 and 1b only; independent rounds pending (S-002)",
   "5": "pushed"
  },
  "research": {
-  "rounds": 2,
+  "rounds": 5,
   "claims": {
-   "verified": 15,
+   "verified": 21,
    "corroborated": 6,
-   "unverified": 5,
-   "single-source": 1
+   "single-source": 1,
+   "refuted": 1,
+   "unverified": 1
   }
  },
  "gates": {
@@ -28,5 +29,24 @@
   },
   "G-001": null,
   "G-002": null
+ },
+ "steps": {
+  "S-000": "done (G-000 proceed)",
+  "S-001": {
+   "status": "done",
+   "done_when": "met: only C-028 below corroborated among load-bearing claims; C-017 refuted and replaced by C-031",
+   "outputs": [
+    "tests/schema/instrumental.xsd",
+    "tests/fixtures/rsnet/integration_project.json",
+    "research/rounds/round-3.md",
+    "research/spikes/S8-datasets",
+    "research/spikes/S9-instrumental-xsd",
+    "research/spikes/S10-beat-track"
+   ],
+   "deviations": [
+    "DEV-001",
+    "DEV-002"
+   ]
+  }
  }
 }

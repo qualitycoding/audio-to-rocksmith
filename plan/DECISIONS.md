@@ -79,8 +79,17 @@ CPython 3.11; lock in `requirements.lock` generated from the S3 freeze; `setupto
 | minimum_note_length (ms) | 58 | 80 |
 Tuned values are written to `a2rs/params.json` with the tuning-split F1; the held-out split is evaluated **once** with the tuned values.
 
-## D-006 Beat grid
-librosa `beat_track` on the stem → beat times; bar numbers from `--time-signature` and first downbeat (`--first-beat` or first detected beat). If inter-beat-interval coefficient of variation > 0.08 → warn "unsteady tempo"; still emit (Rocksmith ebeats may vary). If fewer than 8 beats detected → fall back to constant grid at `--bpm` (required then; exit code 3 if absent).
+## D-006 Beat grid (revised in S-001 from spike S10)
+1. `librosa.beat.beat_track(hop_length=256)` → raw beats.
+2. Onsets: `librosa.onset.onset_detect(hop_length=128, backtrack=False)`.
+3. Snap every raw beat to the nearest onset within ±40 ms (else keep it).
+4. Fill gaps longer than 1.5 × median inter-beat interval (IBI) by linear interpolation between neighbours, then snap.
+5. Extrapolate at both ends with the local IBI (median of the first/last 4 intervals) until the signal edges, snapping each.
+6. Bar numbers from `--time-signature` and the first downbeat (`--first-beat`, else the first beat).
+Evidence: meets T-017 (all beats within 20 ms) on steady and ±4 % drifting synthetic fixtures (C-031); a global
+constant-tempo fit does not (fails at ±2 % drift). Unsteadiness warning: local IBI (5-beat median) varying by more
+than 8 % across the song → warn "unsteady tempo — check the beat grid" (IBI CV was useless: 0.013–0.025 at ±2–4 % drift).
+If fewer than 8 beats are detected → constant grid at `--bpm` (required then; exit code 3 if absent).
 
 ## D-007 Cleaning rules
 - Merge same-pitch events whose gap < 30 ms.
@@ -120,12 +129,22 @@ a2rs STEM --instrument {guitar,bass} [--tuning E] [--capo 0] [--max-fret 22|24]
 ```
 Exit codes: 0 ok; 2 bad input; 3 beat grid failure; 4 range failure; 5 no notes; 6 packaging failure (message carries codes 10–13); 7 quality proxy hard-fail (D-013).
 
-## D-012 Offline accuracy benchmark (development only)
-- Guitar: GuitarSet, mono mic audio. Tuning split players 00–04; held-out player 05 (60 excerpts).
-- Bass: Slakh2100 test split, bass stems (first 100 tracks by ID, sorted), rendered stems as provided.
-- Metric: `mir_eval.transcription.precision_recall_f1_overlap`, onset tolerance 50 ms, pitch tolerance 50 cents, `offset_ratio=None`; micro-average over all notes of the split.
-- Secondary (report-only): string/fret agreement on GuitarSet among correctly-matched notes.
+## D-012 Offline accuracy benchmark (development only; datasets verified in S-001, spike S8)
+- Guitar: **GuitarSet v1.1.0** (Zenodo 3371780, CC BY 4.0), `audio_mono-mic.zip` + `annotation.zip` (md5s in S8 README).
+  Tuning split: players 00–04 minus the two mis-timed excerpts `04_BN3-154-E_comp`, `04_Jazz1-200-B_comp` (298 excerpts).
+  Held-out: player 05, all 60 excerpts.
+- Bass: **Slakh2100-redux** (Zenodo 4599666, CC BY 4.0) **test split, all 151 tracks**; every source with
+  `inst_class == "Bass"` and `audio_rendered: true`; reference notes from that source's MIDI. Download is one 104.3 GB
+  tarball (outside the 10 h compute budget); stream-extract only `test/*/metadata.yaml`, the bass stems and their MIDI.
+  Slakh is used for evaluation only (no tuning on it), so there is no bass tuning split: bass uses the guitar-tuned
+  thresholds with the D-005 bass frequency range. Results are labelled "synthetic bass" (R-006).
+- Metric: `mir_eval.transcription.precision_recall_f1_overlap`, onset tolerance 50 ms, pitch tolerance 50 cents,
+  `offset_ratio=None`; micro-average over all notes of the split.
+- Report-only: string/fret agreement on GuitarSet among matched notes; **beat accuracy** of D-006 against GuitarSet
+  beat annotations (fraction of annotated beats within 20 ms and 70 ms).
 - Target (A-004): F1 ≥ 0.70 per instrument. Value recorded at G-001, not frozen.
+- Attribution (licence condition): cite Xi et al. 2018 and Manilow et al. 2019 with DOIs in README and in
+  `results/benchmark.json`.
 
 ## D-013 Runtime quality proxies (no ground truth at runtime)
 Computed per song and written to `report.json`:

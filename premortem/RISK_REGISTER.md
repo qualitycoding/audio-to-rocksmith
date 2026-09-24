@@ -9,7 +9,7 @@
 | R-005 | Held-out contamination | integrity | High | Low | S-010 | T-040 tuning-log check, G-001 burn rule | mitigated |
 | R-006 | Slakh bass is synthetic → overstates real bass accuracy | invalid assumption | Medium | High | C-021 | Report as synthetic in G-001; real bass stem in G-002 | residual |
 | R-007 | Real stems with effects/distortion transcribe poorly (F1 below target) | numerical validity | Medium | High | GuitarSet is clean acoustic | Documented limitation; `--review` mode; G-001 decision | residual |
-| R-008 | Beat tracking wrong on rubato/odd meter → chart drifts | technical | Medium | Med | C-017 | `--bpm/--first-beat/--time-signature` overrides; unsteady-tempo warning | residual |
+| R-008 | Beat tracking wrong on rubato/odd meter → chart drifts | technical | Medium | Med | C-017 refuted; C-031 synthetic only | Strategy D (local snap, handles ±4 % drift); local-IBI unsteadiness warning; overrides; GuitarSet beat metric (report-only) | residual |
 | R-009 | Frozen tests depend on still-unverified schema | integrity | High | Med | C-008 | Freeze only after S-001 extracts schema (S-003 depends on S-001 via S-002) | mitigated |
 | R-010 | Plaintext GitHub token pasted in chat is reused | security | Low | High | planning session | Revoke token; use a fine-grained, repo-scoped, short-expiry token | open (human) |
 | R-011 | Vendored pyrocksmith is unmaintained (last commit 2021); hidden format bug | supply chain | High | Low | C-022 | Vendored + pinned; T-065 bit-exact on real fixtures; S6 independent cross-read; R1 patch rule | mitigated |
@@ -17,3 +17,5 @@
 | R-013 | Flat-DD packages load but feel wrong / are rejected | technical | Medium | Low | C-028, A-015 | G-002 explicit flat-DD check; DD port listed as v2 candidate | residual |
 | R-014 | `cryptography` removes CFB from its old import path | supply chain | Medium | High | C-024 | Vendored patch imports from `hazmat.decrepit`; T-065 runs with `-W error` | mitigated |
 | R-015 | Port effort (≈3.2k F# lines) overruns | operational | Medium | Med | C-027 | Oracle-first, section-by-section porting (S-021 checkpoints per SNG section); v2 .NET design kept as fallback | residual |
+| R-016 | Slakh bass evaluation needs a 104.3 GB download | operational | Medium | High | C-021 | Stream-extract only test-split bass stems/MIDI/metadata; download time outside the compute budget; if impossible → evaluate bass on BabySlakh and label as indicative only (G-001 decides) | residual |
+| R-017 | Reference oracle package is a 2021 DLC Builder build with DD; the ported 2026 code may legitimately differ | technical | Medium | Med | C-030 | T-074 narrowed to key sets + project-derived values; T-066/T-073 exact only for DD-independent entries; mismatches explained from F# git history before any fix | mitigated |

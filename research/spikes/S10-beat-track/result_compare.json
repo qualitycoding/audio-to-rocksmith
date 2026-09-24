@@ -1,0 +1,152 @@
+{
+ "click_120": {
+  "A_raw": {
+   "n_est": 59,
+   "n_true": 60,
+   "max_err_ms": 510.8,
+   "median_err_ms": 16.4,
+   "frac_within_20ms": 0.783
+  },
+  "B_fit_snap": {
+   "n_est": 60,
+   "n_true": 60,
+   "max_err_ms": 17.0,
+   "median_err_ms": 4.7,
+   "frac_within_20ms": 1.0
+  },
+  "C_local_snap": {
+   "n_est": 59,
+   "n_true": 60,
+   "max_err_ms": 505.0,
+   "median_err_ms": 4.7,
+   "frac_within_20ms": 0.983
+  },
+  "D_hybrid": {
+   "n_est": 60,
+   "n_true": 60,
+   "max_err_ms": 7.5,
+   "median_err_ms": 4.7,
+   "frac_within_20ms": 1.0
+  }
+ },
+ "riff_120": {
+  "A_raw": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 35.7,
+   "median_err_ms": 26.4,
+   "frac_within_20ms": 0.121
+  },
+  "B_fit_snap": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 9.1,
+   "median_err_ms": 6.2,
+   "frac_within_20ms": 1.0
+  },
+  "C_local_snap": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 9.1,
+   "median_err_ms": 6.2,
+   "frac_within_20ms": 1.0
+  },
+  "D_hybrid": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 9.1,
+   "median_err_ms": 6.2,
+   "frac_within_20ms": 1.0
+  }
+ },
+ "riff_97_offset": {
+  "A_raw": {
+   "n_est": 47,
+   "n_true": 48,
+   "max_err_ms": 591.4,
+   "median_err_ms": 28.6,
+   "frac_within_20ms": 0.0
+  },
+  "B_fit_snap": {
+   "n_est": 48,
+   "n_true": 48,
+   "max_err_ms": 13.0,
+   "median_err_ms": 7.9,
+   "frac_within_20ms": 1.0
+  },
+  "C_local_snap": {
+   "n_est": 47,
+   "n_true": 48,
+   "max_err_ms": 608.8,
+   "median_err_ms": 7.9,
+   "frac_within_20ms": 0.979
+  },
+  "D_hybrid": {
+   "n_est": 48,
+   "n_true": 48,
+   "max_err_ms": 13.0,
+   "median_err_ms": 7.9,
+   "frac_within_20ms": 1.0
+  }
+ },
+ "ramp_118_122": {
+  "A_raw": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 21.0,
+   "median_err_ms": 15.9,
+   "frac_within_20ms": 0.931
+  },
+  "B_fit_snap": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 90.3,
+   "median_err_ms": 5.9,
+   "frac_within_20ms": 0.776
+  },
+  "C_local_snap": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 8.1,
+   "median_err_ms": 5.4,
+   "frac_within_20ms": 1.0
+  },
+  "D_hybrid": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 8.1,
+   "median_err_ms": 5.4,
+   "frac_within_20ms": 1.0
+  }
+ },
+ "ramp_115_125": {
+  "A_raw": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 20.7,
+   "median_err_ms": 14.3,
+   "frac_within_20ms": 0.948
+  },
+  "B_fit_snap": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 204.0,
+   "median_err_ms": 68.6,
+   "frac_within_20ms": 0.259
+  },
+  "C_local_snap": {
+   "n_est": 58,
+   "n_true": 58,
+   "max_err_ms": 8.1,
+   "median_err_ms": 4.8,
+   "frac_within_20ms": 1.0
+  },
+  "D_hybrid": {
+   "n_est": 60,
+   "n_true": 58,
+   "max_err_ms": 8.1,
+   "median_err_ms": 4.8,
+   "frac_within_20ms": 1.0
+  }
+ }
+}
