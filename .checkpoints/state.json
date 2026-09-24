@@ -1,10 +1,10 @@
 {
  "plan_version": 3,
  "updated_utc": "2026-09-24",
- "status": "BLOCKED",
- "awaiting": "G-000",
+ "status": "READY",
+ "awaiting": "S-001",
  "phases": {
-  "0": "intake defaults adopted; human answers pending (G-000)",
+  "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "rounds 1-2 complete (author); spikes S1-S3, S5-S6 committed",
   "2": "tests specified, not frozen (S-003)",
   "3": "plan constructed; cold read pending (S-002)",
@@ -21,7 +21,11 @@
   }
  },
  "gates": {
-  "G-000": null,
+  "G-000": {
+   "decision": "proceed",
+   "date": "2026-09-24",
+   "record": "plan/GATE_LOG.md"
+  },
   "G-001": null,
   "G-002": null
  }

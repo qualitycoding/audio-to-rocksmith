@@ -1,6 +1,6 @@
 # HANDOFF — audio-to-rocksmith (plan v3)
 
-**Status: BLOCKED — HUMAN DECISION REQUIRED at G-000.** Do not start S-001 until plan/GATE_LOG.md records G-000.
+**Status: READY — G-000 passed 2026-09-24 (plan/GATE_LOG.md). Start at S-001.**
 
 ## Purpose
 CLI that turns an isolated guitar or bass stem (WAV/FLAC/OGG) into a Rocksmith 2014 Remastered PC custom song (`*_p.psarc`).

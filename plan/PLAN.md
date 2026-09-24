@@ -1,12 +1,11 @@
 # PLAN — audio-to-rocksmith (v3: pure Python, no .NET)
 
-**Status: BLOCKED — HUMAN DECISION REQUIRED (G-000)**
+**Status: READY — G-000 passed 2026-09-24 (plan/GATE_LOG.md). Execution starts at S-001.**
 
-Decisions needed: (1) accept Wwise as the sole proprietary dependency (A-010); (2) accept the pure-Python packaging
-path — vendored MIT PSARC/SNG layer plus Python ports of Rocksmith2014.NET modules (A-003); (3) accept Python 3.11 only
-(A-013); (4) accept flat DD (single difficulty level) for v1 (A-015).
-Still incomplete by design (explicit steps): research round 3+ (S-001), independent pre-mortem and cold read (S-002),
-test freeze (S-003).
+Accepted at G-000: Wwise as the sole proprietary dependency (A-010); pure-Python packaging via vendored MIT library
+plus ports (A-003); Python 3.11 only (A-013); flat DD in v1 (A-015).
+Still to do before implementation proper (explicit steps, in order): research round 3+ (S-001), independent pre-mortem
+and cold read (S-002), test freeze (S-003).
 
 - Active profiles: software, computational
 - Claims: see research/claims.json (counts in .checkpoints/state.json)
