@@ -1,5 +1,5 @@
 {
- "generated": "2026-09-23",
+ "generated": "2026-09-24",
  "confidence_levels": [
   "unverified",
   "single-source",
@@ -18,40 +18,40 @@
    "claim": "PSARC TOC is AES-CFB encrypted; SNG payloads are AES-CTR encrypted (zlib-compressed entries).",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "corroborated",
-   "source": "Rocksmith2014.NET source @b87c9a3 (PSARC/Cryptography.fs L18; SNG/Cryptography.fs L34-36)",
-   "evidence": "research/spikes/S2-rs2014net-inspect/output.txt",
-   "notes": "Static inspection only; round-trip executed in S-021. v1 stated 'AES-CTR' for PSARC: corrected."
+   "confidence": "verified",
+   "source": "Rocksmith2014.NET source @b87c9a3 (PSARC/Cryptography.fs L18; SNG/Cryptography.fs L34-36); 0x0L/rocksmith crypto.py (second independent source)",
+   "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/result.json",
+   "notes": "Decrypting real PC and Mac SNGs and real PSARC TOCs with these modes succeeds (S5)."
   },
   {
    "id": "C-002",
    "claim": "A PC song PSARC contains per-arrangement SNG (not XML) plus manifest JSON, HSAN, XBlock, aggregate graph, BNK+WEM audio, DDS art.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "unverified",
-   "source": "Rocksmith2014.NET DLCProject/PackageBuilder.fs (not yet read in full)",
-   "evidence": null,
-   "notes": "Verify in S-021 by unpacking a built package and listing entries."
+   "confidence": "verified",
+   "source": "Real PC PSARCs from Rocksmith2014.NET tests, listed by the vendored reader",
+   "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/result.json",
+   "notes": "24-entry listings recorded; includes BNK x2, WEM x2, DDS x3, xblock, hsan, manifests, graph, flat x2, appid, toolkit.version, showlights."
   },
   {
    "id": "C-003",
    "claim": "Rocksmith2014.NET exposes PackageBuilder.buildPackages, DD Generator.generateForArrangement, PhraseGenerator, ArrangementChecker, DLCProject.save/load.",
    "kind": "software",
-   "load_bearing": true,
+   "load_bearing": false,
    "confidence": "corroborated",
    "source": "Rocksmith2014.NET source @b87c9a3",
    "evidence": "research/spikes/S2-rs2014net-inspect/output.txt",
-   "notes": "Signatures seen; not yet called. S-020 builds rs-pack against them."
+   "notes": "Signatures seen; not yet called. S-020 builds rs-pack against them. v3: Rocksmith2014.NET is port source + fixture origin only; not a runtime dependency."
   },
   {
    "id": "C-004",
    "claim": "Rocksmith2014.NET targets .NET 10 (net10.0) and is MIT licensed.",
    "kind": "software",
-   "load_bearing": true,
+   "load_bearing": false,
    "confidence": "verified",
    "source": "Rocksmith2014.NET @b87c9a3 fsproj + LICENSE",
    "evidence": "research/spikes/S2-rs2014net-inspect/output.txt",
-   "notes": ""
+   "notes": "v3: Rocksmith2014.NET is port source + fixture origin only; not a runtime dependency."
   },
   {
    "id": "C-005",
@@ -97,11 +97,11 @@
    "id": "C-009",
    "claim": "XML \u2192 SNG conversion is performed by Rocksmith2014.Conversion.XmlToSng.",
    "kind": "software",
-   "load_bearing": true,
+   "load_bearing": false,
    "confidence": "corroborated",
    "source": "Rocksmith2014.NET src/Rocksmith2014.Conversion/XmlToSng.fs exists",
    "evidence": "research/spikes/S2-rs2014net-inspect/output.txt",
-   "notes": "Called indirectly by buildPackages; confirm in S-020."
+   "notes": "Called indirectly by buildPackages; confirm in S-020. v3: Rocksmith2014.NET is port source + fixture origin only; not a runtime dependency."
   },
   {
    "id": "C-011",
@@ -151,7 +151,7 @@
    "confidence": "corroborated",
    "source": "Rocksmith2014.Audio/Wwise/WwiseFinder.fs @b87c9a3",
    "evidence": "research/spikes/S2-rs2014net-inspect/output.txt",
-   "notes": "Conversion not executed (Wwise not installable in sandbox). S-022."
+   "notes": "Conversion not executed (Wwise not installable in sandbox). S-022. v3: driver ported to Python (D-019)."
   },
   {
    "id": "C-016",
@@ -202,6 +202,86 @@
    "source": "Model knowledge; verify in S-001",
    "evidence": null,
    "notes": "Synthetic bass; see R-006."
+  },
+  {
+   "id": "C-022",
+   "claim": "0x0L/rocksmith @ d21b70b parses every real SNG and PSARC oracle fixture and rebuilds each SNG byte-identically; PSARC re-pack/re-parse preserves all content.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Spike S5 (py3.12 and py3.11 runs identical)",
+   "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/result.json",
+   "notes": "Fixtures are community-built (Rocksmith2014.NET/toolkit), not Ubisoft-built."
+  },
+  {
+   "id": "C-023",
+   "claim": "A PSARC written by the Python library is opened by an independent implementation (psarcjs 1.3.2), which extracts a decrypted SNG byte-identical to the reference archive's.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Spike S6",
+   "evidence": "research/spikes/S6-psarcjs-crosscheck/result.json",
+   "notes": "Not proof of game acceptance (G-002)."
+  },
+  {
+   "id": "C-024",
+   "claim": "cryptography 50.0.1 still exposes CFB in primitives (with a deprecation warning) and in hazmat.decrepit; the decrepit import works.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Sandbox import test 2026-09-24",
+   "evidence": "research/rounds/round-2.md",
+   "notes": "Motivates the single vendored patch (D-003)."
+  },
+  {
+   "id": "C-025",
+   "claim": "Pillow 12.3.0 writes DXT1 and DXT5 DDS files that it can re-open.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Sandbox test 2026-09-24",
+   "evidence": "research/rounds/round-2.md",
+   "notes": "Game acceptance of Pillow DXT1 output is checked at G-002; reference DDS entries can be compared in S-022."
+  },
+  {
+   "id": "C-026",
+   "claim": "No open-source WEM encoder exists: psarcjs's wemwriter.js is an unfinished experiment with hard-coded test paths; its conversion path uses Wwise WAAPI.",
+   "kind": "software",
+   "load_bearing": false,
+   "confidence": "corroborated",
+   "source": "psarcjs 1.3.2 dist/wemwriter.js, wem.js, waapi.js",
+   "evidence": "research/rounds/round-2.md",
+   "notes": "Keeps A-010 (Wwise) necessary."
+  },
+  {
+   "id": "C-027",
+   "claim": "Code to port from Rocksmith2014.NET @ b87c9a3: Conversion 1 118 F# lines (excl. vocals/SngToXml); SoundBank 412; Manifest 726; AggregateGraph 220; XBlock 109; ShowLightGenerator 165; Wwise 216; Volume 237.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "wc -l on pinned source",
+   "evidence": "research/rounds/round-2.md",
+   "notes": "\u22483.2k F# lines total; sizing input for S-021/S-022."
+  },
+  {
+   "id": "C-028",
+   "claim": "Rocksmith 2014 loads CDLC with a single difficulty level (flat DD).",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "unverified",
+   "source": "Community practice; the PSARC.Tests fixture has 1-level arrangements",
+   "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/result.json",
+   "notes": "Verified only at G-002."
+  },
+  {
+   "id": "C-029",
+   "claim": "Rocksmith2014.NET's MIT test suite supplies usable oracles: instrumental.xml+instrumental.sng pair, unpacked/packed SNGs, test.bnk, test.xblock, three PC PSARCs, a Wwise-produced WEM.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Rocksmith2014.NET @ b87c9a3 tests/",
+   "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt",
+   "notes": ""
   }
  ]
 }

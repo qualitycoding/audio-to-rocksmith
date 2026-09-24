@@ -13,3 +13,8 @@
 | SRC-SLAKH | Slakh2100 (Manilow et al., WASPAA 2019), Zenodo record | 1 | **Not yet opened** – S-001 |
 
 Note: madmom 0.16.1 was considered for beat tracking and rejected: its model files are CC BY-NC-SA (PyPI licence field) and its last release predates Python 3.11.
+| SRC-PYRS | github.com/0x0L/rocksmith @ d21b70b926fca00c7da1409e4ccd488fefac247d (MIT) | 1 (source) | Executed against real fixtures, spike S5 |
+| SRC-PSARCJS | npm psarcjs 1.3.2 (sandiz) | 1 (source) | Executed as independent reader, spike S6 |
+| SRC-RSNET-TESTS | Rocksmith2014.NET @ b87c9a3 `tests/` fixtures (MIT) | 1 | Hashed in S5 oracle list |
+| SRC-PILLOW | Pillow 12.3.0 DDS plugin | 1 | DXT1/DXT5 write+read test 2026-09-24 |
+

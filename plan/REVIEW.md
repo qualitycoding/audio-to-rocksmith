@@ -1,4 +1,4 @@
-# Review of plan v1 and summary of changes (v2)
+# Review log: v1 → v2 → v3
 
 Plan v1 (the pasted "Hardened TDD" output) was reviewed on 2026-09-23. This file records
 what was wrong and where each fix lives, so a reader can audit the revision.
@@ -26,3 +26,23 @@ New findings surfaced by the v2 spikes (not in v1 at all):
 - resampy 0.4.2 imports `pkg_resources`, absent from setuptools ≥ 81 → pin `setuptools<81` (C-012).
 - Synthetic bass test: basic-pitch emits octave-up false positives (precision 0.667, recall 1.0). → Bass octave-harmonic suppression step (D-007, T-030).
 - PSARC TOC uses AES-CFB, SNG uses AES-CTR (v1 said "AES-CTR" for PSARC). (C-001)
+
+## v3 (2026-09-24): remove .NET
+
+Request: achieve the goal without implementing in .NET.
+
+| # | Change | Where |
+|---|---|---|
+| V3-1 | PSARC/SNG byte layer = vendored 0x0L/rocksmith (MIT), verified bit-exact on real files (S5) and cross-read by psarcjs (S6) | D-003, S-020, T-065, T-068 |
+| V3-2 | `tools/rs-pack` (.NET 10 F#) deleted; replaced by Python ports of Rocksmith2014.NET modules, each with an oracle test from its MIT fixtures | D-010, D-016, D-019, S-021..S-024, T-066, T-067, T-069, T-073, T-074 |
+| V3-3 | Arrangement XML kept as canonical intermediate (not optional) so the instrumental.xml → instrumental.sng pair can test the converter | D-001, D-016 |
+| V3-4 | Phrase generator and DD generator not ported: simple phrases + flat DD (one level) in v1 | D-017, A-015 (G-000) |
+| V3-5 | ArrangementChecker replaced by a smaller explicit validator | D-018, T-026 |
+| V3-6 | CI WEM fixture = Rocksmith2014.NET's MIT `BWV0573_wwise.wem`; no developer-produced fixture needed | D-015 |
+| V3-7 | Volume handled as in the reference (manifest value from BS.1770 loudness), not by normalising audio | D-019, T-069 |
+| V3-8 | Steps renumbered: packaging S-020..S-024, then S-030..S-033; G-002 moves to after S-030 | PLAN.md, GATES.md |
+
+What v3 costs compared with v2: ≈3.2k F# lines to port (C-027) instead of calling them; no dynamic difficulty;
+a smaller pre-flight validator. What stays: Wwise (no open WEM encoder, C-026).
+Fallback if the port stalls: the v2 .NET path (commit 065504c on this branch) is still a valid design.
+

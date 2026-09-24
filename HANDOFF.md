@@ -1,4 +1,4 @@
-# HANDOFF — audio-to-rocksmith
+# HANDOFF — audio-to-rocksmith (plan v3)
 
 **Status: BLOCKED — HUMAN DECISION REQUIRED at G-000.** Do not start S-001 until plan/GATE_LOG.md records G-000.
 
@@ -9,17 +9,17 @@ CLI that turns an isolated guitar or bass stem (WAV/FLAC/OGG) into a Rocksmith 2
 software, computational (plan/PROFILE.md).
 
 ## Reading order
-1. plan/REVIEW.md — why v1 was replaced
+1. plan/REVIEW.md — why v1 was replaced and what v3 changed (no .NET)
 2. plan/PROFILE.md, plan/ASSUMPTIONS.md
 3. plan/DECISIONS.md — interfaces, algorithms, decision rules
-4. plan/PLAN.md — steps S-000..S-026
+4. plan/PLAN.md — steps S-000..S-033
 5. plan/GATES.md, plan/ENVIRONMENT.md, plan/TRACEABILITY.md
 6. tests/SPEC.md
 7. research/claims.json, research/SOURCES.md, research/rounds/, research/spikes/
 8. premortem/
 
 ## Environment
-plan/ENVIRONMENT.md. Python 3.11 + `requirements.lock`; .NET 10; Wwise (user-installed).
+plan/ENVIRONMENT.md. Python 3.11 + `requirements.lock`; Wwise (user-installed). No .NET anywhere (v3). Node 22 only for the CI cross-check job.
 
 ## Running the frozen suite
 Not yet frozen. After S-003: `pytest -q` and `sha256sum -c tests/FROZEN_MANIFEST.sha256`.

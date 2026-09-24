@@ -1,13 +1,14 @@
 # Question tree (status after round 1)
 
 - Q1 Packaging
-  - Q1.1 Which maintained library builds RS2014 PC packages headlessly? → Rocksmith2014.NET (C-003, C-004) ✅
-  - Q1.2 Exact PSARC entry list for a PC song (C-002) ⏳ S-021
+  - Q1.1 Which library builds RS2014 PC packages headlessly? → v2: Rocksmith2014.NET (.NET). v3: vendored 0x0L/rocksmith + Python ports (C-022, C-023, C-027) ✅
+  - Q1.2 Exact PSARC entry list for a PC song (C-002) ✅ S5
   - Q1.3 Exact instrumental XML schema (C-008) ⏳ S-001
-  - Q1.4 Can buildPackages run without the DLC Builder GUI? ⏳ S-020 (expected yes: library code)
+  - Q1.4 Can packaging be done without .NET? ✅ byte layer verified (S5/S6); asset generators ⏳ S-021/S-022 (oracle-tested)
+  - Q1.5 Does the game accept flat-DD, Python-built packages? ⏳ G-002 (C-028)
 - Q2 Audio
   - Q2.1 Any open-source WEM encoder? → none known; Wwise required (A-010, C-015) ✅ pending human acceptance
-  - Q2.2 Does Wwise conversion work under Wine on Linux in CI? ⏳ S-022 (D-015 fallback)
+  - Q2.2 Does Wwise conversion work under Wine on Linux? ⏳ S-023 (D-015 fallback)
 - Q3 Transcription
   - Q3.1 Installable, pinned environment → Py 3.11 lock (C-011, C-012) ✅
   - Q3.2 Accuracy on real guitar/bass (unknown outcome) ⏳ S-010 → G-001

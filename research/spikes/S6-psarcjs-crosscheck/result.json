@@ -1,0 +1,18 @@
+{
+ "reference": {
+  "ok": true,
+  "n_files": 24,
+  "lead_sng": {
+   "error": "TypeError: SNG is not a constructor"
+  },
+  "sha_of_decrypted_lead": "9acb0e2ace88659c"
+ },
+ "python_repacked": {
+  "ok": true,
+  "n_files": 24,
+  "lead_sng": {
+   "error": "TypeError: SNG is not a constructor"
+  },
+  "sha_of_decrypted_lead": "9acb0e2ace88659c"
+ }
+}

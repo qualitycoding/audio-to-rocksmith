@@ -1,17 +1,20 @@
 # Decisions, interfaces and decision rules
 
-## Architecture (D-001)
-Two components in one repo:
-1. `a2rs/` — Python 3.11 package + CLI `a2rs`: decode → transcribe → clean → beat grid → chords → fret map → arrangement XML → project JSON.
-2. `tools/rs-pack/` — .NET 10 F# console app referencing Rocksmith2014.NET (git submodule pinned at `b87c9a3a`): validate XML, generate phrases/DD, convert audio (Wwise), build PC PSARC, verify PSARC.
-
-Python calls `rs-pack` as a subprocess with a JSON job file; no in-process .NET interop.
+## Architecture (D-001) — v3: pure Python, no .NET
+One Python 3.11 package `a2rs` with CLI `a2rs`. No .NET runtime, SDK or submodule anywhere.
 
 ```
-stem.wav/flac/ogg ─▶ a2rs ─▶ work/<song>/{notes.json, arrangement.xml, project.json, notes.mid, pianoroll.png}
-                                 └──▶ rs-pack build project.json ─▶ out/<song>_p.psarc
-                                 └──▶ rs-pack verify out/<song>_p.psarc arrangement.xml
+stem.wav/flac/ogg
+  └─▶ a2rs: decode → transcribe → clean → beat grid → chords → fret map
+        └─▶ arrangement.xml (RS2014 instrumental schema; canonical, human-editable, EOF/DLC Builder compatible)
+              └─▶ a2rs.sng.from_xml  (Python port of Rocksmith2014.NET Conversion, D-016)
+                    └─▶ a2rs.package  (manifest/HSAN/XBlock/graph/BNK/DDS, D-010) + WEM (Wwise, D-019)
+                          └─▶ vendored pyrocksmith PSARC writer (D-003) ─▶ out/<song>_p.psarc
+  a2rs verify out/<song>_p.psarc work/<song>/arrangement.xml   (T-060..T-069)
 ```
+Why XML stays the canonical intermediate: (1) `--review` users edit it in existing tools; (2) the Rocksmith2014.NET
+MIT test suite contains an `instrumental.xml` → `instrumental.sng` pair, which makes the Python converter testable
+against a known-correct answer (T-067). Writing SNG straight from FretNotes would lose that oracle.
 
 ## Public interfaces (stubs raise NotImplementedError until implemented)
 
@@ -43,13 +46,25 @@ Serialized as `notes.json` with a `provenance` object (D-014).
 | `a2rs.chords.group` | `(events, window=0.030) -> list[list[NoteEvent]]` | onset clustering |
 | `a2rs.fretmap.solve` | `(groups, tuning, max_fret, capo=0, weights=DEFAULT) -> list[list[FretNote]]` | D-008 |
 | `a2rs.arrangement.build` | `(fretted, grid, tuning, meta) -> ET.Element` | D-009 |
-| `a2rs.project.write` | `(xml_path, audio_path, meta, out) -> Path` | job JSON for rs-pack |
+| `a2rs.arrangement.validate` | `(xml: ET.Element) -> list[Issue]` | D-018; errors block packaging |
+| `a2rs.sng.from_xml` | `(xml: ET.Element) -> construct Container` | D-016; output fed to vendored `Song.build` |
+| `a2rs.wwise.convert` | `(wav: Path, out_wem: Path, preview: bool) -> Path` | D-019 |
+| `a2rs.package.build` | `(xml_path, wem_main, wem_preview, meta, out_dir) -> Path` | D-010; returns `_p.psarc` path |
+| `a2rs.package.verify` | `(psarc: Path, xml: Path) -> VerifyReport` | T-060..T-069 |
 | `a2rs.cli.main` | `argv -> int` exit code | D-011 |
-| `rs-pack build <job.json>` | exit 0 + psarc path on stdout | D-010 |
-| `rs-pack verify <psarc> <xml>` | exit 0 iff checks in T-060..T-064 pass; JSON report on stdout | |
 
-## D-003 Packaging library
-Rocksmith2014.NET, not RSTK. Reasons: maintained (2026 commits), MIT, headless library API, cross-platform, DD/phrase/checker included (C-003, C-004). RSTK rejected: GUI-centric, Wwise 2013 (C-016).
+## D-003 Packaging library — v3
+Container and SNG binary layer: **0x0L/rocksmith @ d21b70b926fca00c7da1409e4ccd488fefac247d** (MIT, ~600 lines,
+`construct` + `cryptography`), **vendored** into `a2rs/_vendor/rocksmith/` with its LICENSE, not pip-installed from git.
+Evidence: parses and re-writes every real SNG/PSARC fixture byte-identically (S5, C-022); its PSARC output is read
+identically by an independent implementation, psarcjs (S6, C-023).
+Required patches, each recorded in `a2rs/_vendor/rocksmith/PATCHES.md`:
+1. `crypto.py`: import CFB from `cryptography.hazmat.decrepit.ciphers.modes`, falling back to the old path (C-024 note).
+2. No other behaviour changes. Any further patch needs a new oracle test first.
+Rocksmith2014.NET (MIT) is no longer a dependency. It is used in two ways only: as **source to port** (D-016, D-010, D-019),
+and as the origin of **oracle test fixtures** copied into `tests/fixtures/rsnet/` with its LICENSE and pinned by SHA-256
+(research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt).
+Rejected: RSTK (Windows GUI, Wwise 2013, C-016); Rocksmith2014.NET via .NET (dropped by request in v3; kept as fallback F1 in REVIEW.md).
 
 ## D-004 Python environment
 CPython 3.11; lock in `requirements.lock` generated from the S3 freeze; `setuptools<81` pinned (C-011, C-012).
@@ -80,13 +95,21 @@ States for a chord group = all assignments of its notes to **distinct** strings 
 - ebeats from D-006, measure numbers on downbeats.
 - Anchors: one anchor per phrase iteration at min fretted fret (≥1), width 4; new anchor whenever a note falls outside current anchor window.
 - Chords: chordTemplates deduplicated by (fret-tuple); handShapes span chord duration.
-- Phrases/sections: generated by Rocksmith2014.NET PhraseGenerator in rs-pack; COUNT and END phrases enforced.
-- Single max-difficulty level from Python; DD levels generated by Rocksmith2014.NET DD generator in rs-pack.
+- Phrases/sections (D-017): `COUNT` phrase at the first beat; `default` phrase iterations every 8 bars; `END` phrase one bar after the last note; one `riff` section per 16 bars, `noguitar` for bars with no notes. Names come from Rocksmith's fixed section list.
+- Difficulty (D-017): **flat DD** — exactly one level (difficulty 0) holding every note. No dynamic difficulty in v1.
 - Pitch bends: if |bend| ≥ 50 cents sustained ≥ 60 ms → bend technique (bend value in semitones, rounded to 0.5); else ignored.
 - Tone: single default clean tone per instrument.
 
-## D-010 rs-pack pipeline
-load job → XML load → ArrangementChecker (errors fail, warnings logged) → PhraseGenerator if no phrases → DD generator → Wwise conversion (main + 28 s preview starting at `--preview-start` or 30 % of length) → DLCProject → buildPackages(PC) → write `_p.psarc`. Exit codes: 0 ok, 10 checker error, 11 Wwise not found, 12 Wwise failed, 13 build failed.
+## D-010 Package pipeline (pure Python, `a2rs.package`)
+validate XML (D-018; errors → exit 10) → `sng.from_xml` → `Song.build` → WEM main + 28 s preview (D-019, or `--audio-wem`)
+→ generate: 2 BNKs (port of SoundBank.fs, 344+68 F# lines), per-arrangement manifest JSON + HSAN (port of
+Manifest/AttributesCreation.fs + Techniques.fs, 726 lines), XBlock (port of XBlock.fs, 109), aggregate graph (port of
+AggregateGraph/*.fs, 220), showlights XML (port of ShowLightGenerator.fs, 165 — both reference packages contain one), `appid.appid`, `toolkit.version`, the two static `rsenumerable_*.flat` resources (copied, MIT),
+album art DDS DXT1 at 64/128/256 px via Pillow (C-025) → vendored `PSARC(crypto=True).build_stream` with **raw** SNG
+bytes (it encrypts them itself; pre-encrypting double-encrypts, S5 note) → atomic write `out/<song>_p.psarc`.
+Entry names and layout must match the PC package listing recorded in S5 (C-002, T-061), i.e. the Rocksmith2014.NET-built
+`IntegrationTests/psarc/test_p.psarc` listing minus vocal/lyric entries. `songs/arr/*.xml` is omitted, as in that package.
+Exit codes: 0 ok, 10 validation error, 11 Wwise not found, 12 Wwise failed, 13 package build failed.
 
 ## D-011 CLI
 ```
@@ -95,7 +118,7 @@ a2rs STEM --instrument {guitar,bass} [--tuning E] [--capo 0] [--max-fret 22|24]
      [--artist A --title T --album B --year Y --art PNG] [--preview-start SEC]
      [--review] [--resume-from {transcribe,xml}] [--out DIR] [--work DIR] [--seed 0]
 ```
-Exit codes: 0 ok; 2 bad input; 3 beat grid failure; 4 range failure; 5 no notes; 6 rs-pack failure (propagates its code in the message); 7 quality proxy hard-fail (D-013).
+Exit codes: 0 ok; 2 bad input; 3 beat grid failure; 4 range failure; 5 no notes; 6 packaging failure (message carries codes 10–13); 7 quality proxy hard-fail (D-013).
 
 ## D-012 Offline accuracy benchmark (development only)
 - Guitar: GuitarSet, mono mic audio. Tuning split players 00–04; held-out player 05 (60 excerpts).
@@ -112,17 +135,50 @@ Computed per song and written to `report.json`:
 Warn → message + continue. Hard-fail → exit 7 unless `--force`. With `--review`, the tool stops after writing `notes.mid`, `arrangement.xml`, `pianoroll.png`; `--resume-from xml` continues from a user-edited XML (edited in any editor, e.g. EOF or DLC Builder).
 
 ## D-014 Provenance
-Every `notes.json`, `report.json` and benchmark result embeds: git commit, `requirements.lock` SHA-256, seed, all CLI parameters, UTC timestamp, hostname-free hardware string (`platform.machine()`, CPU count), `OMP_NUM_THREADS`, basic-pitch and rs-pack versions.
+Every `notes.json`, `report.json` and benchmark result embeds: git commit, `requirements.lock` SHA-256, seed, all CLI parameters, UTC timestamp, hostname-free hardware string (`platform.machine()`, CPU count), `OMP_NUM_THREADS`, basic-pitch version and vendored pyrocksmith commit.
 
 ## D-015 Wwise in CI
-CI (Linux) cannot run Wwise. rs-pack supports `--audio-wem PATH` to accept a pre-converted WEM; CI uses a small committed WEM fixture produced once on a developer machine at S-022 and recorded with its SHA-256. If S-022 fails on all hosts → fallback: rs-pack writes a `.rs2dlc` project for manual build in DLC Builder (C-014), and success criterion 1 is downgraded — requires human decision (BLOCKED).
+CI (Linux, no Wwise) uses `--audio-wem PATH`. The CI WEM fixture is `BWV0573_wwise.wem` from the Rocksmith2014.NET MIT
+test suite (sha256 91746e9c…, S5 oracle list), so no developer-produced fixture is needed. Real Wwise conversion is
+verified only on developer hosts (S-023). If Wwise conversion fails on every host → `--audio-wem` becomes the documented
+workflow (user converts audio in DLC Builder or Wwise themselves) and SC-1 is downgraded — human decision (BLOCKED).
+
+## D-016 SNG conversion (port)
+Port Rocksmith2014.NET `src/Rocksmith2014.Conversion/` (XmlToSng, XmlToSngNote, XmlToSngLevel, ConvertInstrumental,
+AccuData, NoteFlagFunctions, Utils — 1 118 F# lines at b87c9a3) to `a2rs/sng/`. Vocals conversion is out of scope.
+Correctness oracle (T-067): `from_xml(tests/fixtures/rsnet/instrumental.xml)` must equal
+`Song.parse(decrypt(tests/fixtures/rsnet/instrumental.sng))` field-for-field, excluding `metadata.lastConversionDateTime`.
+Floats compared exactly after float32 packing (the SNG stores float32). Port function by function; keep the F#
+function names in docstrings for traceability.
+
+## D-017 Phrases and flat DD
+Python-generated as in D-009. Rationale: Rocksmith2014.NET's PhraseGenerator and DD generator are not ported in v1
+(scope). Flat-DD packages are expected to load (C-028, unverified → G-002). Porting the DD generator is a v2 candidate.
+
+## D-018 Arrangement validator (replaces ArrangementChecker)
+Errors (block packaging): note fret not inside an active anchor window; chord references a missing template; two notes
+of a chord on one string; note outside [0, max_fret]; time not monotonically non-decreasing; missing COUNT/END phrase;
+phrase iteration with no phrase; section/phrase outside song length; ebeats not strictly increasing.
+Warnings (logged): sustain overlapping next note on same string; anchor width > 7; notes before first beat.
+
+## D-019 Wwise driver
+Port of Rocksmith2014.NET `Rocksmith2014.Audio/Wwise/Wwise.fs` + `WwiseFinder.fs` (216 lines): locate WwiseConsole
+(2019/2021/2022/2023; Windows `WWISEROOT`/Program Files, macOS /Applications/Audiokinetic, Linux via Wine prefix);
+extract the matching MIT template project (`wwise20XX.zip`, vendored into `a2rs/_vendor/wwise_templates/`); copy input WAV
+to `Originals/SFX/Audio.wav`; run `WwiseConsole generate-soundbank Template.wproj --platform Windows --language
+"English(US)" --no-decode --quiet` with an argument list (never a shell string); copy the WEM from `.cache/Windows/SFX`.
+Input WAV: 48 kHz 16-bit stereo (resampled with soundfile/resampy). Audio is **not** normalised. Instead, as in
+Rocksmith2014.NET `Volume.fs`, the song/preview volume written to the BNK/manifest is `round(−16 − L, 1)` where L is the
+BS.1770 integrated loudness of the file (0.0 if L is −∞); L is computed with pyloudnorm (added to the lock in S-004) and
+cross-checked against a port of `LufsMeter.fs` on one fixture (T-069).
 
 ## Decision rules for the implementer (if → then)
 | # | If | Then |
 |---|---|---|
-| R1 | rs-pack cannot build against pinned Rocksmith2014.NET | Try the nearest later upstream commit that builds; record in DEVIATIONS.md. If none within 10 commits → BLOCKED.md |
-| R2 | ArrangementChecker reports an error on generated XML | Fix generator; never suppress checker errors via IgnoredIssues |
-| R3 | T-060..T-064 pass but G-002 in-game load fails | Diff the package against a known-good reference built by DLC Builder from the same XML; fix; re-run G-002 |
+| R1 | A vendored-library behaviour looks wrong | Write an oracle test from a Rocksmith2014.NET fixture that shows it first; only then patch, and log in PATCHES.md + DEVIATIONS.md |
+| R2 | D-018 validator reports an error on generated XML | Fix the generator; never downgrade a validator error to a warning |
+| R3 | T-060..T-069 pass but G-002 in-game load fails | Build the same arrangement.xml in DLC Builder (GUI, manual); unpack both with the vendored reader; diff entry by entry; fix the differing generator; re-run G-002 |
+| R9 | T-067 (SNG oracle) fails | Bisect by SNG section (beats, phrases, …, levels, metadata); fix the port against the F# source; never edit the fixture |
 | R4 | Held-out F1 < 0.50 | G-001 decision: stop, or evaluate alternative model (research spike) |
 | R5 | 0.50 ≤ F1 < 0.70 | G-001 decision: ship with documented accuracy, or iterate |
 | R6 | F1 ≥ 0.70 | Record at G-001; proceed |

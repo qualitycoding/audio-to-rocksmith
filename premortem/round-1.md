@@ -26,3 +26,12 @@ Incident: held-out split was peeked at during tuning. → R-005. Mitigation: T-0
 - Security: local files only; T-002, T-053; Wwise invoked with arguments, no shell string.
 - Scale: basic-pitch CPU time in S3 ~ real time; 30-min budget has large margin (T-070 confirms).
 - Implementer misinterpretation: interfaces and exit codes fixed in DECISIONS.md; cold read in S-002.
+
+## Round 1b addendum (v3, same author — still not independent)
+The rs-pack scenarios above now apply to the Python packager (S-022). New failure stories considered:
+- Game crashes on a package whose SNG came from the ported converter, while all counts match → R-012; mitigated by the
+  field-for-field oracle (T-067) rather than count comparisons.
+- The vendored library silently mis-writes a field the fixtures never exercise → R-011; mitigated by bit-exact tests on
+  four SNGs with 1–13 levels, three PSARCs, and an independent reader (T-068).
+- Port drags on → R-015; oracle-first, per-section checkpoints; v2 .NET design kept as a documented fallback.
+

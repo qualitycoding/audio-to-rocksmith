@@ -1,0 +1,148 @@
+{
+ "pyrocksmith_commit": "d21b70b926fca00c7da1409e4ccd488fefac247d",
+ "rs2014net_commit": "b87c9a3afd31c40ade9685a9244e718e7581c0cb",
+ "checks": {
+  "unpacked.sng parse+rebuild": {
+   "ok": true,
+   "bytes": 47948,
+   "levels": 12,
+   "notes_max_level": 27,
+   "rebuild_identical": true,
+   "first_diff_offset": null
+  },
+  "packed_pc.sng decrypt+parse": {
+   "ok": true,
+   "decrypted_bytes": 47948,
+   "levels": 12,
+   "rebuild_identical": true
+  },
+  "packed_mac.sng decrypt+parse": {
+   "ok": true,
+   "decrypted_bytes": 47948,
+   "levels": 12,
+   "rebuild_identical": true
+  },
+  "instrumental.sng (Conversion tests) decrypt+parse": {
+   "ok": true,
+   "decrypted_bytes": 51097,
+   "levels": 13,
+   "rebuild_identical": true
+  },
+  "IntegrationTests test_p.psarc": {
+   "ok": true,
+   "bytes": 1412255,
+   "n_entries": 24,
+   "entries": [
+    "appid.appid",
+    "assets/ui/lyrics/integrationtest/lyrics_integrationtest.dds",
+    "audio/windows/1349014072.wem",
+    "audio/windows/1572044179.wem",
+    "audio/windows/song_integrationtest.bnk",
+    "audio/windows/song_integrationtest_preview.bnk",
+    "flatmodels/rs/rsenumerable_root.flat",
+    "flatmodels/rs/rsenumerable_song.flat",
+    "gamexblocks/nsongs/integrationtest.xblock",
+    "gfxassets/album_art/album_integrationtest_128.dds",
+    "gfxassets/album_art/album_integrationtest_256.dds",
+    "gfxassets/album_art/album_integrationtest_64.dds",
+    "integrationtest_aggregategraph.nt",
+    "manifests/songs_dlc_integrationtest/integrationtest_bass.json",
+    "manifests/songs_dlc_integrationtest/integrationtest_jvocals.json",
+    "manifests/songs_dlc_integrationtest/integrationtest_lead.json",
+    "manifests/songs_dlc_integrationtest/integrationtest_vocals.json",
+    "manifests/songs_dlc_integrationtest/songs_dlc_integrationtest.hsan",
+    "songs/arr/integrationtest_showlights.xml",
+    "songs/bin/generic/integrationtest_bass.sng",
+    "songs/bin/generic/integrationtest_jvocals.sng",
+    "songs/bin/generic/integrationtest_lead.sng",
+    "songs/bin/generic/integrationtest_vocals.sng",
+    "toolkit.version"
+   ],
+   "sng": {
+    "songs/bin/generic/integrationtest_lead.sng": {
+     "levels": 6,
+     "max_level_notes": 7,
+     "rebuild_identical": true
+    },
+    "songs/bin/generic/integrationtest_bass.sng": {
+     "levels": 4,
+     "max_level_notes": 7,
+     "rebuild_identical": true
+    },
+    "songs/bin/generic/integrationtest_vocals.sng": {
+     "levels": 0,
+     "max_level_notes": 0,
+     "rebuild_identical": true
+    },
+    "songs/bin/generic/integrationtest_jvocals.sng": {
+     "levels": 0,
+     "max_level_notes": 0,
+     "rebuild_identical": true
+    }
+   },
+   "repack_reparse_equal": true,
+   "repacked_bytes": 1395350
+  },
+  "PSARC.Tests test_p.psarc": {
+   "ok": true,
+   "bytes": 273754,
+   "n_entries": 24,
+   "entries": [
+    "appid.appid",
+    "audio/windows/2099943411.wem",
+    "audio/windows/712259940.wem",
+    "audio/windows/song_testtest.bnk",
+    "audio/windows/song_testtest_preview.bnk",
+    "flatmodels/rs/rsenumerable_root.flat",
+    "flatmodels/rs/rsenumerable_song.flat",
+    "gamexblocks/nsongs/testtest.xblock",
+    "gfxassets/album_art/album_testtest_128.dds",
+    "gfxassets/album_art/album_testtest_256.dds",
+    "gfxassets/album_art/album_testtest_64.dds",
+    "manifests/songs_dlc_testtest/songs_dlc_testtest.hsan",
+    "manifests/songs_dlc_testtest/testtest_lead.json",
+    "manifests/songs_dlc_testtest/testtest_rhythm.json",
+    "manifests/songs_dlc_testtest/testtest_vocals.json",
+    "songs/arr/testtest_lead.xml",
+    "songs/arr/testtest_rhythm.xml",
+    "songs/arr/testtest_showlights.xml",
+    "songs/arr/testtest_vocals.xml",
+    "songs/bin/generic/testtest_lead.sng",
+    "songs/bin/generic/testtest_rhythm.sng",
+    "songs/bin/generic/testtest_vocals.sng",
+    "testtest_aggregategraph.nt",
+    "toolkit.version"
+   ],
+   "sng": {
+    "songs/bin/generic/testtest_lead.sng": {
+     "levels": 1,
+     "max_level_notes": 8,
+     "rebuild_identical": true
+    },
+    "songs/bin/generic/testtest_rhythm.sng": {
+     "levels": 1,
+     "max_level_notes": 17,
+     "rebuild_identical": true
+    },
+    "songs/bin/generic/testtest_vocals.sng": {
+     "levels": 0,
+     "max_level_notes": 0,
+     "rebuild_identical": true
+    }
+   },
+   "repack_reparse_equal": true,
+   "repacked_bytes": 273708
+  },
+  "PSARC.Tests partially_compressed_test_p.psarc": {
+   "ok": true,
+   "bytes": 787113,
+   "n_entries": 1,
+   "entries": [
+    "BWV0573_vorbis.ogg"
+   ],
+   "sng": {},
+   "repack_reparse_equal": true,
+   "repacked_bytes": 781872
+  }
+ }
+}
