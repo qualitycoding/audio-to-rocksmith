@@ -292,3 +292,289 @@ Nothing was executed and nothing in the repo was edited. I searched the repo bef
 ## For the main session (from memory)
 
 The undefined protocol terms (Phase 4, Test Challenge Rule, "Fable (Mythos)", tiers) are probably defined in the user's planning protocol in the qualitycoding/skills repo (from memory). Not verified. If it is attached, CR-004, CR-005 and CR-006 may partly resolve.
+
+
+---
+
+# Cold read — pass 2 (S-002, against commit 28fb673)
+
+Run 2026-12-03 by a fresh-context Sonnet agent. Recorded verbatim.
+
+# Dry-run report (S-004 onward) on `review/plan-v3` @ 28fb673
+
+**Method.** I read HANDOFF.md, then PROTOCOL, REVIEW, PROFILE, ASSUMPTIONS, DECISIONS, PLAN, GATES, ENVIRONMENT, TRACEABILITY, GATE_LOG, MECHANICAL_CHECK, DEVIATIONS, tests/SPEC.md, state.json, claims.json, RISK_REGISTER, and the S5, S8, S10 and S11 spike READMEs.
+
+To check the plan's assumptions I also did the following in the scratchpad (no repo edits):
+- Cloned Rocksmith2014.NET @ b87c9a3 and inspected its fixtures, `.fsproj` files, `RandomGenerator`, `SoundBank.fs`, `PackageBuilder.fs` and `Volume.fs`.
+- Parsed the BWV0573 WAV and WEM headers.
+- Tested outbound network access: GitHub, PyPI, npm and Zenodo respond. `api.nuget.org`, `builds.dotnet.microsoft.com` and `dot.net` do not.
+- Measured the sandbox: 2 cores, 7 GB RAM, 60 GB free disk.
+- Ran the structural parts of the D-018 rules against the four upstream XML fixtures.
+- Ran one web search on the GitHub macOS runner schedule.
+
+Only items I could not resolve by reading the repo are listed. I read COLD_READ.md only after finishing my own pass.
+
+## General
+
+- **CR-201 [major] (human) CI and push capability is unproven.**
+  - Evidence: S-003 `freeze.yml`, S-004 `ci.yml`, S-024 `crosscheck.yml`, T-054 and T-068 all need pushed workflows and readable Actions results. PROTOCOL "Credentials" says only "the session's configured git remote".
+  - Pushing `.github/workflows/*` normally needs a token with the `workflow` scope, and nothing says the session has one.
+  - Reading A: push and poll with `gh`. Reading B: CI-dependent "done when" clauses are unreachable and need human help.
+
+- **CR-202 [minor] Contradictions between files.**
+  - `state.json` `steps.S-000` is a bare string. The PROTOCOL checkpoint schema is an object. `freeze`, `env`, `oracle`, `benchmark`, `premortem` and `coldread` keys are absent, and `steps` stops at S-005.
+  - `state.json` `phases.1` says "research loop terminated at round 5 (clean round)". DEV-003 says that round was invalid, and `research.rounds` is 3.
+  - `state.json` claim counts (corroborated 11, single-source 2) differ from `claims.json` (10 and 3).
+  - S-001 "done when: only C-028 …" is false for C-037, which is also load-bearing and unverified.
+  - RISK_REGISTER R-012 says "13-level real SNG". PLAN S-005 and C-029 say the XML has 12 levels.
+  - The last two sentences of PROTOCOL "Human hand-off" are a duplicated, garbled fragment ("enabler (the human chooses…").
+  - There is also a minor mismatch with PLAN S-001 "Done when" wording.
+
+- **CR-203 [minor] The `plan-frozen` tag has no owner.** PROTOCOL says `impl/main` is created "from the commit tagged `plan-frozen` after S-002 passes". No step, HANDOFF line or output creates that tag, and `git tag` is empty. Who tags, and on which commit?
+
+- **CR-204 [major] Frozen tests call APIs that D-002 does not declare, and the halt rule forbids touching public interfaces.**
+  - T-067 needs a "per-section comparison API". It appears nowhere else.
+  - T-024 needs an XML-to-`FretNote` reader for the `--resume-from xml` run.
+  - T-066 and T-077 need a BNK parser, for "output parses" and the DIDX file ID.
+  - The two `Meta`-derived helpers are also unnamed.
+  - HANDOFF says to halt on "a public interface". Reading A: these are public, so BLOCKED. Reading B: they are test helpers, so invent them.
+
+- **CR-205 [minor] "Binaries are never committed" (PROTOCOL) conflicts with committed binaries.**
+  - S-005 commits `.psarc`, `.wem`, `.ogg`, `.wav` and `.flac` fixtures.
+  - SPEC says generated fixtures are "committed and hashed". That would include a 20-minute WAV (T-002), a 12-minute fixture (T-028) and a 4-minute fixture (T-070), each tens of MB.
+  - Reading A: commit them all. Reading B: generate at test time and hash only the generator.
+
+- **CR-206 [minor] (human) Assets with unverified redistribution rights are committed before any decision.**
+  - D-022 flags `rsenumerable_*.flat`, the `wwise20xx.zip` factory `.wwu` files, and BWV0573 (no stated provenance) "for the human".
+  - S-005 commits all of them with no gate in between. A-019 (repo licence) is also still unanswered, since the G-000 re-decision did not cover it.
+
+## S-002
+
+- **CR-207 [minor] Independent-round count is inconsistent.**
+  - `state.json` says "independent round 1 done".
+  - RISK_REGISTER and `round-2-independent.md` call the same review "rounds 2–3".
+  - PLAN says "continuing after round-2-independent.md, max 5 counted from the first independent round".
+  - Does the file count as 1 or 2 toward the cap of 5?
+
+## S-004
+
+- **CR-208 [major] The CI matrix names retired runners.**
+  - S-004 specifies `macos-13` x86-64 and `macos-14`. GitHub's changelog dated 2025-09-19 announced the macos-13 image closing in December 2025. The search also surfaced a macos-14 retirement changelog dated 2026-10-01.
+  - Today is 2026-12-03, so these labels likely fail to schedule.
+  - "Done when: green on every OS that resolves" does not say whether an unschedulable runner means unsupported or a matrix edit.
+
+- **CR-209 [minor] Locks and `results/env.json` are under-specified.**
+  - The sandbox is Linux only. The plan does not say whether `win` and `mac` locks come from `uv pip compile --python-platform …` or from CI.
+  - `requirements-bench.lock` (librosa, soundfile) is compiled separately and could resolve differently from the runtime lock it is installed beside. Compile it with the runtime lock as a constraint?
+  - `results/env.json` is produced by three CI runners. Nothing says how it reaches the repo.
+
+## S-005
+
+- **CR-210 [blocking] (human) S-005 cannot run in the stated environment.**
+  - The .NET SDK and NuGet hosts are not reachable here. Rocksmith2014.NET targets net10.0 and needs NuGet packages (Magick.NET, NAudio, FSharp.*).
+  - S-005's own on-failure rule is BLOCKED(human). S-003 depends on S-005, and every step from S-011 on depends on S-003, so S-004 is the only step that can complete.
+  - The F# generator `tools/gen_oracles/` must also be written without ever being compiled.
+  - Resolution needed: a human-run window, or the plan states that execution halts after S-004.
+
+- **CR-211 [major] (human) The S-005 fallback "option (b) of the G-000 re-decision (structural oracles)" is undefined.**
+  - GATE_LOG records only the chosen answers, not the options. PLAN's header no longer lists them.
+  - If nobody can run .NET, the implementer cannot know what (b) means, what T-066, T-067, T-073 and T-074 become, or what to freeze.
+
+- **CR-212 [minor] `global.json` does not exist upstream.** D-020, S-005 and A-018 say "SDK version from Rocksmith2014.NET `global.json`". At b87c9a3 there is no `global.json`. Only `<TargetFramework>net10.0</TargetFramework>` exists. Reading A: any .NET 10 SDK. Reading B: pin an exact version and record it.
+
+- **CR-213 [minor] S-005 step 1 paths are shorthand that does not match upstream.**
+  - "Preserving the upstream relative path" is the stated rule. The listed names differ from the real layout:
+    - `IntegrationTests/psarc/test_p.psarc` is really `tests/Rocksmith2014.IntegrationTests/psarc/...`.
+    - `Audio.Tests/` is really `Rocksmith2014.Audio.Tests/`.
+    - `res/rsenumerable_*.flat` is really `src/Rocksmith2014.DLCProject/res/` (under `src`, not `tests`).
+    - `wwise20xx.zip` is really `src/Rocksmith2014.Audio/Wwise/`.
+    - `test.bnk` exists only in `Rocksmith2014.DLCProject.Tests/`.
+  - `instrumental_capo.xml` exists upstream and is not listed.
+  - It is unclear whether the root is `tests/` or the repo, and whether `src/` files keep the `src/` prefix.
+
+- **CR-214 [minor] D-020 leaves the oracle set open.**
+  - The number and names of the hand-built cases and the project-JSON schema are not given.
+  - The phrase "100+ phrase iterations avoided" is garbled.
+  - `ids.json` must be "parsed from the output", but no BNK or manifest parser exists in the generator.
+  - Preview WEM and cover art inputs per case are not named.
+
+## S-003
+
+- **CR-215 [major] The FROZEN header cannot be built as specified.**
+  - SPEC: the first line is `# FROZEN <sha256-of-manifest-at-freeze>`. S-003 says every test file is also hashed into `FROZEN_MANIFEST.sha256`.
+  - The header content depends on the manifest hash, and the manifest hash depends on the header content. This is circular.
+  - Reading A: hash the files excluding the header line. Reading B: use a placeholder hash or a hash of the plan commit.
+
+- **CR-216 [major] Frozen tests need schemas and interfaces that are never defined.**
+  - Field names for provenance (D-014, T-072), `notes.json` and `report.json` (T-027 `lead_in`, group histogram, quality proxies).
+  - The `params.json` `tuning_log` entry format, and the `results/final_runs.json` and `benchmark.json` keys (T-040, T-041, T-043).
+  - The `scripts/benchmark.py` interface the T-040 test would invoke. Only `--final` is named.
+  - S-003 writes these tests before S-010 and S-011 define the formats.
+
+- **CR-217 [major] `Project`, `ArrangementInput(xml, tone)` and the project-level generators are undefined.**
+  - D-002 gives `Project = Meta + list of ArrangementInput + WEM paths + volumes`. The tone type, volume fields, preview fields and the project-JSON schema are not given.
+  - The return types and arguments of `xblock.create`, `manifest.create`, `hsan.create`, `graph.create` and `showlights.create` are not given either. The tests that call them (T-066, T-073, T-074) are frozen in S-003.
+
+- **CR-218 [minor] Two sources of truth for transcription limits.**
+  - `TranscribeParams` requires `minimum_frequency` and `maximum_frequency`. D-005 says the frequency range is derived at runtime and not stored.
+  - `minimum_note_length_ms` is tuned in `params.json`. D-007 drops events shorter than "the instrument minimum (D-005)", and `clean.run` has no `params` argument.
+  - Which value does cleaning use after tuning?
+
+## S-011
+
+- **CR-219 [major] "Done when: those tests green" cannot hold for tests that span steps.**
+  - T-053 is one frozen test with parts in S-011 (metadata and key), S-019 (XML bomb, cache), S-024 (512 MB cap) and S-032 ("full run").
+  - T-072 spans S-011 and S-018.
+  - Unless the tests are split into separately named cases (not stated), S-011 cannot be green.
+
+- **CR-220 [minor] The truncated-FLAC detection rule is missing.** T-002 requires `InputError` for truncated FLAC, but libsndfile often returns the partial audio. Reading A: any decode error. Reading B: compare the header-declared frame count with the decoded frames.
+
+- **CR-221 [minor] Provenance values have no source when installed from a wheel.** D-014 wants the git commit and the `requirements-<os>.lock` SHA-256. A wheel has neither. What value is recorded, and what does T-072 accept?
+
+## S-012
+
+- **CR-222 [major] The bass octave rule can be disabled by D-007 but is asserted by frozen tests.**
+  - D-007: if suppression does not raise bass T-023 F1, "the rule is disabled and logged in DEVIATIONS.md".
+  - T-030 asserts the suppression behaviour. S-012 "On failure" says T-030 failing means BLOCKED.
+  - C-006 gives bass precision 0.667 without suppression, so bass T-023 (F1 ≥ 0.85) is also at risk.
+  - Reading A: disable by default, which makes T-030 fail. Reading B: keep the function and its test, and default it off in the pipeline only.
+
+- **CR-223 [major] `bend_cents` has no time base.**
+  - `NoteEvent.bend_cents` is a "sampled pitch-bend track" with no sampling interval. D-009 requires "|bend| ≥ 50 cents sustained ≥ 60 ms" and `bendValues.time`.
+  - Reading A: basic-pitch frame hop (256/22050 s). Reading B: resampled to a fixed rate.
+  - The bend reference (nominal pitch versus note mean) is also unspecified. It is also unspecified what the D-007 merge rule does with two bend tracks.
+
+- **CR-224 [major] There is no channel for "warning only".** T-032 asserts "5 % → warning only" from `clean.run`. `CleanResult(events, tuning, dropped, dropped_fraction)` has no warnings field, and D-013 only says "printed prominently". A test cannot observe a warning without a defined mechanism (logging, `warnings.warn`, stderr or a returned field).
+
+## S-013
+
+- **CR-225 [major] "`--bpm` forced" is ambiguous.**
+  - D-006 step 1 says `start_bpm=bpm` with high `tightness`, and also that the grid is "built from it". T-018 says "forced tempo".
+  - Reading A: a constant grid at the given BPM, phase-locked to the first onset or `--first-beat`. Reading B: `beat_track` with a strong prior, then the snap, fill and extrapolate steps.
+  - What T-018 asserts (IBI within what tolerance?) is undefined. It matters for A-009 ("always overrides").
+
+- **CR-226 [major] D-006a's lead-in formula cancels itself.**
+  - The rule computes `lead_in = ceil_beat(first_downbeat + bar − t0)` and then shifts events and beats by `lead_in`. The first downbeat shifts too, so `t0 − first_downbeat` is unchanged and COUNT still contains the note.
+  - It does not say whether ebeats are created inside the padded region, or how the first beat and downbeat are chosen. T-027 asserts "COUNT contains no note".
+
+- **CR-227 [minor] Sample rate for beat tracking is unspecified.** `beats.grid(audio, sr, …)` receives the original rate. The spikes (S10) used 22.05 kHz with `hop_length` 256 and 128. At 44.1 or 48 kHz the same hop lengths give different time resolution, and the 20 ms test margin was shown only at 22.05 kHz. Resample or not?
+
+## S-014
+
+- **CR-228 [minor] Chain clustering has no cap.** D-009b chains onsets while each gap ≤ 30 ms, with no limit on total spread or group size. Only the strum extension is bounded (80 ms). A fast legato run could form one cluster of more than 6 notes, with the overflow silently dropped by D-008. Reading A: unbounded. Reading B: chain spread also capped at `strum_max`.
+
+## S-016
+
+- **CR-229 [major] The D-008 cost function has undefined corners, and T-013 compares exact costs.**
+  - `string_jumps` is "rounded to integer". Python's `round()` rounds half to even, and half-up differs at .5 means.
+  - The first group has no previous group, so is its transition cost 0?
+  - The centroid is "carried from the previous group", but what if there is no previous fretted group?
+  - Which notes enter the mean string index: all notes, or only fretted ones?
+
+## S-010
+
+- **CR-230 [major] What the benchmark measures is undefined.**
+  - D-012 evaluates "note F1" on the pipeline, but not at which stage: raw `basic_pitch` notes, after `clean.run`, or after fretmap drops.
+  - `clean` applies a runtime-derived frequency range, the minimum duration and octave suppression.
+  - For Slakh bass, notes below E1 or from 5-string basses would be dropped before scoring if cleaned.
+  - Which tuning, capo and `--max-fret` apply is also unstated.
+  - The result feeds G-001 and SC-4.
+
+- **CR-231 [minor] (human) The compute budget is defined for hardware this environment does not have.**
+  - D-012's 10 h budget assumes a 4-core x86-64 CPU with 16 GB. The sandbox has 2 cores and 7 GB.
+  - The reduce-the-grid fallback does not help if inference dominates.
+  - The 104.3 GB Slakh tarball cannot be resumed once streaming starts. A background command is capped at 2 h.
+  - It is unclear what happens if the stream does not finish in the allowed window.
+
+- **CR-232 [minor] T-042 counts do not match the stated exclusions.** GuitarSet "processed + excluded = 358" holds only if the two mis-timed excerpts are removed before counting. D-012 says "excluded" items are listed, which would make it 360 or leave them uncounted.
+
+## S-017
+
+- **CR-233 [major] D-009 attribute names conflict with the frozen XSD.**
+  - D-009 sets `routeMask`, and `hammerOn` and `pullOff` in `arrangementProperties`.
+  - `tests/schema/instrumental.xsd` has none of these there. The XSD uses `hopo`, and the S9 README says `routeMask` was removed after checking the source.
+  - Writing what D-009 says fails T-020, and the XSD cannot be edited (R8).
+
+- **CR-234 [major] E013 `BadDlcKey` cannot be produced by `validate.check(xml)`.**
+  - The instrumental XML has no DLC key element. The key lives in Meta or the CLI.
+  - T-026 requires "one hand-made XML per code E001–E013". Where does the key sit in that XML, or does `check` take extra arguments?
+
+- **CR-235 [minor] The D-018 "zero errors on the three upstream fixtures" is unverified.**
+  - In the fixtures, `arr_lead_RS2.xml` has an ebeat (52.878) after `songLength` (52.478).
+  - The END phrase iteration is not last in the lead fixture.
+  - Nothing ran D-018 against them, and R2 forbids loosening a rule, so a mismatch would deadlock T-026.
+
+- **CR-236 [minor] Section boundaries versus phrase-iteration boundaries are unverified.** D-009 splits `riff` sections every 16 bars and at `noguitar` bars, while phrase iterations start every `iter` bars. Boundaries need not coincide. XmlToSng maps sections to phrase iterations by time, so the in-game behaviour is unknown. Only G-002 can show it.
+
+## S-018 / S-019 (execution order)
+
+- **CR-237 [blocking] The pipeline glue after the XML is owned by no step, and S-019 precedes the code it needs.**
+  - S-018 wires "up to arrangement.xml". S-019 (depends only on S-018) must implement `--resume-from xml` "continuing from SNG conversion".
+  - It must also satisfy T-051 ("package content equal with ID fields masked") and T-052 (atomic write of the final `.psarc`).
+  - `sng.from_xml`, `package.build` and `wwise.convert` arrive in S-021, S-022 and S-023, which run after S-019.
+  - Nothing implements the calls themselves: SNG conversion, package build, preview excerpt, `audio_padded.wav` handling, the post-XML `report.json` fields, or the "pipeline asserts WAV duration (incl. lead-in) equals `songLength`" check from T-063.
+  - S-030 has no code outputs.
+  - Resolution needed: move S-019's package-level tests after S-022, and add an owning step for the glue (for example, extend S-024 or S-030).
+
+- **CR-238 [minor] T-051 has no kill seam.** "A worker killed (SIGKILL by the test harness) during transcription." There is no worker or fault-injection hook in D-002, so the test can only race a timer. How the harness knows it is "during transcription" is undefined.
+
+## S-022
+
+- **CR-239 [major] `BnkIds` describes one soundbank, but two are written.**
+  - `BnkIds` has one `soundbank_id`, `file_id`, `sound_id`, `parent_bus_id`, `action_id`. `bnk.write(project, ids)` and `package.build(..., ids)` take a single instance.
+  - In F# (`SoundBank.fs`, `PackageBuilder.fs`) the main and the preview banks each draw their own IDs.
+  - T-077 requires distinct file IDs and distinct BNK IDs. T-066 injects "the oracle's IDs".
+  - Reading A: `ids` is a pair, or a dict keyed by main and preview. Reading B: the preview IDs are derived from the main ones.
+
+- **CR-240 [minor] Volume: PLAN and DECISIONS disagree on whether to port or use a library, and the rounding differs.**
+  - S-022 lists `Audio/Volume/*.fs` as inputs to port (C-027 counts 237 lines). D-019 and S-022 action 4 say to use pyloudnorm.
+  - Upstream uses `Math.Round(..., 1, MidpointRounding.AwayFromZero)`, while D-019 says `round(...)`.
+  - No spike shows pyloudnorm gives −0.2 on the BWV0573 wav, ogg and flac, so T-069 has no stated fallback.
+
+## S-023
+
+- **CR-241 [minor] "Verified versions" cannot be verified here.** D-019 and A-010 define the supported years as those "verified in S-023". S-023 only has a fake console, so nothing real is verified, and T-050's message must "name the verified versions". `WWISEROOT` as a test hook is described only for Windows, while the Linux and macOS finder uses fixed paths. The preview excerpt is assigned to both S-022 (action 4) and S-023 (action 1).
+
+## S-030
+
+- **CR-242 [blocking] The BWV0573 case (T-025, S-030 step 1) cannot succeed as specified.**
+  - D-006a and T-027 say `--audio-wem` with `lead_in > 0` raises `InputError` (exit 2).
+  - `BWV0573_wave.wav` is 42.5 s and its first sound above 1 % is at about 0.48 s. D-006a needs `t0 ≥ first_downbeat + bar`, i.e. a bar of at most 0.48 s (hundreds of BPM), so `lead_in` will be above 0.
+  - D-015 and S-030 require this exact combination: `--audio-wem BWV0573_wwise.wem` with the matching audio.
+  - Instrument, `--tuning` and `--force` for an organ piece are not given. Note range and density may also trigger exit 4 or 7.
+  - It is also unproven that the fixture WEM was made from this WAV (D-022 says no stated provenance).
+  - Reading A: add a flag that disables padding or shifts the chart instead. Reading B: choose a different fixture. Both need a decision.
+
+## S-032
+
+- **CR-243 [minor] T-070 "excluding Wwise" has no 4-minute WEM.** The only WEM fixture is BWV0573 (42.5 s), and `--audio-length` is trusted rather than parsed. Reading A: reuse that WEM with `--audio-length 240`. Reading B: stub out the audio stages. The reference machine (4 cores) also differs from this sandbox.
+
+## S-033
+
+- **CR-244 [minor] "Both manifests" is ambiguous.** S-003 "both" means the rsnet `MANIFEST.sha256` and `ORACLE_MANIFEST.sha256`. S-033 and HANDOFF also name `FROZEN_MANIFEST.sha256`, and `datasets.sha256` exists. The traceability "Status" column is flipped to `met` by no step, though S-033 requires it.
+
+blocking 3, major 17, minor 24, total 44
+
+(The 17 majors are CR-201, 204, 208, 211, 215, 216, 217, 219, 222, 223, 224, 225, 226, 229, 230, 233, 234, 239. CR-239 is the eighteenth in that list, so the correct figures are: blocking 3 [CR-210, CR-237, CR-242], major 18, minor 23, total 44.)
+
+Corrected final count line: **blocking 3, major 18, minor 23, total 44**
+
+## Previous items still unresolved
+
+Checked against COLD_READ.md, which I read only after finishing the list above.
+
+- **CR-007.** Push and workflow-scope credentials are still not established (see CR-201).
+- **CR-008.** `state.json` shape and keys still do not match the checkpoint schema (see CR-202).
+- **CR-009.** The boundary of "public interface" is still undefined (see CR-204).
+- **CR-016.** The independent-round count is still ambiguous (see CR-207).
+- **CR-023.** The T-051 kill mechanism is still unspecified (see CR-238).
+- **CR-024.** FROZEN headers now have a format, but it is circular (see CR-215).
+- **CR-026.** `Project` and `ArrangementInput` are still undefined (see CR-217). The other types were defined.
+- **CR-031.** CI runner details are now specified but the labels are stale (see CR-208).
+- **CR-039.** The `tuning_log` schema is still undefined (see CR-216).
+- **CR-042.** The T-072 case was fixed. The same "test spans steps" problem remains for T-053 (see CR-219).
+- **CR-045.** Pitch-bend unit and time base are still undefined (see CR-223).
+- **CR-046.** `--bpm` precedence is now settled, but "forced" is still ambiguous (see CR-225).
+- **CR-050.** D-008 terms are mostly defined, but rounding and first-group cases remain (see CR-229).
+- **CR-053.** Metadata values are now defined, but `routeMask`, `hammerOn` and `pullOff` conflict with the XSD (see CR-233).
+- **CR-054.** Section and phrase-iteration alignment remains open (see CR-236).
