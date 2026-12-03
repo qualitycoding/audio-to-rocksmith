@@ -10,10 +10,11 @@ the dependent steps; only the human can authorise a new freeze (new `FROZEN_MANI
 **BLOCKED.md.** Repo root; sections: `Step`, `What failed (command + output)`, `Evidence`, `Options (≥ 2)`, `Recommended option`. Stop the blocked
 step and every step that depends on it; independent steps may continue. The human is told in chat (or the PR/issue thread when unattended) and
 answers there; the answer is copied verbatim into `plan/GATE_LOG.md` (gates) or `DEVIATIONS.md` (everything else).
+**CI and push capability.** Workflow files need a token with the `workflow` scope; if the session's token lacks it, workflows are committed but CI-dependent done-whens are verified locally (`scripts/ci_local.sh`) and the human confirms CI later. The `plan-frozen` tag is created by S-002's last action.
+**Internal helpers.** Modules/functions prefixed `_` and `a2rs/_testing.py` are not public interfaces (D-002).
 **Independence of S-002.** The reviewers must be fresh-context agents that have not seen the authoring conversation. If the session cannot spawn
 them, S-002 is BLOCKED (independence is the point; DEV-001 was an exception that DEV-003 showed to be unreliable).
-**Rounds and counts.** S-002 allows at most 5 independent pre-mortem rounds and 5 cold-read passes, counted from the first *independent* round (author round 1/1b
-do not count). An item counts as "open" when its register status is `open` or `residual`; `mitigated` and `accepted (human)` do not.
+**Rounds and counts.** S-002 allows at most 5 independent reviewer *runs* of each kind (pre-mortem, cold read, mechanical check); a run may contain several internal rounds (`round-2-independent.md` was run 1, `round-4-independent.md` run 2; cold read passes 1–2; mechanical passes 1–2). Author rounds 1/1b do not count. An item counts as "open" when its register status is `open` or `residual`; `mitigated` and `accepted (human)` do not.
 **Cold-read item format.** `CR-nnn [blocking|major|minor] title` + evidence + the two competing readings. Only items that an implementer could not resolve by reading the
 repo are listed. Questions that need the human are marked `(human)`.
 **Branches and commits.** Planning branch: `review/plan-v3` (this branch). Implementation happens on `impl/main`, created from the commit tagged `plan-frozen` after S-002
@@ -23,10 +24,9 @@ is superseded by this plan for packaging; reconciling it is a human decision (DE
 **Checkpoint schema** (`.checkpoints/state.json`): `steps.<S-id> = {"status": "pending|in_progress|done|blocked", "date": ISO, "notes": "…"}`;
 other keys: `gates.<G-id> = {decision, date, record}`, `freeze.hash`, `env.locks`, `oracle.manifest`, `benchmark.done`, `wwise.hosts`, `premortem.rounds`,
 `coldread.passes`. Step files in PLAN.md write "Checkpoint: steps.S-0nn" meaning this object.
-**Step numbering.** Gaps (S-005..S-009 reserved for infrastructure, S-015, S-025..S-029) are intentional; IDs are never reused.
+**Step numbering.** Gaps (S-006..S-009, S-015, S-026..S-029) are intentional; IDs are never reused.
 **Reference sources.** `scripts/fetch_refs.sh` (S-004) clones Rocksmith2014.NET @ b87c9a3 and 0x0L/rocksmith @ d21b70b into `refs/` (git-ignored); needs network to GitHub.
 **Credentials.** None are stored in the repo. Pushing uses the session's configured git remote; GitHub Actions need only the default `GITHUB_TOKEN`. A Windows host with Wwise
 (Audiokinetic account), and ideally a macOS and a Linux+Wine host, are *human-provided* (S-023/G-002); a stolen or pasted token must never be committed (R-010).
-**Human hand-off.** Binaries are never committed. The implementer places packages in `out/` of the working session and sends them with the chat file tool, or as GitHub Actions artifacts, together
+**Human hand-off.** Binaries are never committed, except the fixtures listed in the manifests (`tests/fixtures/rsnet/MANIFEST.sha256`, `tests/oracle/ORACLE_MANIFEST.sha256`). The implementer places packages in `out/` of the working session and sends them with the chat file tool, or as GitHub Actions artifacts, together
 with `out/README-G002.txt`. Loading instructions (G-002): Rocksmith 2014 Remastered (Steam, PC) with a CDLC-enabling mod that the human chooses and names (name and version recorded in `GATE_LOG.md`); copy the `_p.psarc` to `Rocksmith2014/dlc/`.
-enabler (the human chooses; name and version recorded in `GATE_LOG.md`), copy the `_p.psarc` to `Rocksmith2014/dlc/`.

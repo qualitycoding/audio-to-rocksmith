@@ -1,4 +1,4 @@
-# Decisions, interfaces and decision rules (v3.1, S-002 amendments)
+# Decisions, interfaces and decision rules (v3.2, S-002 amendments)
 
 ## D-001 Architecture — pure Python at runtime; .NET only to generate test oracles
 One Python 3.11 package `a2rs` with CLI `a2rs`. **No .NET at runtime, in the wheel, or in product CI.** Rocksmith2014.NET
@@ -30,7 +30,8 @@ AUTO_TUNING_ORDER = ["E", "DropD", "Eb", "D"]   # candidates tried in this order
 @dataclass(frozen=True)
 class NoteEvent:
     onset: float; offset: float; midi: int; velocity: float      # s, s (> onset), 0..127, 0..1
-    bend_cents: tuple[float, ...] = ()                            # sampled pitch-bend track (cents), may be empty
+    bend_cents: tuple[float, ...] = ()   # pitch deviation from the note's nominal pitch in cents, one sample per basic-pitch frame
+                                         # (hop 256/22050 s ≈ 11.6 ms) starting at onset; may be empty; merged events keep the earlier event's track extended
 
 @dataclass(frozen=True)
 class FretNote:
@@ -51,17 +52,34 @@ class Check:    id: str; passed: bool; detail: str
 @dataclass(frozen=True)
 class VerifyReport: ok: bool; checks: list[Check]
 @dataclass(frozen=True)
-class BnkIds:   soundbank_id: int; file_id: int; sound_id: int; parent_bus_id: int; action_id: int   # D-010a
+class BankIds:  soundbank_id: int; file_id: int; sound_id: int; parent_bus_id: int; action_id: int   # one bank, 0 <= id < 2**31
+@dataclass(frozen=True)
+class BnkIds:   main: BankIds; preview: BankIds   # a package has two banks (D-010a); ids.json = {"main": {...}, "preview": {...}}
+@dataclass(frozen=True)
+class CleanResult:  events: list[NoteEvent]; tuning: Tuning; dropped: int; dropped_fraction: float; warnings: list[str]
+@dataclass(frozen=True)
+class FretResult:   groups: list[list[FretNote]]; total_cost: float; dropped: int; warnings: list[str]
+@dataclass(frozen=True)
+class ArrangementInput:  xml: Path; tone: Path          # tone = JSON gear list as in D-009a
+@dataclass(frozen=True)
+class Project:  meta: Meta; arrangements: list[ArrangementInput]; wem_main: Path; wem_preview: Path
+                volume_main: float; volume_preview: float   # D-019
+@dataclass(frozen=True)
+class LeadIn:   pad_s: float; offset_s: float; dropped_early: int; grid: BeatGrid   # D-006a result (offset_s = --audio-offset)
 @dataclass(frozen=True)
 class Meta:     artist: str; title: str; album: str; year: int; dlc_key: str; art: Path | None
                 preview_start: float; arrangement_name: str   # "Lead" (guitar) | "Bass"
 @dataclass(frozen=True)
-class TranscribeParams:   # loaded from a2rs/params.json (schema_version 1: {"guitar": {...}, "bass": {...}, "tuning_log": [...]})
-    minimum_frequency: float; maximum_frequency: float; onset_threshold: float; frame_threshold: float
-    minimum_note_length_ms: float; melodia_trick: bool = True; multiple_pitch_bends: bool = True
+class TranscribeParams:   # a2rs/params.json, schema in plan/SCHEMAS.md; frequency range is NOT stored (derived, D-005)
+    onset_threshold: float; frame_threshold: float; minimum_note_length_ms: float
+    melodia_trick: bool = True; multiple_pitch_bends: bool = True
 ```
 `bend_cents`: basic-pitch returns pitch bends in contour bins (3 bins per semitone, i.e. 33.3 cents/bin); S-012 verifies this
 against the basic-pitch source and writes the finding to claims.json before using it.
+
+Warnings: every stage result carries `warnings: list[str]`; the pipeline copies them into `report.json` and logs them on the `a2rs` logger and stderr. Tests assert the `warnings` field.
+Internal helpers (modules or functions prefixed `_`, and `a2rs/_testing.py`: `bnk.parse`, `sng.compare_sections`, `arrangement.read_fretnotes`, `psarc entry reader`) are **not** public interfaces; adding them does not trigger the public-interface halt rule.
+Fault injection: `pipeline.run(..., fault_hook: Callable[[str], None] | None = None)` calls the hook at each stage boundary (`"transcribe:start"`, `"transcribe:done"`, …); T-051 raises/kills from it.
 
 Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2), `BeatGridError`(3), `RangeError`(4),
 `NoNotesError`(5), `QualityError`(7), `ValidationError`(10), `WwiseNotFound`(11), `WwiseFailed`(12), `PackageError`(13),
@@ -71,17 +89,21 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 |---|---|---|
 | `a2rs.audio.load` | `(path: Path) -> tuple[np.ndarray, int]` | mono float32 (channel mean), original SR; format by magic bytes (RIFF/WAVE, fLaC, OggS) *and* extension; raises `InputError` for other formats, > 20 min, silent (peak < 1e-4), 0-byte, truncated |
 | `a2rs.transcribe.run` | `(audio, sr, instrument, tuning, max_fret, capo, params, cache_dir) -> list[NoteEvent]` | writes audio to a temp 22.05 kHz WAV for `predict` (S3 method); caches `model_output` as `.npz` (loaded with `allow_pickle=False`), key = SHA-256(audio) + basic-pitch model hash + lock hash; frequency range derived from tuning (D-005) |
-| `a2rs.clean.run` | `(events, instrument, tuning, max_fret, capo, auto_tuning) -> CleanResult(events, tuning, dropped, dropped_fraction)` | order: merge → min-duration → octave suppression → range (D-007) |
-| `a2rs.beats.grid` | `(audio, sr, bpm=None, first_beat=None, ts=(4,4)) -> BeatGrid` | D-006; raises `BeatGridError` |
+| `a2rs.clean.run` | `(events, instrument, tuning, max_fret, capo, auto_tuning, params: TranscribeParams) -> CleanResult` | order: merge → min-duration (`params.minimum_note_length_ms`) → octave suppression → range (D-007) |
+| `a2rs.beats.grid` | `(audio, sr, bpm=None, first_beat=None, ts=(4,4)) -> BeatGrid` | D-006; resamples to 22.05 kHz internally; raises `BeatGridError`; `BeatGrid.lead_in` is 0 here |
+| `a2rs.pipeline.apply_lead_in` | `(grid, events, audio_mode, audio_offset=0.0, drop_early=False) -> LeadIn` | D-006a; pure function (T-027) |
 | `a2rs.chords.group` | `(events, window=0.030, strum_max=0.080) -> list[list[NoteEvent]]` | D-009b |
-| `a2rs.fretmap.solve` | `(groups, tuning, max_fret, capo=0, weights=DEFAULT_WEIGHTS) -> FretResult(groups, total_cost, dropped)` | D-008 |
+| `a2rs.fretmap.solve` | `(groups, tuning, max_fret, capo=0, weights=DEFAULT_WEIGHTS) -> FretResult` | D-008 |
 | `a2rs.arrangement.build` | `(fretted, grid, tuning, capo, meta, song_length) -> ET.Element` | D-009 |
-| `a2rs.validate.check` | `(xml: ET.Element) -> list[Issue]` | D-018; errors block packaging |
+| `a2rs.validate.check` | `(xml: ET.Element, max_fret: int = 24, capo: int = 0, dlc_key: str | None = None) -> list[Issue]` | D-018; errors block packaging; E004 uses `max_fret`/`capo`, E013 uses `dlc_key` (skipped when None) |
 | `a2rs.sng.from_xml` | `(xml: ET.Element) -> construct Container` | D-016 |
 | `a2rs.wwise.convert` | `(wav: Path, out_wem: Path, timeout_s: int = 600) -> Path` | D-019 |
-| `a2rs.package.build` | `(project: Project, out_dir: Path, ids: BnkIds | None = None) -> Path` | D-010; `Project` = Meta + list of `ArrangementInput(xml, tone)` + main/preview WEM paths + volumes; `ids=None` draws fresh random IDs (D-010a) |
-| `a2rs.package.xblock.create` / `manifest.create` / `hsan.create` / `graph.create` / `showlights.create` / `bnk.write(project, ids)` | project-level generators (declared so T-066/T-073/T-074 call them directly) | D-010 |
+| `a2rs.wwise.preview_excerpt` | `(wav: Path, start: float, out_wav: Path) -> Path` | 28 s excerpt with 0.5 s fades (D-010) |
+| `a2rs.package.build` | `(project: Project, out_dir: Path, ids: BnkIds | None = None, persistent_id: str | None = None, master_id: int | None = None) -> Path` | D-010; `None` ids are drawn/reused per D-010a |
+| `xblock.create(project) -> str` · `manifest.create(project, arr: ArrangementInput) -> dict` · `hsan.create(project) -> dict` · `graph.create(project) -> str` · `showlights.create(xml, seed) -> str` · `bnk.write(project, ids: BnkIds, which: "main"|"preview") -> bytes` (all in `a2rs.package.*`) | project-level generators called directly by T-066/T-073/T-074 | D-010 |
 | `a2rs.verify.run` | `(psarc: Path, xml: Path | None) -> VerifyReport` | T-060..T-064, T-077 |
+| `a2rs.pipeline.run` | `(args, fault_hook=None) -> Path` | whole build; S-018 implements up to arrangement.xml, S-025 the rest |
+| `a2rs.io.atomic_write` | `(path: Path, data: bytes) -> None` | temp file + `os.replace` (T-052) |
 | `a2rs.cli.main` | `argv -> int` | D-011 |
 
 Work directory layout (`--work`, default `./work/<slug>/`): `state.json` (stage, input hashes, params hash), `model_output.npz`,
@@ -116,7 +138,7 @@ lock. Python 3.11 reaches end of life in 2027-10: exit route = ONNX backend spik
 | onset_threshold | 0.5 | 0.5 |
 | frame_threshold | 0.3 | 0.3 |
 | minimum_note_length (ms) | 58 | 80 |
-`melodia_trick=True`, `multiple_pitch_bends=True`, `midi_tempo` unused. Frequency range is computed at runtime from the tuning,
+`melodia_trick=True`, `multiple_pitch_bends=True`, `midi_tempo` unused. `params.json` stores only the three tuned values (plan/SCHEMAS.md). Frequency range is computed at runtime from the tuning,
 `--max-fret` and `--capo`, so detections above the playable range never reach the mapper.
 **Tuning grid (S-010)**: onset_threshold ∈ {0.4, 0.5, 0.6} × frame_threshold ∈ {0.2, 0.3, 0.4} × minimum_note_length ∈
 {40, 58, 80} ms = 27 configs, guitar only; objective = micro-F1 on the GuitarSet tuning set (D-012), tie-break = smallest
@@ -126,8 +148,9 @@ file and the grid re-thresholds the cached `model_output` (D-012).
 S-010 is its only writer. **Any change to `params.json` after G-001 invalidates G-001** (re-run S-010 and ask the human again).
 
 ## D-006 Beat grid (revised in S-001 from spike S10)
-1. `librosa.beat.beat_track(hop_length=256)` → raw beats. With `--bpm`: the tempo is **forced** (`start_bpm=bpm`, `tightness` high)
-   and the grid is built from it (A-009: `--bpm` always overrides detection; it is not only a fallback).
+0. Audio is resampled to 22.05 kHz mono before any beat step (the S10 spike's setting; hop lengths below are at this rate).
+1. `librosa.beat.beat_track(hop_length=256)` → raw beats. **With `--bpm`** (A-009: it always overrides detection): no detection and no snapping; the grid is
+   the constant grid `first_beat + k·60/bpm`, where `first_beat` = `--first-beat` or the first detected onset (`onset_detect`), extended over the whole audio (T-018: every IBI equals 60/bpm).
 2. Onsets: `librosa.onset.onset_detect(hop_length=128, backtrack=False)`.
 3. Snap every raw beat to the nearest onset within ±40 ms (ties → earlier onset), else keep it.
 4. Fill gaps longer than 1.5 × median inter-beat interval (IBI) by linear interpolation between neighbours, then snap.
@@ -139,12 +162,17 @@ Unsteadiness warning (to stderr and `report.json`): local IBI (5-beat median) va
 If fewer than 8 beats are detected: constant grid at `--bpm` starting at `--first-beat` (default: first detected onset) and running
 to the audio end; without `--bpm` → `BeatGridError` (exit 3).
 
-### D-006a Lead-in (new)
-Rocksmith needs the COUNT phrase to precede the first note. Rule: let `t0` = first note onset and `bar` = the duration of one bar
-at the local IBI. If `t0 < first_downbeat + bar`, the pipeline prepends `lead_in` = ceil-to-whole-beat(first_downbeat + bar − t0)
-of silence to the audio before Wwise conversion; all event, beat and `--first-beat` times shift by `lead_in` (which is recorded
-in `report.json`). With `--audio-wem` the audio cannot be padded: if `lead_in > 0` → `InputError` (exit 2) with the message
-"first note too early: supply a WEM with ≥ X s lead-in or omit --audio-wem".
+### D-006a Lead-in (rewritten in v3.2)
+Rocksmith needs the `COUNT` phrase before the first note (E010). The grid is extended **backwards to the start of the audio** (step 5 with the local IBI), keeping the downbeat phase.
+Let `bar` = one bar at the local IBI, `b0` = the first grid beat (in [0, IBI)), and `t0` = the first note onset. The **lead-in condition** holds when some downbeat `D`
+satisfies `b0 + bar ≤ D ≤ t0` (COUNT then spans [b0, D) and the first default phrase starts at D).
+- **Wwise path** (audio is converted by a2rs): if the condition fails, prepend silence `P` = the smallest **whole number of bars** that makes it hold; every event, beat and
+  `--first-beat` time shifts by `P`; the grid is re-extended backwards over the padding with the same downbeat phase. `P` and the new first downbeat are written to `report.json`.
+- **`--audio-wem` path** (audio cannot be padded): `P` must be 0. If the condition fails then: with `--audio-offset SEC` (the WEM has SEC extra silence at the start relative
+  to the stem, so every chart time = stem time + SEC) the condition is re-evaluated after the shift; with `--drop-early-notes`, notes earlier than the earliest valid `t0`
+  (the first downbeat ≥ b0 + bar) are dropped, counted in `dropped_early` and added to the dropped fraction (D-007/D-013 thresholds apply); otherwise `InputError` (exit 2) with the message
+  "first note too early: pad the audio by ≥ X s and pass --audio-offset, or pass --drop-early-notes".
+`pipeline.apply_lead_in` is a pure function of (grid, events, mode, offset, drop flag) so T-027 can test it without audio.
 
 ## D-007 Cleaning rules (order: merge → min duration → octave suppression → range)
 - Merge same-pitch events whose gap < 30 ms.
@@ -166,8 +194,8 @@ where a fretted note must be above the capo.
 States for a group: assignments of its notes to **distinct** strings; span = max(fretted) − min(fretted) ≤ `max_span` (guitar 4, bass 4);
 open (fret 0) strings are excluded from span, `mean_fret` and the centroid. Cost of a state:
 `w_pos·mean_fret + w_span·span + w_open·(−open_count)` (mean_fret over fretted notes, 0 if none);
-transition cost: `w_move·|centroid_t − centroid_{t−1}| + w_str·string_jumps`, where centroid = mean fret of fretted notes
-(carried from the previous group if the current group has none) and `string_jumps` = |mean string index_t − mean string index_{t−1}| rounded to integer.
+transition cost: `w_move·|centroid_t − centroid_{t−1}| + w_str·string_jumps`, where centroid = mean fret of fretted notes (carried from the last earlier group that had
+fretted notes; 0 before any) and `string_jumps` = |mean string index of **all** notes in group t − the same for group t−1| (a float, no rounding). The first group has transition cost 0.
 `DEFAULT_WEIGHTS = {w_pos: 0.2, w_span: 1.0, w_open: 0.3, w_move: 1.0, w_str: 0.2}`; S-010 only **reports** string/fret agreement; it does not change weights (CR-038).
 If a group has no feasible state → drop the highest-pitched note and retry; count drops. State cap per group: 2000 states ordered by
 state cost then lexicographic assignment (ties deterministic); the cap is lifted to 10000 if T-013 needs it.
@@ -176,16 +204,17 @@ capo semantics (T-015).
 
 ## D-009 Arrangement construction
 - `ebeats` from D-006 after the lead-in shift; measure numbers on downbeats.
-- **Metadata** (`Meta`): arrangement name `Lead` (guitar) / `Bass`; default key/IDs in D-010a. `arrangementProperties` are derived from content:
-  `bends`, `slides`, `hammerOn`, `pullOff`, `openChords`, `doubleStops` set from the notes; `pathLead`/`pathBass` from the instrument;
-  `bassPick` 0 (fingered); everything the XSD lists that is not derivable = 0; `represent` 1; `bonusArr` 0. `routeMask` = 1 (lead) / 4 (bass),
-  `capo`, `centOffset` 0, tuning offsets relative to standard (per string), `songLength` = audio length incl. lead-in.
+- **Metadata** (`Meta`): arrangement name `Lead` (guitar) / `Bass`; default key/IDs in D-010a. `arrangementProperties` (names exactly as in `tests/schema/instrumental.xsd`: there is no `hammerOn`, `pullOff` or `routeMask` there) are derived from content:
+  `bends`, `slides`, `hopo`, `openChords`, `doubleStops` set from the notes; `pathLead`/`pathBass` from the instrument; `standardTuning` from the tuning;
+  `bassPick` 0 (fingered); every other XSD attribute = 0; `represent` 1; `bonusArr` 0. `capo`, `centOffset` 0, tuning offsets relative to standard (per string), `songLength` = audio length incl. lead-in.
 - **Anchors**: one anchor per phrase iteration start, plus a new anchor whenever a note or chord falls outside the current window.
-  New anchor at that note's time; `fret` = min fretted fret among notes in `[t, t + 1 beat]` (≥ 1); **`width = max(4, span + 1)`** where span
+  New anchor at that note's time; `fret` = min fretted fret among notes in `[t, t + 1 beat]` (≥ 1). At a phrase-iteration start that has no fretted note, **copy the active anchor** (as `EOFFixes.fixPhraseStartAnchors` does; COUNT and END are skipped); before the first note use fret 1, width 4. **`width = max(4, span + 1)`** where span
   is the largest chord/run span within the window (so a span-4 chord gets width 5). Open strings do not need coverage.
-- **Chords**: chordTemplates deduplicated by (string, fret) tuple; handShapes span the chord duration (min 1 beat).
+- **Chords**: chordTemplates deduplicated by (string, fret) tuple; handShapes span the chord duration (min 1 beat, **clamped to the next chord's time**); all notes of a chord get the same sustain (as `applyMinimum` equalises them).
+- **Frets ≥ 23**: default `--max-fret` is 22; with `--max-fret 24`, notes on frets 23–24 get `ignore="1"` (as `BasicFixes.addIgnores`).
+- **Package-oracle fixed point**: a2rs's XML satisfies the conditions under which `ArrangementImprover.applyMinimum` changes nothing (frets ≤ 22 or ignored, anchors at phrase starts, equal chord-note sustains, no empty phrase names) — see D-020.
 - **Phrases and sections (layout fixed in R-109)**: `COUNT` phrase at the first beat; `default` phrase iterations from the downbeat at or
-  before the first note, one per `iter = max(8 bars, ceil(total_bars / 90))`; `END` at `min(last_note_end + 1 beat, last ebeat)`, always
+  before the first note, one per `iter = max(8 bars, ceil(total_bars / 90))`; `END` at `min(last_note_end + 1 beat, last ebeat − 1 ms)`, always
   < `songLength`. COUNT must contain no notes (guaranteed by D-006a). One `riff` section per 16 bars from the first note, `noguitar`
   sections for bars with no notes (a `noguitar` bar inside a `riff` block splits it); section names are limited to
   `{noguitar, riff}` (both occur in the reference fixtures).
@@ -203,7 +232,7 @@ Tone key = `<dlc_key lower>_<guitar|bass>`; a single tone is used for the arrang
 
 ### D-009b Chord grouping (R-126)
 Cluster onsets in time order. A cluster starts at the first onset and **chains**: the next onset joins if its gap to the previous
-cluster onset is ≤ `window` (30 ms; the boundary is inclusive). Strum extension: the cluster also accepts onsets up to `strum_max`
+cluster onset is ≤ `window` (30 ms; the boundary is inclusive); a chain is capped at `strum_max` total spread and at the number of strings (overflow starts a new cluster). Strum extension: the cluster also accepts onsets up to `strum_max`
 (80 ms) after its first onset when pitches are strictly monotone (ascending or descending) across successive onsets and each gap ≤ 40 ms.
 `report.json` records group-size histogram; GuitarSet "chord recall" is a report-only benchmark metric.
 
@@ -216,32 +245,33 @@ validate XML (D-018; errors → `ValidationError` exit 10) → `sng.from_xml` �
 → atomic write `out/<song>_p.psarc`.
 Entry names and layout follow the PC package listing recorded in S5/S-005 (C-002, T-061): the generated oracle package (D-020) is the
 authority; vocals/lyrics entries are not produced. `songs/arr/<key>_<arr>.xml` is omitted; **`songs/arr/<key>_showlights.xml` is kept**.
-Expected listing per instrument: `tests/expected/psarc_entries_{guitar,bass}.json`, built from the oracle package in S-005 (one arrangement + showlights).
+Expected listing per instrument: `tests/expected/psarc_entries_{guitar,bass}.json`, built from the oracle package in S-005 (one arrangement + showlights); the random WEM entry names `audio/windows/<digits>.wem` are normalised to `audio/windows/<fileid>.wem` before comparison (T-061).
 Preview audio: 28 s excerpt starting at `--preview-start` (default: 25 % of the song length, clamped so the excerpt fits), 0.5 s fade in/out,
 converted by Wwise to a second WEM with its own file ID. Without Wwise: `--audio-wem-preview PATH`, else the main WEM is reused for the preview (warning).
 Album art: `--art` PNG, any size ≥ 256 px, centre-cropped to a square and resized with Lanczos; without `--art` a generated 256 px placeholder
 (solid colour from the DLC key hash with the title text) is used.
 Exit codes: see D-011.
 
-### D-010a DLC key and IDs (R-108, R-135, R-143)
-- DLC key = `"A2R"` + alnum(artist)[:5] + alnum(title)[:5] (upper-cased, padded with `X`) + first 8 hex chars of the audio SHA-256; length 5–30; matches `[A-Za-z0-9]{5,30}`.
-  `--dlc-key` overrides (validated by the same rule, D-018 E013). Re-exporting a trimmed/resampled stem gives a different key; documented.
-- PersistentID = `uuid4()`; MasterID, BNK IDs (soundbank, sound, parent bus, action) and the WEM file IDs come from `secrets.randbits`. They are
-  **never seeded** (`--seed` affects the transcription/benchmark stages only). Packages are therefore intentionally non-reproducible;
-  `ids: BnkIds | None` lets T-066 inject the oracle's IDs.
-- Main and preview WEM have distinct file IDs (T-077).
+### D-010a DLC key and IDs (R-108, R-135, R-143, R-210)
+- DLC key = `"A2R"` + alnum(artist)[:5] + alnum(title)[:5] (ASCII-folded with NFKD then non-ASCII dropped, upper-cased, padded with `X`) + first 8 hex chars of the audio SHA-256;
+  length 5–30; matches `[A-Za-z0-9]{5,30}`. `--dlc-key` overrides (same rule, E013). Re-exporting a trimmed/resampled stem gives a different key; documented.
+- PersistentID = `uuid4()` upper-case hex; MasterID and every bank/WEM ID = `secrets.randbelow(2**31)` (upstream IDs are non-negative Int32). They are **never seeded**
+  (`--seed` affects transcription/benchmark only). The IDs are stored in `work/<slug>/ids.json` and **reused** when the same DLC key is rebuilt in the same work directory
+  (so player progress and in-game identity survive `--review` rebuilds); a different work directory or `--new-ids` draws fresh ones. The first build of a song is therefore
+  non-reproducible; `ids: BnkIds | None` lets T-066 inject the oracle's IDs.
+- Main and preview banks each have their own `BankIds` and WEM file IDs, all distinct (T-077).
 
 ## D-011 CLI
 ```
-a2rs [build] STEM --instrument {guitar,bass} [--tuning E|Eb|D|DropD|m1,m2,...] [--capo 0] [--max-fret 24]
+a2rs [build] STEM --instrument {guitar,bass} [--tuning E|Eb|D|DropD|m1,m2,...] [--capo 0] [--max-fret 22|24]
      [--bpm N] [--first-beat SEC] [--time-signature 4/4] [--auto-tuning] [--strict] [--force]
      [--artist A --title T --album B --year Y --art PNG] [--dlc-key KEY] [--preview-start SEC]
-     [--audio-wem PATH --audio-length SEC [--audio-wem-preview PATH]] [--wwise-timeout 600]
+     [--audio-wem PATH [--audio-length SEC] [--audio-wem-preview PATH] [--audio-offset SEC] [--drop-early-notes]] [--wwise-timeout 600] [--new-ids]
      [--review] [--resume-from {transcribe,xml}] [--out DIR] [--work DIR] [--seed 0]
 a2rs verify PSARC [--xml XML]
 ```
-`a2rs STEM …` is an alias of `a2rs build STEM …`. Defaults: `--max-fret 24`, `--tuning E`, title/artist from the filename, album `a2rs`, year = current year.
-`--seed` governs transcription/benchmark randomness only. `--audio-length` is required with `--audio-wem` (the WEM duration is not parsed).
+`a2rs STEM …` is an alias of `a2rs build STEM …`. Defaults: `--max-fret 22`, `--tuning E`, title/artist from the filename, album `a2rs`, year = current year.
+`--seed` governs transcription/benchmark randomness only. With `--audio-wem` the duration is read from the WEM header (sample count ÷ rate); `--audio-length` is an optional cross-check (a difference > 0.5 s → `InputError`). `--audio-offset`/`--drop-early-notes`: D-006a.
 Exit codes (single table, final): 0 ok · 1 unexpected error · 2 bad input (`InputError`) · 3 beat grid failure · 4 range failure · 5 no notes ·
 7 quality proxy hard-fail · 10 arrangement validation error · 11 Wwise not found · 12 Wwise failed/timed out · 13 package build failed · 14 verify failed.
 (Code 6 is retired; there is no "6 carries 10–13".)
@@ -254,23 +284,24 @@ therefore **never** presented as held-out accuracy.
   (358 excerpts). Used for parameter tuning and for the **in-training upper bound** reported beside the held-out value.
   Parameters tuned on data that is partly in the model's training set can only be thresholds (D-005), never weights.
 - Guitar, held-out: **EGSet12** (Zenodo 11406378, CC BY 4.0, C-034/C-035): 12 electric-guitar pieces, 1567 notes,
-  ~6 min. One player, one guitar, amp + microphone. Each piece gets an onset-alignment check (onset-envelope
-  cross-correlation against the labels); a piece with |offset| > 50 ms is excluded and listed in `results/benchmark.json`.
+  ~6 min. One player, one guitar, amp + microphone. Each piece gets an onset-alignment check (pre-registered estimator: onset-strength envelope at hop 256 on 22.05 kHz audio, cross-correlation against a 10 ms-binned label impulse train, lag range ±200 ms); a piece with |offset| > 50 ms is excluded and listed in `results/benchmark.json`.
   Labels: union of the six per-string `note_midi` annotations. md5 of all 12 wavs and jams checked against the Zenodo API.
   Pre-registered use: the EGSet12 evaluation is run only through `scripts/benchmark.py --final`, which writes the run
   count to `results/final_runs.json`; no parameter choice may read EGSet12 metrics (T-040 checks the tuning log);
-  every run is disclosed at G-001. If G-001 returns `iterate`, EGSet12 is *not* replaced: the next result is reported
-  as "second look" (run count 2) and G-001 is told so. A new clean set is accepted only if the human supplies one.
+  every run is disclosed at G-001. An **append-only log** `results/final_runs.log` (one line per run: UTC time, `benchmark.py` commit, `params.json` SHA-256, dataset-hash file SHA-256, F1) is committed with each result; CI checks that the count equals the log length. `--final` also reports the **default-parameter** F1 as a second pre-registered row. If G-001 returns `iterate`, EGSet12 is *not* replaced: the next result is reported
+  as "second look" (run count 2) and G-001 is told so. A new clean set is accepted only if the human supplies one. Reported both with and without exclusions and at 50 and 100 ms onset tolerance. The annotation method of EGSet12 is undocumented (C-034); the README says so.
+  Suggested G-001 reading (the human decides): `proceed` if the point estimate ≥ 0.70 and the CI lower bound ≥ 0.50.
 - Statistic: micro-averaged note F1 computed from **summed** `mir_eval.transcription.match_notes` counts (not an average of per-track F1),
   plus a 95 % bootstrap CI (resample pieces, 10 000 draws, seed 0). With 12 pieces the CI is wide; G-001 decides on the point estimate and
   the CI together (GATES.md), and A-004 is a target only.
 - Bass: **Slakh2100-redux** (Zenodo 4599666, CC BY 4.0) **test split**; every source with `inst_class == "Bass"` and `audio_rendered: true`;
   reference notes from that source's MIDI; a track without such a source is *excluded and listed* (not a silent skip); T-042 compares
-  processed + excluded to the 151 test tracks. Download is one 104.3 GB tarball (stream-extract `test/*/metadata.yaml`, bass stems and MIDI;
+  processed + excluded to the 151 test tracks. Hardware and wall-clock are recorded; the extraction needs ≥ 120 GB free disk or a streaming extractor with retry — otherwise bass is "not measured". Download is one 104.3 GB tarball (stream-extract `test/*/metadata.yaml`, bass stems and MIDI;
   requires ~15 GB free disk after extraction). If the host cannot fetch it, bass evidence = BabySlakh is **not** accepted as a substitute;
   S-010 reports bass as "not measured" and G-001 decides (R4–R6 apply per instrument). Slakh test tracks are not in basic-pitch's training tracks (C-033),
   though synthesis patches overlap. Evaluation only; bass uses the D-005 bass defaults. Results are labelled "synthetic bass" (R-006); there is no
   real-instrument bass evidence, and SC-4 for bass rests on this plus G-002 play-testing (stated in the README).
+- Scored stage: the output of `clean.run` (post-clean, pre-fretmap), with standard tuning E, `--max-fret 24`, capo 0 for both instruments; reference notes are not filtered, so out-of-range notes count as misses.
 - Metric: `precision_recall_f1_overlap` semantics via `match_notes`, onset tolerance 50 ms, pitch tolerance 50 cents, `offset_ratio=None`.
 - Report-only: string/fret agreement (GuitarSet and EGSet12 labels); beat accuracy of D-006 (fraction within 20 ms / 70 ms) on GuitarSet
   beat annotations and EGSet12 `tempo` where it is one BPM; chord recall (D-009b).
@@ -298,24 +329,23 @@ transcription using the cached `model_output`/`events_raw.json` (changed audio h
 ## D-014 Provenance and determinism
 Every `notes.json`, `report.json` and benchmark result embeds: git commit, `requirements-<os>.lock` SHA-256, seed, all CLI parameters,
 UTC timestamp, hostname-free hardware string (`platform.machine()`, CPU count), `OMP_NUM_THREADS`, basic-pitch version and backend (TensorFlow or CoreML),
-and the vendored pyrocksmith commit (read from `a2rs/_vendor/rocksmith/VENDORED.md`, created in S-020; before that the field is `"unvendored"`).
+and the vendored pyrocksmith commit (git commit and lock hash come from `a2rs/_build_info.json`, written at build time; the value `"unknown"` is accepted when running from a plain wheel; the vendored commit is read from `a2rs/_vendor/rocksmith/VENDORED.md`, created in S-020; before that the field is `"unvendored"`).
 Determinism scope: `notes.json` and `arrangement.xml` are byte-identical across runs on the same OS (T-071, excluding timestamps and `lastConversionDateTime`).
 **Package bytes are intentionally not deterministic** (D-010a IDs); T-051/T-071 compare package *content* with ID fields masked.
 
 ## D-015 Wwise in CI and fixtures
 CI (Linux, no Wwise) uses `--audio-wem PATH --audio-length SEC`. The CI WEM fixture is `BWV0573_wwise.wem` (Rocksmith2014.NET MIT test suite, sha256 91746e9c…).
-The matching *chart* is produced from the matching audio: T-025 transcribes `BWV0573_wave.wav` (same recording) with the full pipeline, so
-T-063 (song length) and the G-002 sync check are meaningful. Real Wwise conversion is verified only on a human-provided host (S-023, G-002).
+T-025 (frozen, packaging proof) uses `BWV0573_wave.wav` as the stem with `--bpm 120 --first-beat 0`, a committed synthetic `events_raw.json` whose first note is at 4 s (via `--resume-from transcribe`) and the 42.48 s WEM, so lead-in and length checks pass deterministically. The **real-audio** chart (full transcription of BWV0573 with `--drop-early-notes`, instrument chosen so the dropped fraction ≤ 10 %) is built in S-030 and is the first G-002 package, so the in-game sync check is meaningful. Real Wwise conversion is verified only on a human-provided host (S-023, G-002).
 If Wwise conversion fails on every available host → `--audio-wem` becomes the documented workflow and SC-1 is downgraded — human decision.
 
 ## D-016 SNG conversion (port) and oracle
 Port Rocksmith2014.NET `src/Rocksmith2014.Conversion/` (XmlToSng, XmlToSngNote, XmlToSngLevel, ConvertInstrumental, AccuData, NoteFlagFunctions,
-Utils — 1 118 F# lines at b87c9a3) **plus the instrumental XML reader types it consumes** (≈ 400 lines of the Rocksmith2014.XML reader, counted in C-027)
+Utils — 1 118 F# lines at b87c9a3) **plus the instrumental XML reader types it consumes** (the reader is C#: Rocksmith2014.XML, 4 538 lines including writers; S-021 action 0 counts the needed subset with `wc` and records it in C-027). Time strings are parsed as `TimeCodeFromFloatString` does — **truncated** to 3 decimals, not rounded
 into `a2rs/sng/`. Vocals conversion is out of scope. Port function by function; F# function names go in the docstrings.
 SNG section order for the port: beats → phrases → chords → chordNotes → vertices → anchorExtensions → fingerprints → notes → phraseIterations →
 phraseExtra → newLinkedDifficulties → events → tones → dnas → sections → levels → metadata (S-021 runs T-067 after each section by comparing that
 section of the converted vs oracle container; the whole-song T-067 remains the done-when).
-**Oracle (T-067)**: for each oracle XML (D-020) `from_xml(xml)` must equal `Song.parse` of the oracle SNG generated by Rocksmith2014.NET from the same XML,
+**Oracle (T-067)**: for each oracle XML (D-020) `from_xml(xml)` must equal `Song.parse` of the oracle SNG that Rocksmith2014.NET's `ConvertInstrumental.xmlToSng` produces **directly** from the same XML (no PackageBuilder in between),
 field by field, **excluding** (i) `metadata.lastConversionDateTime` and (ii) `Note.hash` (F#'s structural `hash`, R-102; Python uses CRC32 of the packed note
 fields; a separate test checks hashes are unique per level). Floats are compared after float32 packing. Any further exclusion needs an entry in
 `tests/oracle/volatile_fields.json` (written by S-005 from the two-run diff) with the F# source line that justifies it.
@@ -329,7 +359,7 @@ Errors (block packaging; codes are stable): E001 NoteOutsideAnchor · E002 Missi
 E005 TimeNotMonotonic · E006 MissingCountOrEndPhrase · E007 IterationWithoutPhrase · E008 SectionOrPhraseOutsideSong · E009 EbeatsNotIncreasing ·
 E010 FirstPhraseNotEmpty (a note before the first non-COUNT iteration) · E011 NoteAfterSongEnd · E012 MoreThan100PhraseIterations · E013 BadDlcKey.
 Warnings (logged): W001 SustainOverlapsNextOnString · W002 AnchorWidthOver7 · W003 NotesBeforeFirstBeat.
-The Rocksmith2014.NET fixtures `instrumental.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml` must produce zero errors (T-026).
+E004 and E013 need their extra arguments (D-002). Rules E010–E012 describe *generated* charts; the upstream fixtures `instrumental.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml` (human-made) are checked for E001–E009 only and must produce zero errors there (T-026). W004 EbeatAfterSongLength (warning; the lead fixture has one).
 
 ## D-019 Wwise driver
 Port of Rocksmith2014.NET `Rocksmith2014.Audio/Wwise/Wwise.fs` + `WwiseFinder.fs` (216 lines): locate WwiseConsole (supported years = those verified in S-023;
@@ -339,21 +369,33 @@ also the test hook for a fake console). With several versions installed: the new
 "English(US)" --no-decode --quiet` with an argument list (never a shell string), **600 s timeout** (`--wwise-timeout`) → `WwiseFailed` (exit 12); copy the WEM from
 `.cache/Windows/SFX`; **fix the header** as `Wwise.fs` `fixHeader` does (write `3u` at byte offset 40; T-076 checks `RIFF/WAVE`, 48 kHz, 2 channels, `u32@40 == 3`).
 Input WAV: 48 kHz 16-bit stereo (resampled with soundfile/resampy). Audio is **not** normalised; as in `Volume.fs` the song/preview volume written to the BNK/manifest is
-`round(−16 − L, 1)` where L is the BS.1770 integrated loudness (0.0 if L is −∞), computed with pyloudnorm and cross-checked against the upstream known value
-(T-069: `BWV0573_wave.wav`, `-0.2`, also for the ogg/flac variants).
+`round_half_away_from_zero(−16 − L, 1)` (upstream `MidpointRounding.AwayFromZero`) where L is the BS.1770 integrated loudness (0.0 if L is −∞), computed with pyloudnorm and cross-checked against the upstream known value
+(T-069: `BWV0573_wave.wav`, `-0.2`, also for the ogg/flac variants; if pyloudnorm differs by more than 0.05, port `LufsMeter.fs`).
 Newer Wwise (2024+): not supported until a template is created and verified per R10 (a template made for a newer major has no oracle and contains Audiokinetic
 factory `.wwu` files → THIRD_PARTY.md). T-050's message names the verified versions and the installation steps.
 
-## D-020 Oracle generation (development-only .NET; step S-005)
-Purpose: exact reference outputs from the real F# code on *our* inputs, so no oracle relies on a mismatched fixture pair (R-101, R-134).
-Inputs: (1) oracle XMLs: the Rocksmith2014.NET fixtures `instrumental.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml` and the hand-built flat-DD
-files from `tests/fixtures/make_oracle_xml.py` (seed 0; independent of the a2rs pipeline; covers chords, handShapes, bends, slides, hammer-ons,
-anchors with width 5, capo 2, 4-string bass, single level, 100+ phrase iterations avoided); (2) a project JSON per case with fixed metadata and the fixture WEM `BWV0573_wwise.wem`.
-Tooling: `tools/gen_oracles/` (an F# script + README) built against Rocksmith2014.NET @ b87c9a3 with the .NET SDK version in its `global.json`; installed only in a
-disposable directory, never in `requirements*.lock`, never in product CI. Outputs (committed under `tests/oracle/`, with `LICENSE-Rocksmith2014.NET` and `ORACLE_MANIFEST.sha256`):
-`sng/<case>.sng` (plaintext), `package/<case>/` (unpacked entries of the built `_p.psarc`), `ids.json` (random IDs parsed from the output), `volatile_fields.json`
-(from running the generator twice and diffing), `GENERATOR.md` (.NET SDK version, commit, generator hash, command log).
-If no machine can run the generator, S-005 ends BLOCKED(human) with the script and README; the fallback is option (b) of the G-000 re-decision (structural oracles).
+## D-020 Oracle generation (development-only .NET; step S-005; rewritten in v3.2)
+Purpose: exact reference outputs from the real F# code on *our* inputs (R-101, R-134). Two oracle kinds, because `PackageBuilder` rewrites its input :
+1. **SNG oracles** (all oracle XMLs, including the upstream fixtures): produced by calling `ConvertInstrumental.xmlToSng (InstrumentalArrangement.Load xml)` directly and serialising the SNG as plaintext. Nothing in between mutates the XML.
+2. **Package oracles** (only the hand-built cases, which are fixed points of the builder): built with `PackageBuilder` using `GenerateDD=false`, `ApplyImprovements=false`, `ForcePhraseCreation=false`,
+   `BuilderVersion="a2rs-oracle"`, `Author="a2rs"`. A case is accepted only if it is a **fixed point of `setupInstrumental`**: arrangement version 8, ≥ 4 phrase iterations, frets ≤ 22 or `ignore`,
+   an anchor at each iteration start, equal chord-note sustains, clean phrase names; proved by `SaveDebugFiles=true` — the debug XML must equal the input, else the case is rejected.
+Cases (named): SNG-only: `fix_instrumental`, `fix_instrumental_capo`, `fix_lead`, `fix_bass` (upstream XML fixtures); SNG + package: `flat_guitar` (chords, handShapes, bends, slides, hopo, an anchor of width 5, time values with 4+ decimals),
+`flat_bass` (4-string), `flat_capo2` (guitar, capo 2). Project JSON = the `integration_project.json` field set (Version, DLCKey, ArtistName, Title, AlbumName, Year, AlbumArtFile, AudioFile, AudioPreviewFile,
+AudioPreviewStartTime, Arrangements, Tones) with `AudioFile=BWV0573.wem`/`BWV0573_wwise.wem`, `AudioPreviewFile=BWV0573_preview.wem`, `AlbumArtFile=cover.png` (all MIT fixtures copied in S-005).
+**Volatile fields are pre-declared** (with F# line references) before running: `LastConversionDateTime` (`XmlToSng.fs:256`, `AttributesCreation.fs:411`), all random bank/sound/bus/action/persistent/master IDs
+(`RandomGenerator`, `SoundBank.fs:289-291`), the WEM `fileID = abs(hash name)` (`SoundBank.fs:290`), showlight fog notes (`ShowLightGenerator.fs:49-76`), line endings (compared after parsing XML/JSON). The second run is a **fresh process ≥ 61 s later**; any difference outside
+the pre-declared set means BLOCKED (not "add it to the list"). Each case runs from a fresh temporary copy (so a cached `auto_showlights.xml` cannot leak); the generator never writes under `tests/`.
+Tooling: `tools/gen_oracles/` (F# script + README + `packages.lock.json`; restore with `--locked-mode`), built against Rocksmith2014.NET @ b87c9a3 with an **exact .NET 10.0.x SDK recorded in `GENERATOR.md`** (the
+upstream repo has no `global.json`; the projects target `net10.0`). DDS creation needs `Magick.NET-Q8-x64`, so the machine must be **x64** (Windows/Linux/macOS-Intel). Run it in a disposable VM or container; the harness is committed and reviewed *before* it is run.
+Outputs under `tests/oracle/` with `LICENSE-Rocksmith2014.NET` and `ORACLE_MANIFEST.sha256`: `sng/<case>.sng`, `package/<case>/` (unpacked entries), `ids.json` (parsed from the output by `tools/gen_oracles/extract_ids.py`),
+`volatile_fields.json` (the pre-declared list plus the observed diff), `GENERATOR.md` (SDK version, `dotnet --info`, OS, commit, harness hash, command log).
+**Showlights**: the fog notes are random, so T-074 compares the beat-derived light structure only.
+**Who runs it**: the agent sandbox cannot reach the .NET SDK or NuGet hosts (HTTP 403, tested 2026-12-03), so S-005 is **human-run or needs those hosts allowlisted** (PLAN S-005). Until it is done `state.json oracle.mode` = `pending`.
+**Fallback "structural" mode (written now so choosing it needs no new review)** — `oracle.mode = "structural"`: T-066 parses the historic IntegrationTests reference BNK (made by DLC Builder v0.2.2), injects its IDs and requires a byte-identical rebuild;
+T-067 compares `from_xml` against the SNGs inside the historic packages built from the same arrangement XMLs (`PSARC.Tests/test_p.psarc` lead/rhythm, RSTK-built) on structural fields only (counts of beats, phrases, sections, levels, notes, chords, anchors,
+and every value that the F# source copies unchanged), listing each excluded field with the F# line that justifies it; T-073 compares against the historic xblock after canonicalisation; T-074 compares key sets and project-derived values against the historic manifest/HSAN (as in v3).
+Structural mode is weaker: A-003's "exact oracle" claim is then withdrawn and the README says so.
 
 ## D-021 Security hardening (R-128)
 `defusedxml` for every XML parse of user-supplied files (`--resume-from xml`, verify); `np.load(..., allow_pickle=False)`; no `pickle`; `verify` caps each decompressed
@@ -373,7 +415,7 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 |---|---|---|
 | R1 | A vendored-library behaviour looks wrong | Write an oracle test from a generated oracle (D-020) that shows it first; only then patch, and log in PATCHES.md + DEVIATIONS.md |
 | R2 | D-018 validator reports an error on generated XML | Fix the generator; never downgrade a validator error to a warning |
-| R3 | T-060..T-069 pass but G-002 in-game load fails | The **human** builds the same arrangement in DLC Builder (GUI) and sends the package; the agent unpacks both with the vendored reader, diffs entry by entry, fixes the differing generator, re-runs G-002 (max 3 fix rounds, then BLOCKED) |
+| R3 | T-060..T-069 pass but G-002 in-game load fails | The **human** builds the same arrangement in DLC Builder (GUI; settings: DD off, improvements off, phrase creation off, an XML with ≥ 4 phrase iterations) and sends the package; the agent unpacks both with the vendored reader, diffs entry by entry, fixes the differing generator, re-runs G-002 (max 3 fix rounds, then BLOCKED) |
 | R4 | Held-out (EGSet12 / Slakh bass) F1 < 0.50 | G-001 decision: stop, or evaluate an alternative model (research spike) |
 | R5 | 0.50 ≤ F1 < 0.70 | G-001 decision: ship with documented accuracy, or iterate |
 | R6 | F1 ≥ 0.70 | Record at G-001; proceed |

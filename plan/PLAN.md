@@ -1,14 +1,14 @@
-# PLAN — audio-to-rocksmith (v3.1: pure-Python runtime, dev-only generated oracles)
+# PLAN — audio-to-rocksmith (v3.2: pure-Python runtime, dev-only generated oracles)
 
-**Status: IN PROGRESS — S-002 amendments applied 2026-12-03 (see plan/REVIEW.md "v3.1"); awaiting independent re-review (S-002 round 2).**
+**Status: IN PROGRESS — S-002 amendments v3.2 applied 2026-12-03 after independent re-review run 2 (plan/REVIEW.md "v3.2"); awaiting independent re-review run 3.**
 G-000 was re-decided on 2026-12-03 (plan/GATE_LOG.md): oracles are generated once with dev-only .NET (D-020); guitar accuracy is measured on EGSet12 (D-012).
 Implementation (S-003 onwards) must not start until S-002 reports 0 open Critical/High risks and a cold-read pass with 0 items.
 
 - Active profiles: software, computational (plan/PROFILE.md)
 - Working rules: plan/PROTOCOL.md (tiers, BLOCKED.md, branches, checkpoint schema, hand-off)
 - Claims: research/claims.json (counts in .checkpoints/state.json)
-- Tests specified: 53 (unit 17, integration 9, package/oracle 15, operational/security/perf 8, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs
-- Steps: 24 · Gates: 3 (G-000, G-001, G-002)
+- Tests specified: 57 (unit 17, integration 9, package/oracle 16, operational/security/perf 11, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs; file schemas in plan/SCHEMAS.md
+- Steps: 25 · Gates: 3 (G-000, G-001, G-002)
 - Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145 independent)
 
 See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
@@ -25,7 +25,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - S-013 Beat grid ← S-011
 - S-014 Chord grouping ← S-012
 - S-016 Fret mapping (Viterbi) ← S-014
-- S-010 Offline benchmark and parameter tuning ← S-012, S-013, S-016 → **G-001**
+- S-010 Offline benchmark and parameter tuning ← S-004, S-012, S-013, S-016 → **G-001**
 - S-017 Arrangement XML + validator ← S-013, S-016
 - S-018 Pipeline integration ← S-017
 - S-019 Resume and review mode ← S-018
@@ -34,7 +34,8 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - S-022 Port the package assets ← S-021
 - S-023 Wwise driver (fake-console tested; real hosts at G-002) ← S-022
 - S-024 Package verification ← S-022
-- S-030 End-to-end packages ← S-019, S-023, S-024, **G-001 = proceed**
+- S-025 Package pipeline glue (post-XML stages) ← S-019, S-022, S-023
+- S-030 End-to-end packages ← S-025, S-024, **G-001 = proceed**
 - S-031 In-game acceptance ← S-030 → **G-002**
 - S-032 Performance, security, docs ← S-030
 - S-033 Release candidate ← S-031, S-032
@@ -72,10 +73,11 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Depends on: S-001
 - Inputs: whole branch
 - Actions:
-  1. A fresh-context Opus agent runs pre-mortem rounds (continuing after premortem/round-2-independent.md) until 0 open Critical/High remain (max 5 independent rounds).
+  1. A fresh-context Opus agent runs a pre-mortem run (runs so far: `round-2-independent.md` = run 1, `round-4-independent.md` = run 2) until 0 open Critical/High remain (max 5 runs in total).
   2. A fresh-context Sonnet agent dry-runs HANDOFF.md + PLAN.md and lists every unresolved question in the COLD_READ.md format; a Haiku agent checks that every referenced
      path/ID exists or is created by an earlier step. Amend; repeat until a pass returns zero items (max 5 passes).
-- Outputs: premortem/round-N.md, premortem/RISK_REGISTER.md, plan/COLD_READ.md, plan/MECHANICAL_CHECK.md
+  3. When all three pass, tag the passing commit `plan-frozen`; `impl/main` is created from that tag (PROTOCOL.md).
+- Outputs: premortem/round-N.md, premortem/RISK_REGISTER.md, plan/COLD_READ.md, plan/MECHANICAL_CHECK.md, tag `plan-frozen`
 - Done when: RISK_REGISTER has 0 open Critical/High; last COLD_READ pass = 0 items; last mechanical check = 0 failures
 - Checkpoint: premortem.rounds, coldread.passes
 - On failure: non-convergence → BLOCKED with options (PROTOCOL.md)
@@ -88,52 +90,53 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Inputs: requirements.lock, plan/ENVIRONMENT.md
 - Actions:
   1. Create `pyproject.toml` (package `a2rs`, console script `a2rs`, Python 3.11, direct runtime deps per D-004), `.gitignore` (out/, work/, refs/, results/*.local), `LICENSE` (A-019).
-  2. Compile per-OS locks with `uv pip compile --generate-hashes` for Python 3.11: `requirements-{linux,win,mac}.lock`; dev lock `requirements-dev.lock`
-     (pytest, pytest-timeout, hypothesis, pip-audit, lxml, psutil); benchmark lock `requirements-bench.lock` (mir_eval, jams, pyyaml, soundfile, librosa).
+  2. Compile per-OS locks from the Linux sandbox with `uv pip compile --generate-hashes --python-version 3.11 --python-platform {x86_64-unknown-linux-gnu | x86_64-pc-windows-msvc | aarch64-apple-darwin}`: `requirements-{linux,win,mac}.lock`; dev lock `requirements-dev.lock`
+     (pytest, pytest-timeout, hypothesis, pip-audit, lxml, psutil); benchmark lock `requirements-bench.lock` (mir_eval, jams, pyyaml, soundfile, librosa) compiled with the runtime lock as a constraint (`-c`).
      Record each lock's SHA-256 in plan/ENVIRONMENT.md and `.checkpoints/state.json`.
   3. `scripts/fetch_refs.sh` clones the two pinned reference repos into `refs/`.
-  4. CI matrix (ubuntu-22.04 x86-64, windows-2022, macos-14 arm64 and macos-13 x86-64) installs the matching lock and imports `basic_pitch`, `construct`, `cryptography`, `PIL`, `pyloudnorm`, `defusedxml`;
-     records the basic-pitch backend (TensorFlow vs CoreML) per OS in `results/env.json`. Python 3.11 patch = latest 3.11.x in the runner.
-- Outputs: pyproject.toml, requirements*.lock, scripts/fetch_refs.sh, .github/workflows/ci.yml, results/env.json, LICENSE, .gitignore
+  4. CI matrix: `ubuntu-latest` (x86-64), `windows-latest`, `macos-latest` (arm64) — floating labels, because pinned macOS images are retired (macos-13 in Dec 2025, macos-14 in Nov 2026). macOS support policy: best effort on the current `macos-latest`. Each job installs its lock and imports `basic_pitch`, `construct`, `cryptography`, `PIL`, `pyloudnorm`, `defusedxml`;
+     each uploads its backend (TensorFlow vs CoreML) as an artifact; the implementer downloads them (`gh run download`) into `results/env.json`. The ENVIRONMENT.md check is backend-aware (no bare `import tensorflow`).
+  5. Add `.gitattributes` (`tests/** -text`, `*.sng *.psarc *.wem *.bnk *.wav *.ogg *.flac *.dds *.png binary`). If the session's token lacks the `workflow` scope the workflow files are committed but CI-dependent done-whens are verified locally with `scripts/ci_local.sh` and the human confirms CI later (PROTOCOL.md).
+- Outputs: pyproject.toml, requirements*.lock, scripts/fetch_refs.sh, scripts/ci_local.sh, .github/workflows/ci.yml, results/env.json, LICENSE, .gitignore, .gitattributes
 - Done when: the CI import job is green on every OS that resolves; an OS that cannot resolve TensorFlow/CoreML is listed as unsupported in DEVIATIONS.md
 - Checkpoint: env.locks
 - On failure: macOS resolves to CoreML (expected, R-116) → accept if import succeeds; G-001 numbers are labelled Linux+TensorFlow only.
 - Gate: none
 
-### S-005 Generate oracle reference files (dev-only .NET)
-- Tier: Opus
+### S-005 Generate oracle reference files (dev-only .NET) — **human-run or hosts allowlisted**
+- Tier: Opus (harness) + human (execution)
 - Profile: software
 - Depends on: S-002, S-004
-- Inputs: Rocksmith2014.NET @ b87c9a3 (`refs/`), research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt, D-020
+- Inputs: Rocksmith2014.NET @ b87c9a3 (`refs/`), D-020, research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt
 - Actions:
-  1. Copy every MIT fixture the tests need into `tests/fixtures/rsnet/` **preserving the upstream relative path** (no collisions): `instrumental.{xml,sng}`, `packed_pc.sng`, `packed_mac.sng`, an unpacked SNG,
-     `Rocksmith2014.PSARC.Tests/test_p.psarc`, `partially_compressed_test_p.psarc`, `IntegrationTests/psarc/test_p.psarc`, `IntegrationTests/project/arr_{lead,bass}_RS2.xml`,
-     `Audio.Tests/BWV0573_{wave.wav,wwise.wem,vorbis.ogg,…}`, `test.bnk`, `res/rsenumerable_{root,song}.flat`, `wwise20{19,21,22,23}.zip`, plus `LICENSE-Rocksmith2014.NET`.
-     Write `tests/fixtures/rsnet/MANIFEST.sha256` (hash, source path, purpose, using test); update the S5 hash list with every file.
-  2. Write `tests/fixtures/make_oracle_xml.py` (D-020 input list) and run it.
-  3. Install the .NET SDK (version from Rocksmith2014.NET `global.json`) into a disposable directory, build `tools/gen_oracles/` against the pinned source, and run it for each case:
-     plaintext `tests/oracle/sng/<case>.sng`, unpacked `tests/oracle/package/<case>/`, `ids.json`; run it **twice** and write `volatile_fields.json` from the diff; write `GENERATOR.md`
-     and `tests/oracle/ORACLE_MANIFEST.sha256`; build `tests/expected/psarc_entries_{guitar,bass}.json` from the oracle packages.
-  4. Sanity check the oracle against what we know: the oracle SNG of `instrumental.xml` has 12 levels and equals the upstream converter's counts; the BNK DIDX file ID equals the WEM entry name.
-- Outputs: tests/fixtures/rsnet/**, tests/fixtures/make_oracle_xml.py, tools/gen_oracles/**, tests/oracle/**, tests/expected/*.json
-- Done when: both manifests verify (`sha256sum -c`); the two generator runs differ only in fields recorded in `volatile_fields.json`
-- Checkpoint: oracle.manifest = sha256 of ORACLE_MANIFEST.sha256
-- On failure: .NET SDK cannot be installed here (network allowlist) → write BLOCKED.md: the human runs `tools/gen_oracles/README.md` on any machine and commits the output; if nobody can, fall back to option (b) of the G-000 re-decision (structural oracles) — human decision.
-- Gate: none
-- Relevant decisions/claims: D-020, C-029 (refuted), C-030, R-101, R-103, R-104, R-134
+  1. Fixtures (no .NET needed; done by the agent): extract every MIT fixture the tests need with `git show`/`git archive` (no checkout line-ending conversion) into `tests/fixtures/rsnet/<path from the upstream repo root>` (so `tests/…` and `src/…` prefixes are kept, no name collisions), located with `git ls-files | grep`:
+     `instrumental.{xml,sng}`, `instrumental_capo.xml`, `packed_pc.sng`, `packed_mac.sng`, the unpacked SNG, `PSARC.Tests/test_p.psarc`, `partially_compressed_test_p.psarc`, `IntegrationTests/psarc/test_p.psarc`,
+     `IntegrationTests/project/{arr_lead_RS2.xml,arr_bass_RS2.xml,BWV0573.wem,BWV0573_preview.wem,cover.png}`, `Audio.Tests/BWV0573_{wave.wav,wwise.wem,vorbis.ogg,flac.flac}`, `DLCProject.Tests/test.bnk`, `src/Rocksmith2014.DLCProject/res/rsenumerable_{root,song}.flat`,
+     `src/Rocksmith2014.Audio/Wwise/wwise20{19,21,22,23}.zip`, `LICENSE-Rocksmith2014.NET`. Write `tests/fixtures/rsnet/MANIFEST.sha256` and `MANIFEST.md` (hash, upstream path, purpose, using test). The S5 hash list is left unchanged (spike evidence).
+  2. Write and commit `tests/fixtures/make_oracle_xml.py` (D-020 cases, seed 0), `tools/gen_oracles/` (harness, README, `packages.lock.json`) and `tools/gen_oracles/extract_ids.py`. The harness is reviewed (a fresh agent reads it; DEV log) **before** execution.
+  3. **Execution** on an x64 machine with network access to the .NET SDK and NuGet hosts (the agent sandbox has neither — HTTP 403, tested): the human runs `tools/gen_oracles/README.md` (disposable VM/container), then commits `tests/oracle/**` including `GENERATOR.md`; or allowlists `dot.net`, `builds.dotnet.microsoft.com`, `dotnetcli.azureedge.net`, `api.nuget.org` for the session and the agent runs it. Two runs, the second in a fresh process ≥ 61 s later.
+  4. Sanity checks: the oracle SNG of `fix_instrumental` has 12 levels; the debug XML of each package case equals its input (fixed point); every BNK DIDX file ID equals its WEM entry name; observed differences ⊆ the pre-declared volatile set.
+  5. Build `tests/expected/psarc_entries_{guitar,bass}.json` from the oracle packages; write `.checkpoints/state.json oracle.mode = "generated"` (or `"structural"`, D-020).
+  6. BWV0573 facts for T-025/S-030: record in `research/spikes/S13-bwv0573/README.md` (committed script + output): WEM durations/headers of `BWV0573_wwise.wem` (42.48 s) and `BWV0573.wem` (52.48 s), first-sound time of the wav (≈ 0.49 s).
+- Outputs: tests/fixtures/rsnet/**, tests/fixtures/make_oracle_xml.py, tools/gen_oracles/**, tests/oracle/**, tests/expected/*.json, research/spikes/S13-bwv0573/
+- Done when: `sha256sum -c` passes for MANIFEST.sha256 and ORACLE_MANIFEST.sha256; sanity checks hold; no difference outside the pre-declared volatile set
+- Checkpoint: oracle.mode, oracle.manifest = sha256 of ORACLE_MANIFEST.sha256
+- On failure: no host can run .NET → BLOCKED(human); the human may choose `structural` mode (fully specified in D-020), which weakens A-003 and is stated in the README. A difference outside the pre-declared set → BLOCKED with the diff (never extend the list silently).
+- Gate: none (human execution)
+- Relevant decisions/claims: D-020, C-029 (refuted), C-030, C-037
 
 ### S-003 Fixtures, stubs, tests, red run, freeze
 - Tier: Opus
 - Profile: software, computational
 - Depends on: S-004, S-005
-- Inputs: plan/DECISIONS.md, tests/SPEC.md, tests/oracle/**, tests/fixtures/rsnet/MANIFEST.sha256
+- Inputs: plan/DECISIONS.md, plan/SCHEMAS.md, tests/SPEC.md, tests/oracle/** (or the structural-mode inputs), tests/fixtures/rsnet/MANIFEST.sha256
 - Actions:
-  1. Verify both manifests. Create `a2rs/` with every interface in D-002 raising NotImplementedError; `a2rs/_vendor/rocksmith/__init__.py` is a stub whose attribute access raises NotImplementedError (so imports succeed and tests fail red, no collection errors); `a2rs/params.json` with the D-005 defaults.
+  1. Verify the manifests (rsnet, oracle). Create `a2rs/` with every interface in D-002 raising NotImplementedError; `a2rs/_vendor/rocksmith/__init__.py` is a stub whose attribute access raises NotImplementedError (so imports succeed and tests fail red, no collection errors); `a2rs/params.json` with the D-005 defaults.
   2. Write `tests/fixtures/make_fixtures.py` (seed 0; committed outputs under `tests/fixtures/generated/`) and every test in tests/SPEC.md. Dataset tests carry `@pytest.mark.datasets`.
   3. `pytest -q` → every test fails with NotImplementedError (dataset tests skipped), zero collection errors.
-  4. `sha256sum` all test files, fixtures, oracle files, schema and expected files into `tests/FROZEN_MANIFEST.sha256`; add FROZEN headers; add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
+  4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators into `tests/FROZEN_MANIFEST.sha256`; add the constant FROZEN header line; add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
 - Outputs: a2rs/** (stubs), tests/**, .github/workflows/freeze.yml
-- Evidence produced: T-001..T-077 (red; T-054, T-068 are CI jobs; dataset and Wwise-host tests skipped)
+- Evidence produced: T-001..T-078 incl. lettered variants (red; T-054, T-068 are CI jobs; dataset and Wwise-host tests skipped)
 - Done when: `pytest -q` exit ≠ 0 with 0 collection errors; `sha256sum -c tests/FROZEN_MANIFEST.sha256` OK
 - Checkpoint: freeze.hash = manifest sha256
 - On failure: a test that cannot fail cleanly → fix before freezing. After the freeze: Test Challenge Rule (R8).
@@ -149,7 +152,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
   1. `audio.load` (soundfile; magic-byte validation per T-002; channel-mean mono).
   2. Provenance (D-014), CLI parsing and exit-code mapping (D-011, D-002 errors), metadata sanitising and DLC key rule (D-010a); set the thread env vars of plan/ENVIRONMENT.md at CLI start, before importing TensorFlow.
 - Outputs: a2rs/audio.py, a2rs/provenance.py, a2rs/cli.py, a2rs/errors.py
-- Evidence produced: T-001, T-002, T-003, T-053 (metadata and key parts), T-072 (the files that exist)
+- Evidence produced: T-001, T-002, T-003, T-053a, T-072a
 - Done when: those tests green
 - Checkpoint: steps.S-011
 - On failure: retry once; then BLOCKED.md
@@ -236,7 +239,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Tier: Opus
 - Profile: software
 - Depends on: S-013, S-016
-- Inputs: a2rs/arrangement.py, a2rs/validate.py, tests/schema/instrumental.xsd, `a2rs/_vendor/res/default_tone_*.json`
+- Inputs: a2rs/arrangement.py, a2rs/validate.py, tests/schema/instrumental.xsd, tests/fixtures/rsnet/IntegrationTests/project (tone source)
 - Actions:
   1. Copy the default tone JSONs from the fixture (D-009a).
   2. Implement D-009 (ebeats, notes, chords, templates, handShapes, anchors with width max(4, span+1), phrases/sections layout, single level, tuning, properties, bends).
@@ -254,9 +257,9 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Profile: software
 - Depends on: S-017
 - Inputs: a2rs/*
-- Actions: wire the CLI end to end up to arrangement.xml; implement the lead-in (D-006a); write notes.mid, pianoroll.png, report.json (D-013).
+- Actions: wire the CLI end to end up to arrangement.xml; implement `pipeline.apply_lead_in` with `--audio-offset`/`--drop-early-notes` (D-006a); write notes.mid, pianoroll.png, report.json (D-013).
 - Outputs: a2rs/pipeline.py
-- Evidence produced: T-023, T-027, T-071, T-072 (report.json)
+- Evidence produced: T-023, T-027, T-071, T-072b
 - Done when: green
 - Checkpoint: steps.S-018
 - On failure: T-023 below threshold → inspect per-stage outputs and fix the stage; **do not change `params.json`** (D-005: its only writer is S-010; a change after G-001 invalidates G-001, R11)
@@ -268,9 +271,9 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Profile: software
 - Depends on: S-018
 - Inputs: a2rs/pipeline.py
-- Actions: `work/<slug>/state.json` (stage list, input/params hashes), atomic writes, `--review`, `--resume-from {transcribe,xml}` with the D-013 semantics, defusedxml for user-edited XML, 0700 work dir.
+- Actions: `work/<slug>/state.json` (stage list, input/params hashes), atomic writes, `--review`, `--resume-from {transcribe,xml}` with the D-013 semantics (stages up to arrangement.xml; the post-XML stages are added by S-025), `fault_hook`, `io.atomic_write`, defusedxml for user-edited XML, 0700 work dir, `work/<slug>/ids.json` reuse.
 - Outputs: a2rs/pipeline.py, a2rs/state.py
-- Evidence produced: T-024, T-051, T-052, T-053 (XML and cache parts)
+- Evidence produced: T-024, T-051, T-052, T-053b
 - Done when: green
 - Checkpoint: steps.S-019
 - On failure: —
@@ -298,10 +301,11 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Tier: Opus
 - Profile: software
 - Depends on: S-020
-- Inputs: Rocksmith2014.NET `src/Rocksmith2014.Conversion/*.fs` and the Rocksmith2014.XML reader types (read-only reference, `refs/`); tests/oracle/sng/*
+- Inputs: Rocksmith2014.NET `src/Rocksmith2014.Conversion/*.fs` and the Rocksmith2014.XML C# reader types (read-only reference, `refs/`); tests/oracle/sng/*
 - Actions:
+  0. Count the reader subset the converter needs with `wc -l` and record it in claims.json C-027 (estimate so far).
   1. Port XmlToSng, XmlToSngNote, XmlToSngLevel, ConvertInstrumental, AccuData, NoteFlagFunctions, Utils (1 118 lines) and the instrumental XML reader types (≈ 400 lines) into `a2rs/sng/`; one Python function per F# function, F# name in the docstring.
-  2. Work in the D-016 section order, running the per-section comparison after each section; `Note.hash` = CRC32 of the packed fields (D-016).
+  2. Work in the D-016 section order, running the per-section comparison after each section; `Note.hash` = CRC32 of the packed fields; time strings truncated to 3 decimals (D-016).
 - Outputs: a2rs/sng/**, a2rs/sng/LICENSE-Rocksmith2014.NET
 - Evidence produced: T-067
 - Done when: T-067 green for every oracle case
@@ -319,10 +323,10 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
   1. Port the project-level generators (D-002 table): `bnk.write(project, ids)` (T-066), `xblock.create` (T-073), `manifest.create` + `hsan.create` + `graph.create` + `showlights.create` + appid + toolkit.version (T-074), against the generated oracles.
   2. Copy `rsenumerable_{root,song}.flat` (MIT) into `a2rs/_vendor/res/`.
   3. DDS: Pillow DXT1 at 64/128/256 px; art handling and placeholder (D-010).
-  4. Volume per D-019 with pyloudnorm (T-069); DLC key/ID policy (D-010a, T-075); preview excerpt and fades.
+  4. Volume per D-019 with pyloudnorm and half-away-from-zero rounding (T-069); DLC key/ID policy and `ids.json` reuse (D-010a, T-075).
   5. `a2rs.package.build` per D-010 (writes entries; `verify` checks them in S-024).
 - Outputs: a2rs/package/**, a2rs/_vendor/res/**, a2rs/package/LICENSE-Rocksmith2014.NET
-- Evidence produced: T-066, T-069, T-073, T-074, T-075
+- Evidence produced: T-066, T-069, T-073, T-074, T-075 (T-077 is evaluated in S-024; the S-022 author confirms the exact `Play_<DLCKey>` hash form from the F# source)
 - Done when: all green
 - Checkpoint: steps.S-022 + list of ported modules
 - On failure: an oracle mismatch that cannot be explained from the F# source → regenerate once (R9); still unexplained → BLOCKED.md with the diff
@@ -336,11 +340,11 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Inputs: `tests/fixtures/rsnet/wwise20*.zip` templates (MIT; copied in S-005)
 - Actions:
   0. Copy the four templates to `a2rs/_vendor/wwise_templates/` (with the Rocksmith2014.NET LICENSE).
-  1. Implement `a2rs.wwise` per D-019 (finder, template extraction, argument-list invocation, 600 s timeout, header fix) and the preview excerpt step.
+  1. Implement `a2rs.wwise` per D-019 (finder with `WWISEROOT` first on every OS, template extraction, argument-list invocation, 600 s timeout, header fix) and `wwise.preview_excerpt`.
   2. Test it with a fake `WwiseConsole` executable (a script that emits a fixture WEM) selected through `WWISEROOT`: T-050 (exit 11/12) and T-076.
-  3. Write `scripts/wwise_selftest.py` and `research/spikes/S7-wwise/README.md` (empty result table). The **human** runs the self-test on a Windows (primary), macOS and Linux+Wine host as part of G-002 preparation and pastes the output into that README (CR-065: hosts are human-provided).
+  3. Write `scripts/wwise_selftest.py` (standard library + soundfile only, so it runs on a host without the TensorFlow stack) and `research/spikes/S7-wwise/README.md` (empty result table, plus a line for "Wwise versions the Audiokinetic Launcher offers today", C-040). The **human** runs it on a Windows (primary), macOS and Linux+Wine host right after this step — not only at G-002 — and pastes the output there; until then the supported versions are unverified.
 - Outputs: a2rs/wwise.py, a2rs/_vendor/wwise_templates/*, scripts/wwise_selftest.py, research/spikes/S7-wwise/README.md
-- Evidence produced: T-050, T-076 (fake console); real-host rows are filled at G-002
+- Evidence produced: T-050, T-076 (fake console); real-host rows are filled by the human (C-015, C-040)
 - Done when: T-050 and T-076 green with the fake console
 - Checkpoint: steps.S-023
 - On failure: R10
@@ -356,25 +360,39 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
   1. Implement `a2rs verify PSARC [--xml XML]` (T-060..T-064, T-077) with the vendored reader and the 512 MB entry cap.
   2. CI jobs: `crosscheck` (Python job builds a package from the BWV0573 case and uploads it; Node 22 + psarcjs 1.3.2 `--ignore-scripts`, native image module stubbed as in S6, implements T-068) and `audit` (pip-audit, T-054).
 - Outputs: a2rs/verify.py, .github/workflows/crosscheck.yml, tools/crosscheck/check.js
-- Evidence produced: T-060..T-064, T-068, T-077, T-053 (entry cap)
+- Evidence produced: T-060..T-064 (T-063's pipeline half is T-078), T-068, T-077, T-053c
 - Done when: green
 - Checkpoint: steps.S-024
 - On failure: psarcjs cannot install in CI → keep T-068 as a documented manual check, log in DEVIATIONS.md
 - Gate: none
 - Relevant decisions/claims: C-001, C-002, C-023
 
+### S-025 Package pipeline glue (post-XML stages)
+- Tier: Sonnet
+- Profile: software
+- Depends on: S-019, S-022, S-023
+- Inputs: a2rs/pipeline.py, a2rs/sng, a2rs/package, a2rs/wwise
+- Actions: implement the stages after `arrangement.xml`: `--resume-from xml`, lead-in padding of the audio (`audio_padded.wav`) and Wwise conversion or `--audio-wem` handling (WEM duration read from the header), preview excerpt/WEM, `sng.from_xml`, `package.build` with the D-010a ID reuse, the WAV-duration = `songLength` assertion (±0.5 s), final `_p.psarc` via `io.atomic_write`, the post-XML `report.json` fields, exit codes 10–13.
+- Outputs: a2rs/pipeline.py (extended)
+- Evidence produced: T-025, T-078
+- Done when: green
+- Checkpoint: steps.S-025
+- On failure: —
+- Gate: none
+- Relevant decisions/claims: D-006a, D-010, D-010a, D-015
+
 ### S-030 End-to-end packages
 - Tier: Sonnet
 - Profile: software
-- Depends on: S-019, S-023, S-024, **G-001 = proceed (or ship-with-documented-accuracy)**; if G-001 = stop, this step and everything after do not run
+- Depends on: S-025, S-024, **G-001 = proceed (or ship-with-documented-accuracy)**; if G-001 = stop, this step and everything after do not run
 - Inputs: fixtures
 - Actions:
-  1. Build `BWV0573` through the full pipeline with `--audio-wem` (matching audio, T-025) and verify it.
-  2. Build the synthetic guitar and bass fixtures with `--audio-wem` and verify them (artist `A2RS Test`, title `Guitar Fixture` / `Bass Fixture`).
-  3. Write `out/README-G002.txt` with the commands the human runs with real Wwise for the synthetic WAVs and their own stem.
-  4. `results/e2e.json` = `{case, psarc_sha256, verify_report, exit_code}[]`; `out/` is git-ignored.
+  1. Real-audio case: run the full pipeline on `BWV0573_wave.wav` with `--audio-wem BWV0573_wwise.wem --drop-early-notes` (matching audio and chart); try `--instrument bass` then `guitar` and keep the first whose dropped fraction ≤ 10 %; record the choice in `results/e2e.json`; verify.
+  2. Synthetic guitar and bass fixtures with the BWV0573 WEM and `--audio-length` cross-check off: **verify-only** packages, labelled "no audio match" (not for the in-game sync check).
+  3. Write `out/README-G002.txt`: the commands the human runs with real Wwise for the synthetic WAVs (rendered by `make_fixtures.py` into `out/fixtures/`) and for their own stem.
+  4. `results/e2e.json` per SCHEMAS.md; `out/` is git-ignored.
 - Outputs: out/*.psarc (not committed), results/e2e.json, out/README-G002.txt
-- Evidence produced: T-025; T-060..T-064, T-077 on real outputs
+- Evidence produced: T-060..T-064, T-077 on real outputs
 - Done when: all verify reports pass
 - Checkpoint: steps.S-030
 - On failure: —
@@ -399,10 +417,10 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Profile: software
 - Depends on: S-030
 - Inputs: —
-- Actions: T-070 on the 4-min fixture (record the reference machine); T-053 full run; T-054 (CI job); `SECURITY.md` (waivers, R7); `THIRD_PARTY.md` (D-022); README: usage, Wwise setup and supported versions, licences
+- Actions: T-070 on the 4-min synthetic fixture with `--resume-from transcribe` events and the BWV0573 WEM stub (`--audio-length` cross-check off; record the reference machine); T-054 (CI job); `SECURITY.md` (waivers, R7); `THIRD_PARTY.md` (D-022); README: usage, Wwise setup and supported versions, licences
   (Wwise not redistributed, datasets not shipped, vendored notices), dataset citations (D-012), accuracy statement with the held-out numbers and the in-training caveat, macOS backend note, Python 3.11 end-of-life note.
 - Outputs: README.md, SECURITY.md, THIRD_PARTY.md, results/perf.json
-- Evidence produced: T-053, T-054, T-070
+- Evidence produced: T-054, T-070 (T-053a–c already green)
 - Done when: green
 - Checkpoint: steps.S-032
 - On failure: performance miss → profile; only basic-pitch batch size and the thread settings may change
@@ -413,9 +431,9 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Profile: software
 - Depends on: S-031, S-032
 - Inputs: —
-- Actions: final consistency check (manifests, traceability status column all `met`, gates); tag `v0.1.0-rc1` on `impl/main` and push the tag. Do NOT create a GitHub release without human instruction.
+- Actions: final consistency check (the three manifests `FROZEN_MANIFEST.sha256`, `tests/oracle/ORACLE_MANIFEST.sha256`, `tests/fixtures/rsnet/MANIFEST.sha256`; traceability — this step sets each Status to `met` or records the human waiver; gates); tag `v0.1.0-rc1` on `impl/main` and push the tag. Do NOT create a GitHub release without human instruction.
 - Outputs: tag
-- Done when: `sha256sum -c` OK for both manifests; every traceability row has status `met` or an explicit human waiver
+- Done when: `sha256sum -c` OK for all three manifests; every traceability row has status `met` or an explicit human waiver
 - Checkpoint: steps.S-033
 - On failure: —
 - Gate: none

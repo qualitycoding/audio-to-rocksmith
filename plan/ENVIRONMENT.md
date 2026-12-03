@@ -19,7 +19,7 @@ macOS: basic-pitch may resolve to CoreML instead of TensorFlow (C-038); S-004 re
 
 ## .NET: development-only, once (v3.1)
 Nothing in the build, the wheel, the locks, product CI or runtime needs .NET. Rocksmith2014.NET is read as source (for porting), its MIT fixtures are copied into
-`tests/fixtures/rsnet/` (S-005), and it is run **once** (S-005) with the .NET SDK from its `global.json`, installed in a disposable directory, to generate `tests/oracle/**` (D-020). Vendored code:
+`tests/fixtures/rsnet/` (S-005), and it is run **once** (S-005) with an exact .NET 10.0.x SDK (upstream has no `global.json`), on an x64 machine, in a disposable directory, to generate `tests/oracle/**` (D-020). Vendored code:
 - `a2rs/_vendor/rocksmith/` ← 0x0L/rocksmith @ d21b70b926fca00c7da1409e4ccd488fefac247d (MIT), one patch (D-003).
 - `a2rs/_vendor/res/rsenumerable_{root,song}.flat`, `a2rs/_vendor/wwise_templates/wwise20{19,21,22,23}.zip` ← Rocksmith2014.NET @ b87c9a3 (MIT).
 
