@@ -64,3 +64,16 @@ G-000 re-decision: generate oracles once with dev-only .NET; find a clean guitar
 | V31-9 | Self-contained protocol file; branch/commit/checkpoint conventions; BLOCKED.md format | plan/PROTOCOL.md |
 | V31-10 | Claims re-graded/added: C-013, C-020, C-027 (≈4.9k lines), C-034..C-039 | research/claims.json |
 
+
+## v3.2 — response to independent review run 2 (2026-12-03)
+Source: premortem/round-4-independent.md (R-201..R-222), plan/COLD_READ.md pass 2 (CR-201..244), plan/MECHANICAL_CHECK.md pass 2 (MC-201..215).
+
+| # | Change | Where |
+|---|---|---|
+| V32-1 | Oracle design: SNG oracles via `xmlToSng` directly; package oracles only from fixed-point XMLs with GenerateDD/ApplyImprovements/ForcePhraseCreation false; pre-declared volatile fields; 2nd run fresh process ≥ 61 s later; showlights structural; structural fallback mode | D-020, S-005, T-066/T-067/T-073/T-074 |
+| V32-2 | S-005 is human-run (sandbox cannot reach .NET SDK/NuGet); exact SDK 10.0.x pinned (no global.json upstream); `.gitattributes`; fixtures via `git archive` | S-005, A-018, ENVIRONMENT |
+| V32-3 | Lead-in redesigned (whole-bar padding, grid re-extended backwards); `pipeline.apply_lead_in`; BWV0573 handled via padding or `--drop-early-notes` | D-006a, S-018, S-030, T-025 |
+| V32-4 | New step S-025 (post-XML glue); interfaces `check(xml, max_fret, capo, dlc_key)`; anchor copy rule; `--max-fret` default 22; ids.json persistence | PLAN, D-002, D-009, D-010a |
+| V32-5 | Benchmark: default-parameter second row, append-only final log, CI-based rule; EGSet12 provenance caveat; CI runner labels; claims C-040, C-041; state.json schema | D-012, C-034, PROTOCOL |
+
+Status: author-applied; risk rows say "mitigated in v3.2 — awaiting independent confirmation" until run 3 confirms.

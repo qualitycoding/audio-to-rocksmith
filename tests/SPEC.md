@@ -75,7 +75,7 @@ Oracle files are produced by S-005 (D-020) under `tests/oracle/`; `volatile_fiel
 | T-053b | (S-019) `--resume-from xml` with an XML bomb / external entity is rejected (defusedxml); cache `.npz` files load with `allow_pickle=False`; work dir mode 0700 |
 | T-053c | (S-024) `verify` refuses an entry > 512 MB (declared length) without decompressing it |
 | T-054 | (CI job with network) `pip-audit -r requirements-linux.lock` shows no high/critical in runtime deps, or a waiver exists in `SECURITY.md` |
-| T-070 | 4-min fixture (synthetic, seeded) end-to-end (excluding Wwise) < 30 min and peak RSS < 4 GB at 4 threads (RSS via `resource`/`psutil`; reference machine in `results/perf.json`) |
+| T-070 | 4-min fixture (synthetic, seeded) end-to-end (Wwise replaced by the stub-audio path, `--audio-wem`) < 30 min and peak RSS < 4 GB at 4 threads (RSS via `resource`/`psutil`; reference machine in `results/perf.json`) |
 | T-078 | (S-025) Full run killed at `package:start` (fault hook) and rerun → resumes; the package content equals an uninterrupted run's with ID fields masked; the final `_p.psarc` appears atomically; pipeline asserts WAV duration (incl. lead-in) = `songLength` ± 0.5 s (T-063 pipeline half) |
 | T-071 | Determinism: two runs → byte-identical notes.json and arrangement.xml (excluding provenance timestamp and `lastConversionDateTime`) |
 | T-072a | (S-011) `provenance.collect()` returns every D-014 field with the SCHEMAS.md types (`"unknown"` accepted for commit) |

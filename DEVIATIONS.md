@@ -27,3 +27,6 @@ discard that branch, and the repository licence (A-019), are human decisions; no
 The v3.1 amendments were written by the same agent that wrote v3. They count for nothing until fresh-context reviewers confirm them (S-002 round 2); risk-register rows are
 marked "mitigated in v3.1 — awaiting independent confirmation" for that reason.
 
+
+## DEV-007 (S-002, 2026-12-03) — v3.2 amendments applied by the author
+Same limitation as DEV-006: v3.2 changes count for nothing until fresh-context run 3 confirms them. Open human items: S-005 execution route, asset redistribution (A-021), repo licence, Wwise hosts, v2-branch merge.
