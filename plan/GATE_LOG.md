@@ -22,3 +22,16 @@ Next step: S-001.
 ## G-000 re-opened — 2026-12-03
 The independent review (S-002) found that two premises of the G-000 answer were false: A-003's "oracle-tested against MIT fixtures" (C-029 refuted) and the honesty of the SC-4 benchmark (C-033). G-000 must be answered again; options are in the header of plan/PLAN.md.
 
+## G-000 re-decision — 2026-12-03
+
+Questions put to the human (multiple choice, after the S-002 independent review):
+1. "How should the packaging code be checked for correctness, now that no exact XML→SNG oracle exists?"
+   Answer: **Generate oracles once** — run Rocksmith2014.NET once on a developer machine to build reference
+   SNG/BNK/package files from our own XML and commit them. .NET is development-only; the tool stays pure Python.
+2. "How should guitar transcription accuracy (SC-4) be measured, given basic-pitch was trained on GuitarSet?"
+   Answer: **Find clean dataset** — research a guitar dataset outside basic-pitch's training data; report GuitarSet only
+   as an in-training upper bound meanwhile.
+
+The earlier G-000 answers (Wwise, Python 3.11, flat DD, pure-Python runtime packaging) stand.
+Next: S-002 continues — apply these decisions and the agent-fixable findings, then re-run the independent review.
+

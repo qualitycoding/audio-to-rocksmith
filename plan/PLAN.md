@@ -1,6 +1,6 @@
 # PLAN — audio-to-rocksmith (v3: pure Python, no .NET)
 
-**Status: BLOCKED — HUMAN DECISION REQUIRED (S-002 non-convergence, 2026-12-03).**
+**Status: IN PROGRESS — S-002 amendments. G-000 re-decided 2026-12-03 (plan/GATE_LOG.md): oracles generated once with dev-only .NET; find a guitar dataset outside basic-pitch's training data. The text below records why S-002 blocked.**
 
 S-002 ran with three fresh-context reviewers (pre-mortem, cold read, mechanical check; reports in
 premortem/round-2-independent.md, plan/COLD_READ.md, plan/MECHANICAL_CHECK.md). Result: 2 Critical and 14 High risks,

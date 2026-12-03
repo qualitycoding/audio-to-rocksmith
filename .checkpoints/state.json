@@ -2,7 +2,7 @@
  "plan_version": 3,
  "updated_utc": "2026-12-03",
  "status": "BLOCKED",
- "awaiting": "human decisions after S-002 (see plan/PLAN.md header)",
+ "awaiting": "S-002 amendments (agent-fixable findings + G-000 re-decision), then independent re-review",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "research loop terminated at round 5 (clean round); spikes S1-S3, S5, S6, S8-S10 committed",
@@ -23,7 +23,7 @@
  },
  "gates": {
   "G-000": {
-   "decision": "re-opened",
+   "decision": "proceed with changes (oracle generation via dev-only .NET; clean guitar dataset)",
    "date": "2026-12-03",
    "record": "plan/GATE_LOG.md"
   },
