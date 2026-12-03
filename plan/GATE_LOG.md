@@ -18,3 +18,7 @@ Decision recorded: **proceed**, no changes.
 - A-015 accepted (flat DD in v1)
 
 Next step: S-001.
+
+## G-000 re-opened — 2026-12-03
+The independent review (S-002) found that two premises of the G-000 answer were false: A-003's "oracle-tested against MIT fixtures" (C-029 refuted) and the honesty of the SC-4 benchmark (C-033). G-000 must be answered again; options are in the header of plan/PLAN.md.
+

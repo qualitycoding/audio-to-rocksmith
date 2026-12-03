@@ -9,3 +9,13 @@ narrowed oracle tests T-066/T-073/T-074.
 ## DEV-002 (S-001, 2026-09-24) — beat-grid decision revised before freeze
 D-006 changed from "beat_track + CV warning" to strategy D (C-031) because C-017 was refuted in spike S10. Tests are not
 frozen yet, so T-017 was widened to the five S10 fixtures without invoking the Test Challenge rule.
+
+## DEV-003 (S-002, 2026-12-03) — S-001's "clean round" was not clean
+DEV-001's author-run adversarial pass reported no new findings; the independent reviewer found R-101, R-103, R-104 and
+R-106 in the same claims. C-029 had been marked verified from a hash list. Corrected in research/claims.json;
+rule adopted for the rest of the plan: "verified" requires a committed script plus its committed output.
+
+## DEV-004 (S-002, 2026-12-03) — S-002 stopped at round 3 of the pre-mortem and pass 1 of the cold read
+Per S-002's on-failure rule: non-convergence that needs human decisions → BLOCKED and escalate, rather than looping.
+Agent-fixable findings are deferred until the decisions are made, because several of them depend on the answers.
+

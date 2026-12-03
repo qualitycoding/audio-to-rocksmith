@@ -119,10 +119,10 @@
    "claim": "resampy 0.4.2 (basic-pitch dep) imports pkg_resources, which setuptools >= 81 no longer provides; setuptools 80.10.2 works.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "verified",
+   "confidence": "corroborated",
    "source": "Spike S3 (ModuleNotFoundError reproduced then fixed)",
    "evidence": "research/rounds/round-1.md",
-   "notes": ""
+   "notes": "Downgraded at S-002 (R-133): evidence was narrative, no committed script+output."
   },
   {
    "id": "C-013",
@@ -229,20 +229,20 @@
    "claim": "cryptography 50.0.1 still exposes CFB in primitives (with a deprecation warning) and in hazmat.decrepit; the decrepit import works.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "verified",
+   "confidence": "corroborated",
    "source": "Sandbox import test 2026-09-24",
    "evidence": "research/rounds/round-2.md",
-   "notes": "Motivates the single vendored patch (D-003)."
+   "notes": "Motivates the single vendored patch (D-003). Downgraded at S-002 (R-133): evidence was narrative, no committed script+output."
   },
   {
    "id": "C-025",
    "claim": "Pillow 12.3.0 writes DXT1 and DXT5 DDS files that it can re-open.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "verified",
+   "confidence": "corroborated",
    "source": "Sandbox test 2026-09-24",
    "evidence": "research/rounds/round-2.md",
-   "notes": "Game acceptance of Pillow DXT1 output is checked at G-002; reference DDS entries can be compared in S-022."
+   "notes": "Game acceptance of Pillow DXT1 output is checked at G-002; reference DDS entries can be compared in S-022. Downgraded at S-002 (R-133): evidence was narrative, no committed script+output."
   },
   {
    "id": "C-026",
@@ -279,10 +279,10 @@
    "claim": "Rocksmith2014.NET's MIT test suite supplies usable oracles: instrumental.xml+instrumental.sng pair, unpacked/packed SNGs, test.bnk, test.xblock, three PC PSARCs, a Wwise-produced WEM.",
    "kind": "software",
    "load_bearing": true,
-   "confidence": "verified",
+   "confidence": "refuted",
    "source": "Rocksmith2014.NET @ b87c9a3 tests/",
    "evidence": "research/spikes/S5-pyrocksmith-real-fixtures/oracle_fixture_sha256.txt",
-   "notes": ""
+   "notes": "S-002 independent review (R-101), re-checked by author 2026-12-03: Conversion.Tests instrumental.xml (12 levels, 3 phrases, 2 sections, 5-17-20) and instrumental.sng (13 levels, 5 phrases, 4 sections, 7-18-20) are NOT a conversion pair; the SNG predates the F# converter. Hash list also omits fixtures T-065/066/069/073/074 need. Marking it 'verified' from a hash list was the author's error."
   },
   {
    "id": "C-030",
@@ -313,6 +313,16 @@
    "source": "marl/GuitarSet issue #5 (open)",
    "evidence": "research/spikes/S8-datasets/README.md",
    "notes": ""
+  },
+  {
+   "id": "C-033",
+   "claim": "basic-pitch was trained on GuitarSet (648 train / 72 test tracks of 720 = 360 excerpts x 2 audio versions) and on Slakh's train split; Slakh test-split stems were used only for its test set.",
+   "kind": "computational",
+   "load_bearing": true,
+   "confidence": "corroborated",
+   "source": "Bittner et al. 2022, arXiv 2203.09893, Table 1 (read 2026-12-03); split method per independent reviewer citing spotify/basic-pitch PR #124 (random by track, not by player) \u2014 not re-checked by author",
+   "evidence": "premortem/round-2-independent.md (R-106)",
+   "notes": "Consequence: GuitarSet player-05 'held-out' F1 is largely in-training; SC-4 evidence for guitar is contaminated. Slakh test-split bass evaluation is not leaked by tracks, though synthesis patches overlap."
   }
  ]
 }

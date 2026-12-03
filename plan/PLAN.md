@@ -1,15 +1,25 @@
 # PLAN — audio-to-rocksmith (v3: pure Python, no .NET)
 
-**Status: READY — G-000 passed 2026-09-24. S-001 complete (2026-09-24). Next: S-002.**
+**Status: BLOCKED — HUMAN DECISION REQUIRED (S-002 non-convergence, 2026-12-03).**
 
-S-001 outcome: research rounds 3–5 run (loop terminated clean at round 5); datasets verified; `tests/schema/instrumental.xsd`
-and `tests/fixtures/rsnet/integration_project.json` produced; D-006 (beat grid) and D-012 (benchmark) revised;
-T-017, T-066, T-073, T-074 re-specified. Deviations DEV-001, DEV-002 logged. See research/rounds/round-3.md.
+S-002 ran with three fresh-context reviewers (pre-mortem, cold read, mechanical check; reports in
+premortem/round-2-independent.md, plan/COLD_READ.md, plan/MECHANICAL_CHECK.md). Result: 2 Critical and 14 High risks,
+78 cold-read items (6 blocking), 8 mechanical failures. Some of these cannot be fixed by an agent because they change
+what was accepted at G-000:
 
-Accepted at G-000: Wwise as the sole proprietary dependency (A-010); pure-Python packaging via vendored MIT library
-plus ports (A-003); Python 3.11 only (A-013); flat DD in v1 (A-015).
-Still to do before implementation proper (explicit steps, in order): research round 3+ (S-001), independent pre-mortem
-and cold read (S-002), test freeze (S-003).
+1. **Packaging oracle (R-101, R-134, R-144).** The XML/SNG pair that A-003 relied on is not a conversion pair (C-029
+   refuted), and BNK/PSARC byte-identity is impossible (random IDs). No exact oracle exists without running .NET once.
+   Options: (a) generate oracle fixtures once with Rocksmith2014.NET on a developer machine and commit them (dev-only
+   .NET use; runtime stays pure Python); (b) accept weaker structural oracles (RSTK-built package + SNG→XML→SNG round
+   trip) and rely on G-002; (c) return to the v2 .NET packaging design.
+2. **Guitar accuracy evidence (R-106, R-107, R-137).** basic-pitch was trained on ~90 % of GuitarSet (C-033), so the
+   planned held-out F1 is not an honest SC-4 measurement. Options: (a) find a guitar dataset outside basic-pitch's
+   training data (licence and size to be researched); (b) keep GuitarSet but report it as an in-training upper bound and
+   make SC-4 rest on G-002 play-testing; (c) fine-tune or swap the transcription model (larger scope).
+3. **Re-confirm G-000** with the corrected premises above (R-144).
+
+Everything else found (step order, fixtures list, undefined interfaces, exit codes, phrase layout, anchors, DLC-key
+collisions, Wwise 2024+, etc.) is agent-fixable and will be applied once these are decided.
 
 - Active profiles: software, computational
 - Claims: see research/claims.json (counts in .checkpoints/state.json)

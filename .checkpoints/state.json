@@ -1,8 +1,8 @@
 {
  "plan_version": 3,
- "updated_utc": "2026-09-24",
- "status": "READY",
- "awaiting": "S-002",
+ "updated_utc": "2026-12-03",
+ "status": "BLOCKED",
+ "awaiting": "human decisions after S-002 (see plan/PLAN.md header)",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "research loop terminated at round 5 (clean round); spikes S1-S3, S5, S6, S8-S10 committed",
@@ -23,8 +23,8 @@
  },
  "gates": {
   "G-000": {
-   "decision": "proceed",
-   "date": "2026-09-24",
+   "decision": "re-opened",
+   "date": "2026-12-03",
    "record": "plan/GATE_LOG.md"
   },
   "G-001": null,
@@ -46,6 +46,34 @@
    "deviations": [
     "DEV-001",
     "DEV-002"
+   ]
+  },
+  "S-002": {
+   "status": "blocked",
+   "premortem_rounds": "author 1/1b + independent 2-3",
+   "coldread_passes": 1,
+   "findings": {
+    "risks_new": {
+     "Critical": 2,
+     "High": 14,
+     "Medium": 21,
+     "Low": 8
+    },
+    "cold_read": {
+     "blocking": 6,
+     "major": 27,
+     "minor": 45
+    },
+    "mechanical": 8
+   },
+   "reports": [
+    "premortem/round-2-independent.md",
+    "plan/COLD_READ.md",
+    "plan/MECHANICAL_CHECK.md"
+   ],
+   "deviations": [
+    "DEV-003",
+    "DEV-004"
    ]
   }
  }
