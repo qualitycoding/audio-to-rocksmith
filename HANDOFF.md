@@ -1,6 +1,6 @@
 # HANDOFF — audio-to-rocksmith (plan v3)
 
-**Status: BLOCKED — human decisions required after the independent review (S-002). See the header of plan/PLAN.md. Do not start S-003.**
+**Status: PLAN v3.1 — S-002 amendments applied; awaiting independent re-review (S-002 round 2). Do not start S-004/S-005/S-003 until S-002 is done.** Branch: `review/plan-v3`.
 
 ## Purpose
 CLI that turns an isolated guitar or bass stem (WAV/FLAC/OGG) into a Rocksmith 2014 Remastered PC custom song (`*_p.psarc`).
@@ -9,7 +9,8 @@ CLI that turns an isolated guitar or bass stem (WAV/FLAC/OGG) into a Rocksmith 2
 software, computational (plan/PROFILE.md).
 
 ## Reading order
-1. plan/REVIEW.md — why v1 was replaced and what v3 changed (no .NET)
+0. plan/PROTOCOL.md — tiers, BLOCKED.md, branches, checkpoints, hand-off
+1. plan/REVIEW.md — why v1 was replaced and what v3/v3.1 changed
 2. plan/PROFILE.md, plan/ASSUMPTIONS.md
 3. plan/DECISIONS.md — interfaces, algorithms, decision rules
 4. plan/PLAN.md — steps S-000..S-033
@@ -19,10 +20,10 @@ software, computational (plan/PROFILE.md).
 8. premortem/
 
 ## Environment
-plan/ENVIRONMENT.md. Python 3.11 + `requirements.lock`; Wwise (user-installed). No .NET anywhere (v3). Node 22 only for the CI cross-check job.
+plan/ENVIRONMENT.md. Python 3.11 + per-OS locks (S-004); Wwise (user-installed, human-provided hosts). .NET only once for oracle generation in S-005 (development, never product). Node 22 only for the CI cross-check job.
 
 ## Running the frozen suite
-Not yet frozen. After S-003: `pytest -q` and `sha256sum -c tests/FROZEN_MANIFEST.sha256`.
+Not yet frozen (order: S-004, S-005, S-003). After S-003: `pytest -q` and `sha256sum -c tests/FROZEN_MANIFEST.sha256`.
 
 ## Step list
 See header of plan/PLAN.md.
@@ -31,7 +32,7 @@ See header of plan/PLAN.md.
 G-000 scope acceptance · G-001 accuracy result · G-002 in-game acceptance (plan/GATES.md).
 
 ## Halt / deviation protocol
-Follow decision rules R1–R8 and the Default rule in plan/DECISIONS.md. Log every deviation in DEVIATIONS.md.
+Follow decision rules R1–R11 and the Default rule in plan/DECISIONS.md. Log every deviation in DEVIATIONS.md.
 Halt and write BLOCKED.md for anything touching frozen tests, security, data integrity, a public interface, or integrity.
 
 ## Integrity rule (verbatim)

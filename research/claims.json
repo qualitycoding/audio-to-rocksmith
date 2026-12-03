@@ -78,10 +78,10 @@
    "id": "C-007",
    "claim": "Assigning notes to (string, fret) is a shortest-path problem over per-event candidate positions and is standardly solved by dynamic programming / Viterbi.",
    "kind": "computational",
-   "load_bearing": true,
-   "confidence": "corroborated",
-   "source": "Tab-transcription literature (e.g. Sayegh 1989 optimal-path; Radicioni et al.); to be cited precisely in S-001",
-   "evidence": null,
+   "load_bearing": false,
+   "confidence": "single-source",
+   "source": "Sayegh, S. (1989) 'Fingering for string instruments with the optimum path paradigm', Computer Music Journal 13(3); Radicioni, Anselma, Lombardo (2004) string-instrument fingering segmentation \u2014 cited from memory, not opened in this project",
+   "evidence": "research/CITATIONS.md",
    "notes": "Algorithm correctness is enforced by T-010..T-016, not by the citation."
   },
   {
@@ -92,7 +92,7 @@
    "confidence": "verified",
    "source": "Rocksmith2014.XML writers @ b87c9a3 + survey of 10 fixtures",
    "evidence": "research/spikes/S9-instrumental-xsd/result.json",
-   "notes": "tests/schema/instrumental.xsd: 10/10 fixtures valid, 8/8 corruptions rejected."
+   "notes": "Verified for: the Rocksmith2014.NET writer and 10 fixtures use this structure (XSD: 10/10 valid, 8/8 corruptions rejected). NOT verified: that the game requires exactly this; that is G-002 (C-028)."
   },
   {
    "id": "C-009",
@@ -126,13 +126,13 @@
   },
   {
    "id": "C-013",
-   "claim": "basic-pitch 0.4.0 inference on ~5 s of audio completes in < 20 s including model load on CPU (4 threads).",
+   "claim": "basic-pitch 0.4.0 inference on ~5 s of audio completes in < 20 s including model load on CPU (thread count not controlled in the spike).",
    "kind": "computational",
    "load_bearing": false,
    "confidence": "verified",
    "source": "Spike S3",
    "evidence": "research/spikes/S3-basic-pitch-synthetic/result.json",
-   "notes": "Full-song timing measured in T-070."
+   "notes": "Reviewer found S3 run.py sets no thread counts; the 4-thread claim is dropped. Full-song timing measured in T-070."
   },
   {
    "id": "C-014",
@@ -190,7 +190,7 @@
    "kind": "computational",
    "load_bearing": true,
    "confidence": "verified",
-   "source": "Zenodo 3371780 record page (licence, version, md5s); mirdata 1.1.0 index (360 = 6 \u00d7 60)",
+   "source": "Zenodo 3371780 record page (licence, version, md5s); mirdata 0.3.8 with GuitarSet index 1.1.0 (360 = 6 x 60)",
    "evidence": "research/spikes/S8-datasets/README.md",
    "notes": "Two mis-timed excerpts in player 04 (issue #5) excluded by D-012."
   },
@@ -256,13 +256,13 @@
   },
   {
    "id": "C-027",
-   "claim": "Code to port from Rocksmith2014.NET @ b87c9a3: Conversion 1 118 F# lines (excl. vocals/SngToXml); SoundBank 412; Manifest 726; AggregateGraph 220; XBlock 109; ShowLightGenerator 165; Wwise 216; Volume 237.",
+   "claim": "Code to port from Rocksmith2014.NET @ b87c9a3: Conversion 1 118 F# lines + instrumental XML reader types (~400); SoundBank 412; Manifest 726 + Tone 383 + ToneDescriptors 203 + Attributes 165; AggregateGraph 220; XBlock 109; ShowLightGenerator 165; PackageBuilder 467; Preview+AudioFader 83; DDS 67; Wwise 216; Volume 237.",
    "kind": "software",
    "load_bearing": true,
    "confidence": "verified",
    "source": "wc -l on pinned source",
    "evidence": "research/rounds/round-2.md",
-   "notes": "\u22483.2k F# lines total; sizing input for S-021/S-022."
+   "notes": "~4.9k F# lines total (R-130: the first count of ~3.2k left out the manifest tone/attribute files, PackageBuilder, preview and DDS). Sizing input for S-021/S-022."
   },
   {
    "id": "C-028",
@@ -323,6 +323,66 @@
    "source": "Bittner et al. 2022, arXiv 2203.09893, Table 1 (read 2026-12-03); split method per independent reviewer citing spotify/basic-pitch PR #124 (random by track, not by player) \u2014 not re-checked by author",
    "evidence": "premortem/round-2-independent.md (R-106)",
    "notes": "Consequence: GuitarSet player-05 'held-out' F1 is largely in-training; SC-4 evidence for guitar is contaminated. Slakh test-split bass evaluation is not leaked by tracks, though synthesis patches overlap."
+  },
+  {
+   "id": "C-034",
+   "claim": "EGSet12 (Zenodo 11406378, v1, 2024-06-01) is licensed CC BY 4.0, has 12 solo electric-guitar pieces (24-36 s, 48 kHz, 1567 notes in total) with per-string note_midi annotations (onset time, duration, MIDI value) in JAMS.",
+   "kind": "computational",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "Zenodo API record 11406378 (licence, md5 list) and download of all 12 JAMS + 3 WAVs, 2026-12-03",
+   "evidence": "research/spikes/S11-egset12/README.md",
+   "notes": "md5 of the 3 downloaded wavs match; remaining 9 wavs to be hashed in S-010"
+  },
+  {
+   "id": "C-035",
+   "claim": "EGSet12 was not part of basic-pitch's training data (Table 1 lists GuitarSet, MAESTRO, Slakh, iKala, MedleyDB; EGSet12 was published in 2024, after basic-pitch's release).",
+   "kind": "external",
+   "load_bearing": true,
+   "confidence": "corroborated",
+   "source": "arXiv 2203.09893 Table 1 (read 2026-12-03); Zenodo record date",
+   "evidence": "research/spikes/S11-egset12/README.md",
+   "notes": "Training data of the PyPI 0.4.0 weights is inferred from the paper; not independently confirmed from the model card."
+  },
+  {
+   "id": "C-036",
+   "claim": "EGDB (240 tabs, 118 min DI, 5 amp renderings) states no licence on its page or paper; GAPS is nylon-string classical with onset-only evaluation; IDMT-SMT-Guitar is CC BY-NC-ND 4.0 and not per-note annotated for pieces.",
+   "kind": "external",
+   "load_bearing": false,
+   "confidence": "single-source",
+   "source": "arXiv 2202.09907; ss12f32v.github.io/Guitar-Transcription; arXiv 2408.08653; idmt.fraunhofer.de dataset page",
+   "evidence": "research/spikes/S11-egset12/README.md",
+   "notes": "Excluded as primary benchmark data."
+  },
+  {
+   "id": "C-037",
+   "claim": "Running Rocksmith2014.NET @ b87c9a3 once on our own XML produces exact reference SNG, BNK, manifest, HSAN, XBlock, graph and showlights files, and a second run differs only in random-ID/timestamp fields.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "unverified",
+   "source": "R-134 analysis; DECISIONS D-020",
+   "evidence": "to be produced by S-005 (tests/oracle/GENERATOR.md, volatile_fields.json)",
+   "notes": "Replaces C-029. Verified only when S-005 commits the script and its output."
+  },
+  {
+   "id": "C-038",
+   "claim": "basic-pitch 0.4.0 on macOS + Python 3.11 resolves to the CoreML backend rather than TensorFlow, so numbers can differ by OS.",
+   "kind": "software",
+   "load_bearing": false,
+   "confidence": "unverified",
+   "source": "R-116 (reviewer reading of S1 requires_dist; README says CoreML is the default runtime on macOS)",
+   "evidence": "research/spikes/S1-python-resolve/resolve-py3.11-linux.json",
+   "notes": "S-004 records the actual backend per OS in results/env.json."
+  },
+  {
+   "id": "C-039",
+   "claim": "CryptographyDeprecationWarning derives from UserWarning, not DeprecationWarning, so `-W error::DeprecationWarning` does not catch it.",
+   "kind": "software",
+   "load_bearing": false,
+   "confidence": "verified",
+   "source": "Spike S12 (cryptography 50.0.1)",
+   "evidence": "research/spikes/S12-warning-class/check.py and output.txt",
+   "notes": "S-020 uses the class-specific filter scoped to the crypto.py import (D-021)."
   }
  ]
 }

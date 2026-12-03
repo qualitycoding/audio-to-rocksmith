@@ -46,3 +46,21 @@ What v3 costs compared with v2: ≈3.2k F# lines to port (C-027) instead of call
 a smaller pre-flight validator. What stays: Wwise (no open WEM encoder, C-026).
 Fallback if the port stalls: the v2 .NET path (commit 065504c on this branch) is still a valid design.
 
+## v3.1 (2026-12-03): S-002 amendments after the independent review
+
+Reviewers (fresh context): pre-mortem (premortem/round-2-independent.md: 2 Critical, 14 High), cold read (plan/COLD_READ.md: 78 items, 6 blocking), mechanical check (8 failures).
+G-000 re-decision: generate oracles once with dev-only .NET; find a clean guitar dataset (EGSet12, spike S11).
+
+| # | Change | Where |
+|---|---|---|
+| V31-1 | Oracle strategy: reference SNG/BNK/package files generated once by real Rocksmith2014.NET from our own XML (C-029 refuted); T-065 reworded; T-066 injects IDs; T-067/T-073/T-074 compare against `tests/oracle/` | D-020, S-005, T-065..T-077 |
+| V31-2 | Guitar held-out = EGSet12 (CC BY 4.0, 12 pieces, 1567 notes) with bootstrap CI; GuitarSet = in-training upper bound; pre-registered `--final` run counter; no burn replacement | D-012, A-017, G-001 |
+| V31-3 | Step order: S-004 and S-005 before S-003; S-010 after S-012/13/16; S-030 gated on G-001; T-061/T-063 moved to S-024 | PLAN.md |
+| V31-4 | Interfaces and types defined (Tuning, BeatGrid, Issue, Check, VerifyReport, BnkIds, Meta, TranscribeParams, errors); one exit-code table; CLI flags completed (`verify`, `--audio-wem`, `--force`, `--strict`, `--dlc-key`) | D-002, D-011 |
+| V31-5 | Arrangement layout: lead-in, COUNT/END rules, anchor width max(4, span+1), default tones copied from fixtures, adaptive strum window, capo semantics, validator codes E001–E013 | D-006a, D-008, D-009, D-009a/b, D-018 |
+| V31-6 | Package: DLC key/ID policy, showlights kept, per-instrument expected listings, preview excerpt rules, art handling | D-010, D-010a |
+| V31-7 | Wwise: header fix, 600 s timeout, supported-versions rule (R10), human-provided hosts, fake-console tests | D-019, S-023, A-020 |
+| V31-8 | Security, licensing, environment: defusedxml, no pickle, entry cap, scoped warning filter (C-039), THIRD_PARTY.md, per-OS locks, macOS backend note | D-021, D-022, D-004, S-004 |
+| V31-9 | Self-contained protocol file; branch/commit/checkpoint conventions; BLOCKED.md format | plan/PROTOCOL.md |
+| V31-10 | Claims re-graded/added: C-013, C-020, C-027 (≈4.9k lines), C-034..C-039 | research/claims.json |
+

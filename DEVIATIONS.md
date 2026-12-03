@@ -19,3 +19,11 @@ rule adopted for the rest of the plan: "verified" requires a committed script pl
 Per S-002's on-failure rule: non-convergence that needs human decisions → BLOCKED and escalate, rather than looping.
 Agent-fixable findings are deferred until the decisions are made, because several of them depend on the answers.
 
+## DEV-005 (S-002, 2026-12-03) — v2-branch addendum not merged
+`origin/review/plan-v2-…` carries a separate "v3.9 addendum" with a .NET packaging design. This plan (v3.1) supersedes it for packaging. Whether to merge, archive or
+discard that branch, and the repository licence (A-019), are human decisions; nothing here depends on them.
+
+## DEV-006 (S-002, 2026-12-03) — amendments applied by the author, review pending
+The v3.1 amendments were written by the same agent that wrote v3. They count for nothing until fresh-context reviewers confirm them (S-002 round 2); risk-register rows are
+marked "mitigated in v3.1 — awaiting independent confirmation" for that reason.
+

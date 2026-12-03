@@ -1,25 +1,26 @@
 {
- "plan_version": 3,
+ "plan_version": "3.1",
  "updated_utc": "2026-12-03",
- "status": "BLOCKED",
- "awaiting": "S-002 amendments (agent-fixable findings + G-000 re-decision), then independent re-review",
+ "status": "IN_PROGRESS",
+ "awaiting": "S-002 round 2: fresh-context pre-mortem, cold read and mechanical check of the v3.1 amendments",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "research loop terminated at round 5 (clean round); spikes S1-S3, S5, S6, S8-S10 committed",
-  "2": "tests specified, not frozen (S-003)",
-  "3": "plan constructed; cold read pending (S-002)",
-  "4": "author rounds 1 and 1b only; independent rounds pending (S-002)",
+  "2": "tests specified (53), not frozen (S-003)",
+  "3": "plan v3.1 constructed; cold read round 2 pending (S-002)",
+  "4": "independent round 1 done (2026-12-03); round 2 pending",
   "5": "pushed"
  },
  "research": {
-  "rounds": 5,
+  "rounds": 3,
   "claims": {
-   "verified": 21,
-   "corroborated": 6,
-   "single-source": 1,
-   "refuted": 1,
-   "unverified": 1
-  }
+   "verified": 19,
+   "corroborated": 11,
+   "single-source": 2,
+   "refuted": 2,
+   "unverified": 3
+  },
+  "note": "rounds 4-5 were author-run (DEV-001), have no log and were invalidated by DEV-003; logged rounds: 1-3"
  },
  "gates": {
   "G-000": {
@@ -49,32 +50,16 @@
    ]
   },
   "S-002": {
-   "status": "blocked",
-   "premortem_rounds": "author 1/1b + independent 2-3",
-   "coldread_passes": 1,
-   "findings": {
-    "risks_new": {
-     "Critical": 2,
-     "High": 14,
-     "Medium": 21,
-     "Low": 8
-    },
-    "cold_read": {
-     "blocking": 6,
-     "major": 27,
-     "minor": 45
-    },
-    "mechanical": 8
-   },
-   "reports": [
-    "premortem/round-2-independent.md",
-    "plan/COLD_READ.md",
-    "plan/MECHANICAL_CHECK.md"
-   ],
-   "deviations": [
-    "DEV-003",
-    "DEV-004"
-   ]
+   "status": "in_progress",
+   "notes": "amendments applied 2026-12-03; independent re-review pending"
+  },
+  "S-004": {
+   "status": "pending",
+   "notes": "moved before S-003"
+  },
+  "S-005": {
+   "status": "pending",
+   "notes": "new: oracle generation (dev-only .NET)"
   }
  }
 }

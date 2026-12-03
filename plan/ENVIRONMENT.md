@@ -13,11 +13,13 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 uv pip install -r requirements.lock
 python -c "import basic_pitch, tensorflow, construct, cryptography, PIL; print(tensorflow.__version__)"   # expect 2.15.0
 ```
-Dev-only additions (S-004 adds them to `requirements-dev.lock`): pytest, pytest-timeout, hypothesis, pip-audit, matplotlib, lxml (XSD validation, T-020; lxml 5.3.0 used in spike S9).
+Install (S-004 onwards): `uv pip install -r requirements-linux.lock -r requirements-dev.lock` (bench: `-r requirements-bench.lock`).
+Locks created in S-004 (per OS, hashed, `uv pip compile`): `requirements-{linux,win,mac}.lock` (runtime incl. pyloudnorm, matplotlib, defusedxml), `requirements-dev.lock` (pytest, pytest-timeout, hypothesis, pip-audit, lxml 5.3.0, psutil), `requirements-bench.lock` (mir_eval, jams, pyyaml, soundfile, librosa). S-004 recomputes and records the lock hashes; the hash above is the v3 spike lock and is superseded.
+macOS: basic-pitch may resolve to CoreML instead of TensorFlow (C-038); S-004 records the backend per OS in `results/env.json`; G-001 numbers are valid for Linux + TensorFlow only.
 
-## No .NET (v3)
-Nothing in build, test or runtime needs .NET. Rocksmith2014.NET is read as source (for porting) and its MIT test
-fixtures are copied into `tests/fixtures/rsnet/` (S-003). Vendored code:
+## .NET: development-only, once (v3.1)
+Nothing in the build, the wheel, the locks, product CI or runtime needs .NET. Rocksmith2014.NET is read as source (for porting), its MIT fixtures are copied into
+`tests/fixtures/rsnet/` (S-005), and it is run **once** (S-005) with the .NET SDK from its `global.json`, installed in a disposable directory, to generate `tests/oracle/**` (D-020). Vendored code:
 - `a2rs/_vendor/rocksmith/` ← 0x0L/rocksmith @ d21b70b926fca00c7da1409e4ccd488fefac247d (MIT), one patch (D-003).
 - `a2rs/_vendor/res/rsenumerable_{root,song}.flat`, `a2rs/_vendor/wwise_templates/wwise20{19,21,22,23}.zip` ← Rocksmith2014.NET @ b87c9a3 (MIT).
 
@@ -26,7 +28,7 @@ Node 22 + `psarcjs@1.3.2` installed with `npm install --ignore-scripts`; its unu
 (see research/spikes/S6-psarcjs-crosscheck). Used only by the T-068 CI job.
 
 ## Wwise (proprietary — requires G-000 acceptance, A-010)
-- Any of 2019.x, 2021.x, 2022.x, 2023.x (C-015). Windows: Program Files\Audiokinetic or `WWISEROOT`. macOS: /Applications/Audiokinetic. Linux: Windows build under Wine at `~/.wine/drive_c/Program Files (x86)/Audiokinetic`.
+- 2019.x, 2021.x, 2022.x, 2023.x (C-015); the supported set is whatever S-023/G-002 verified; 2024+ needs R10. The launcher may no longer offer older versions (R-117). Windows: Program Files\Audiokinetic or `WWISEROOT`. macOS: /Applications/Audiokinetic. Linux: Windows build under Wine at `~/.wine/drive_c/Program Files (x86)/Audiokinetic`.
 - Installed by the user through the Audiokinetic Launcher with their own account. Never downloaded or redistributed by this project.
 
 ## Threads / determinism

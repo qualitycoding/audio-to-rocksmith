@@ -1,0 +1,4 @@
+cryptography 50.0.1
+mro: ['CryptographyDeprecationWarning', 'UserWarning', 'Warning', 'Exception', 'BaseException', 'object']
+is DeprecationWarning subclass: False
+filter error::DeprecationWarning did NOT raise

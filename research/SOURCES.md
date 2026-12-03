@@ -21,3 +21,8 @@ Note: madmom 0.16.1 was considered for beat tracking and rejected: its model fil
 | SRC-SLAKH-UTILS | github.com/ethman/slakh-utils (README, splits/redux.json) | 1 | Fetched 2026-09-24 |
 | SRC-RSNET-XML | Rocksmith2014.NET @ b87c9a3 src/Rocksmith2014.XML/*.cs | 1 | Writer vocabulary extracted, spike S9 |
 | SRC-RSNET-INTEG | Rocksmith2014.NET @ b87c9a3 tests/Rocksmith2014.IntegrationTests (rs2dlc, PackageBuildingTests.fs, psarc/test_p.psarc) | 1 | Read 2026-09-24 |
+| SRC-EGSET12 | zenodo.org/records/11406378 (EGSet12, CC BY 4.0) + Zenodo API | 1 | Read and downloaded 2026-12-03 (S11) |
+| SRC-BP-PAPER | arxiv.org/abs/2203.09893 (Bittner et al. 2022) Table 1 | 1 | Read 2026-12-03 |
+| SRC-EGDB | arxiv.org/pdf/2202.09907 and ss12f32v.github.io/Guitar-Transcription | 2 | Read 2026-12-03; no licence stated |
+| SRC-GAPS | arxiv.org/html/2408.08653v2 | 2 | Read 2026-12-03 |
+| SRC-IDMT | idmt.fraunhofer.de/en/publications/datasets/guitar.html | 2 | Read 2026-12-03 |
