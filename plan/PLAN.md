@@ -1,6 +1,6 @@
-# PLAN — audio-to-rocksmith (v3.4: pure-Python runtime, dev-only generated oracles)
+# PLAN — audio-to-rocksmith (v3.5: pure-Python runtime, dev-only generated oracles)
 
-**Status: IN PROGRESS — S-002 amendments v3.4 applied 2026-12-04 after independent re-review run 4 (plan/REVIEW.md "v3.4"; clarifications in D-023 and D-024, D-024 wins); awaiting independent re-review run 5 (the last allowed).**
+**Status: IN PROGRESS — S-002 amendments v3.5 applied 2026-12-04 after independent run 5, the last permitted one, which found open items (plan/REVIEW.md "v3.5"; D-025 wins). **S-002 is BLOCKED pending a human decision** (BLOCKED.md): accept the plan on human review, or authorise a sixth run.**
 G-000 was re-decided on 2026-12-03 (plan/GATE_LOG.md): oracles are generated once with dev-only .NET (D-020); guitar accuracy is measured on EGSet12 (D-012).
 Implementation (S-003 onwards) must not start until S-002 reports 0 open Critical/High risks and a cold-read pass with 0 items.
 
@@ -9,9 +9,9 @@ Implementation (S-003 onwards) must not start until S-002 reports 0 open Critica
 - Claims: research/claims.json (counts in .checkpoints/state.json)
 - Tests specified: 54 base IDs, 57 with lettered variants (unit 17, integration 9, package/oracle 15, operational/security/perf 12, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs; file schemas in plan/SCHEMAS.md
 - Steps: 25 · Gates: 3 (G-000, G-001, G-002)
-- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145, R-201..R-222, R-301..R-321, R-401..R-419 independent)
+- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145, R-201..R-222, R-301..R-321, R-401..R-419, R-501..R-514 independent)
 
-See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
+See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
 
 ## Step list at a glance (execution order)
 - S-000 Human scope acceptance ← none → **G-000** (done, re-decided)
@@ -73,7 +73,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
 - Depends on: S-001
 - Inputs: whole branch
 - Actions:
-  1. A fresh-context Opus agent runs a pre-mortem run (runs so far: `round-2-independent.md` = run 1, `round-4-independent.md` = run 2, `round-6-independent.md` = run 3, `round-8-independent.md` = run 4) until 0 open Critical/High remain (max 5 runs in total).
+  1. A fresh-context Opus agent runs a pre-mortem run (runs: `round-2`, `round-4`, `round-6`, `round-8`, `round-10-independent.md` = runs 1–5) until 0 open Critical/High remain (max 5 runs in total).
   2. A fresh-context Sonnet agent dry-runs HANDOFF.md + PLAN.md and lists every unresolved question in the COLD_READ.md format; a Haiku agent checks that every referenced
      path/ID exists or is created by an earlier step. Amend; repeat until a pass returns zero items (max 5 passes).
   3. When all three pass, tag the passing commit `plan-frozen`; `impl/main` is created from that tag (PROTOCOL.md).
@@ -128,7 +128,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
 - Relevant decisions/claims: D-020, C-029 (refuted), C-030, C-037
 
 ### S-003 Fixtures, stubs, tests, red run, freeze
-- v3.4 (D-024 3, 8, 15, 25): S-003 also writes `tools/crosscheck/check.js` (frozen), `tests/helpers/paths.py` and `tests/helpers/schemas.py`, and fully implements `a2rs/types.py` and `a2rs/errors.py` (T-003 is green; all other tests red; 0 collection errors). v3.3 (D-023 1-5): helpers in `tests/helpers/` are frozen; extra stubs (`provenance.collect`, `params.load`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`) with a `conftest.py` path rule; only small non-audio fixtures are committed (`events_raw.json`, expected JSON), audio is rendered at test time; `make_stub_wem.py`; red = NotImplementedError or missing artefact, 0 collection errors; fake-console T-076 is red, real-host variant is `wwise_host`-marked.
+- v3.5 (D-025 3, 9, 18): S-003 first runs spike S14 (T-023 thresholds), stubs the vendored module names, and lists the Outputs above. v3.4 (D-024 3, 8, 15, 25): S-003 also writes `tools/crosscheck/check.js` (frozen), `tests/helpers/paths.py` and `tests/helpers/schemas.py`, and fully implements `a2rs/types.py` and `a2rs/errors.py` (T-003 is green; all other tests red; 0 collection errors). v3.3 (D-023 1-5): helpers in `tests/helpers/` are frozen; extra stubs (`provenance.collect`, `params.load`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`) with a `conftest.py` path rule; only small non-audio fixtures are committed (`events_raw.json`, expected JSON), audio is rendered at test time; `make_stub_wem.py`; red = NotImplementedError or missing artefact, 0 collection errors; fake-console T-076 is red, real-host variant is `wwise_host`-marked.
 - Tier: Opus
 - Profile: software, computational
 - Depends on: S-004, S-005
@@ -137,8 +137,8 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
   1. Verify the manifests (rsnet, oracle). Create `a2rs/` with every interface in D-002 raising NotImplementedError; `a2rs/_vendor/rocksmith/__init__.py` is a stub whose attribute access raises NotImplementedError (so imports succeed and tests fail red, no collection errors); `a2rs/params.json` with the D-005 defaults.
   2. Write `tests/fixtures/make_fixtures.py` (seed 0; only small non-audio outputs are committed under `tests/fixtures/generated/`, D-023 item 4) and every test in tests/SPEC.md. Dataset tests carry `@pytest.mark.datasets`.
   3. `pytest -q` → every test except T-003 fails with NotImplementedError or a missing artefact (dataset and `wwise_host` tests skipped), zero collection errors.
-  4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators into `tests/FROZEN_MANIFEST.sha256`; add the constant FROZEN header line; add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
-- Outputs: a2rs/** (stubs), tests/**, .github/workflows/freeze.yml
+  4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators into `tests/FROZEN_MANIFEST.sha256`; add the constant FROZEN header line **first**, then hash (D-025 item 18); add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
+- Outputs: a2rs/** (stubs; `types.py` and `errors.py` fully implemented), tests/** (incl. `tests/helpers/**`, `tests/conftest.py`, `tests/fixtures/generated/t023_thresholds.json`), tools/crosscheck/check.js, scripts/benchmark.py, scripts/wwise_selftest.py, .github/workflows/freeze.yml, research/spikes/S14-t023-thresholds/*
 - Evidence produced: T-001..T-078 incl. lettered variants (red; T-054, T-068 are CI jobs; dataset and Wwise-host tests skipped)
 - Done when: `pytest -q` exit ≠ 0 with 0 collection errors; `sha256sum -c tests/FROZEN_MANIFEST.sha256` OK
 - Checkpoint: freeze.hash = manifest sha256
@@ -222,7 +222,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
 - Relevant decisions/claims: C-007, D-008
 
 ### S-010 Offline benchmark and parameter tuning
-- v3.4 (D-024 6): runs after S-018; T-023 is a hard grid constraint and `pytest -q -m "not datasets and not wwise_host"` over the tests of already-`done` steps must be green before `params.json` is written. v3.3 (D-023 26, 31): also outputs `results/final_runs.log` and `.github/workflows/results.yml`; unreachable dataset host → BLOCKED(human) naming the hosts.
+- v3.5 (D-025 3, 5, 12, 18): evaluates grid candidates through `A2RS_PARAMS_PATH`; `scripts/benchmark.py` imports bench-only packages lazily; Outputs include `results/final_runs.log` and `.github/workflows/results.yml`. v3.4 (D-024 6): runs after S-018; T-023 is a hard grid constraint and `pytest -q -m "not datasets and not wwise_host"` over the tests of already-`done` steps must be green before `params.json` is written. v3.3 (D-023 26, 31): also outputs `results/final_runs.log` and `.github/workflows/results.yml`; unreachable dataset host → BLOCKED(human) naming the hosts.
 - Tier: Opus
 - Profile: computational
 - Depends on: S-012, S-013, S-016, S-018 (and S-004 `requirements-bench.lock`)
@@ -259,7 +259,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
 - Relevant decisions/claims: C-008, D-009, D-009a, D-017, D-018
 
 ### S-018 Pipeline integration
-- v3.4 (D-024 3, 18-19, 22-23, 27-29): `apply_lead_in` returns shifted events; output name, params hash, grid/songLength rule, notes.mid content. v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
+- v3.5 (D-025 2, 4, 6, 15, 16): pre-S-025 run behaviour, `--resume-from xml` re-emits, notes.json time base, phrase-iteration rule, auto-`verify`, `RunArgs`. v3.4 (D-024 3, 18-19, 22-23, 27-29): `apply_lead_in` returns shifted events; output name, params hash, grid/songLength rule, notes.mid content. v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-017

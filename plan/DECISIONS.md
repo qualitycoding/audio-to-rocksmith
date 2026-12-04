@@ -1,4 +1,4 @@
-# Decisions, interfaces and decision rules (v3.4; precedence: D-024 > D-023 > earlier text)
+# Decisions, interfaces and decision rules (v3.5; precedence: D-025 > D-024 > D-023 > earlier text)
 
 ## D-001 Architecture — pure Python at runtime; .NET only to generate test oracles
 One Python 3.11 package `a2rs` with CLI `a2rs`. **No .NET at runtime, in the wheel, or in product CI.** Rocksmith2014.NET
@@ -20,6 +20,7 @@ take XML as input, so the Python converter is tested against the real F# convert
 ## D-002 Types, errors and public interfaces (stubs raise NotImplementedError until implemented)
 
 ```python
+from __future__ import annotations
 Tuning = tuple[int, ...]   # MIDI number of each open string, index 0 = lowest string
 TUNINGS = {                # named tunings accepted by --tuning (a list of ints is also accepted)
   "guitar": {"E": (40,45,50,55,59,64), "Eb": (39,44,49,54,58,63), "D": (38,43,48,53,57,62), "DropD": (38,45,50,55,59,64)},
@@ -60,17 +61,23 @@ class CleanResult:  events: list[NoteEvent]; tuning: Tuning; dropped: int; dropp
 @dataclass(frozen=True)
 class FretResult:   groups: list[list[FretNote]]; total_cost: float; dropped: int; warnings: list[str]
 @dataclass(frozen=True)
-class ArrangementInput:  xml: Path; tone: Path; persistent_id: str; master_id: int; route_mask: int   # tone = full tone object JSON (D-023 7, 20); route_mask 1 guitar / 4 bass
-                         scroll_speed: float = 1.3; priority: int = 0; bass_picked: bool = False; tuning_pitch: float = 440.0   # D-024 item 4
+class ArrangementInput:
+    xml: Path; tone: Path                       # tone = full tone object JSON (D-023 7, 20)
+    persistent_id: str; master_id: int; route_mask: int   # route_mask 1 guitar / 4 bass; ids are caller-supplied (D-024 4)
+    scroll_speed: float = 1.3; priority: int = 0; bass_picked: bool = False; tuning_pitch: float = 440.0
 @dataclass(frozen=True)
-class Project:  meta: Meta; arrangements: list[ArrangementInput]; wem_main: Path; wem_preview: Path
-                volume_main: float; volume_preview: float   # D-019
+class Meta:
+    artist: str; title: str; album: str; year: int; dlc_key: str; art: Path | None
+    preview_start: float; arrangement_name: str   # "Lead" (guitar) | "Bass"
+    version: str = "1"; artist_sort: str = ""; title_sort: str = ""; album_sort: str = ""   # "" = the plain value (D-025 item 14)
+    builder_version: str = "a2rs"; author: str = "a2rs"; app_id: int = 248750
 @dataclass(frozen=True)
-class LeadIn:   pad_s: float; offset_s: float; dropped_early: int; grid: BeatGrid; events: list[NoteEvent]   # D-006a result (offset_s = --audio-offset)
+class Project:
+    meta: Meta; arrangements: list[ArrangementInput]; wem_main: Path; wem_preview: Path
+    volume_main: float; volume_preview: float   # D-019; volume_preview = volume_main when there is no preview WAV
 @dataclass(frozen=True)
-class Meta:     artist: str; title: str; album: str; year: int; dlc_key: str; art: Path | None
-                preview_start: float; arrangement_name: str   # "Lead" (guitar) | "Bass"
-                version: str; artist_sort: str; title_sort: str; album_sort: str; builder_version: str; author: str; app_id: int   # D-023 item 7
+class LeadIn:   # D-006a result (offset_s = --audio-offset)
+    pad_s: float; offset_s: float; dropped_early: int; grid: BeatGrid; events: list[NoteEvent]
 @dataclass(frozen=True)
 class TranscribeParams:   # a2rs/params.json, schema in plan/SCHEMAS.md; frequency range is NOT stored (derived, D-005)
     onset_threshold: float; frame_threshold: float; minimum_note_length_ms: float
@@ -94,10 +101,10 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 | `a2rs.clean.run` | `(events, instrument, tuning, max_fret, capo, auto_tuning, params: TranscribeParams, strict: bool = False) -> CleanResult` | order: merge → min-duration (`params.minimum_note_length_ms`) → octave suppression → range (D-007) |
 | `a2rs.beats.grid` | `(audio, sr, bpm=None, first_beat=None, ts=(4,4)) -> BeatGrid` | D-006; x/8 → `InputError`; resamples to 22.05 kHz internally; raises `BeatGridError`; `BeatGrid.lead_in` is 0 here |
 | `a2rs.pipeline.apply_lead_in` | `(grid, events, audio_mode: Literal["wwise","wem"], audio_offset: float = 0.0, drop_early: bool = False) -> LeadIn` | D-006a; pure function (T-027) |
-| `a2rs.chords.group` | `(events, window=0.030, strum_max=0.080) -> list[list[NoteEvent]]` | D-009b |
+| `a2rs.chords.group` | `(events, window=0.030, strum_max=0.080, max_notes: int = 6) -> list[list[NoteEvent]]` | D-009b; the pipeline passes `len(tuning)` |
 | `a2rs.fretmap.solve` | `(groups, tuning, max_fret, capo=0, weights=DEFAULT_WEIGHTS) -> FretResult` | D-008 |
 | `a2rs.arrangement.build` | `(fretted: list[list[FretNote]], grid, tuning, capo, meta, song_length, max_fret=22, tone_key: str = "Tone_A") -> ET.Element` | D-009 |
-| `a2rs.validate.check` | `(xml: ET.Element, max_fret: int = 24, capo: int = 0, dlc_key: str | None = None) -> list[Issue]` | D-018; errors block packaging; E004 uses `max_fret`/`capo`, E013 uses `dlc_key` (skipped when None) |
+| `a2rs.validate.check` | `(xml: ET.Element, max_fret: int = 22, capo: int = 0, dlc_key: str | None = None) -> list[Issue]` | D-018; errors block packaging; E004 uses `max_fret`/`capo`, E013 uses `dlc_key` (skipped when None) |
 | `a2rs.sng.from_xml` | `(xml: ET.Element) -> construct Container` | D-016 |
 | `a2rs.wwise.convert` | `(wav: Path, out_wem: Path, timeout_s: int = 600) -> Path` | D-019 |
 | `a2rs.wwise.preview_excerpt` | `(wav: Path, start: float, out_wav: Path) -> Path` | 28 s excerpt with upstream's 2.5 s fade-in / 3.0 s fade-out (D-023 item 25) |
@@ -105,6 +112,12 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 | `xblock.create(project) -> str` · `manifest.create(project, arr: ArrangementInput) -> dict` · `hsan.create(project) -> dict` · `graph.create(project) -> str` · `showlights.create(xml, seed) -> str` · `bnk.write(project, ids: BnkIds, which: "main"|"preview") -> bytes` (all in `a2rs.package.*`) | project-level generators called directly by T-066/T-073/T-074 | D-010 |
 | `a2rs.verify.run` | `(psarc: Path, xml: Path | None) -> VerifyReport` | T-060..T-064, T-077 |
 | `a2rs.pipeline.run` | `(args: RunArgs, fault_hook=None) -> Path` | whole build; S-018 implements up to arrangement.xml, S-025 the rest |
+| `a2rs.meta.sanitise` | `(s: str) -> str` | D-023 item 22 |
+| `a2rs.meta.dlc_key` | `(artist: str, title: str, audio_sha256: str, override: str | None = None) -> str` | D-010a; raises `InputError` |
+| `a2rs.package.ids.load_or_draw` | `(work_dir: Path, dlc_key: str, new_ids: bool = False) -> tuple[BnkIds, str, int]` | D-010a, `ids.json`; `package.build(ids=None)` draws fresh and never reuses |
+| `a2rs.package.volume.compute` | `(wav: Path) -> float` | D-019, D-024 item 9 |
+| `a2rs.provenance.collect` | `(cli_args: dict) -> dict` | D-014 |
+| `a2rs.params.load` | `(instrument: str) -> TranscribeParams` | reads `A2RS_PARAMS_PATH` if set (D-025 item 5), else `a2rs/params.json` |
 | `a2rs.io.atomic_write` | `(path: Path, data: bytes) -> None` | temp file + `os.replace` (T-052) |
 | `a2rs.cli.main` | `argv -> int` | D-011 |
 
@@ -185,7 +198,7 @@ satisfies `b0 + bar ≤ D ≤ t0` (COUNT then spans [b0, D) and the first defaul
 - Range: playable range = tuning lowest open string … highest open string + max_fret (capo-adjusted). Notes outside: if `--auto-tuning`
   and the lowest out-of-range note is 1–2 semitones below the lowest open string → try `AUTO_TUNING_ORDER` and use the first
   tuning that makes all such notes playable; otherwise drop the note and count it.
-- Dropped fraction is reported in `report.json` and printed prominently (D-013). It is a **warning above 1 %**; `RangeError`
+- Dropped fraction is reported in `report.json` and printed prominently (D-013). It is a **warning above 5 %**; `RangeError`
   (exit 4) only above 10 %, or above 1 % with `--strict` (integer rule on the post-min-duration count, D-024 item 1).
 
 ## D-008 Fret mapping (Viterbi)
@@ -216,7 +229,7 @@ capo semantics (T-015).
 - **Frets ≥ 23**: default `--max-fret` is 22; with `--max-fret 24`, notes on frets 23–24 get `ignore="1"` (as `BasicFixes.addIgnores`).
 - **Package-oracle fixed point**: a2rs's XML satisfies the conditions under which `ArrangementImprover.applyMinimum` changes nothing (frets ≤ 22 or ignored, anchors at phrase starts, equal chord-note sustains, no empty phrase names) — see D-020.
 - **Phrases and sections (layout fixed in R-109)**: `COUNT` phrase at the first beat; `default` phrase iterations from the downbeat at or
-  before the first note, one per `iter = max(8 bars, ceil(total_bars / 90))`; `END` at `min(last_note_end + 1 beat, last ebeat − 1 ms)`, always
+  before the first note, one per `iter = max(ceil(N / 90), min(8, floor(N / 4)))` bars, where N = bars from the first default-phrase downbeat to END (D-025 item 6); `END` at `min(last_note_end + 1 beat, last ebeat − 1 ms)`, always
   < `songLength`. COUNT must contain no notes (guaranteed by D-006a). One `riff` section per 16 bars from the first note, `noguitar`
   sections for bars with no notes (a `noguitar` bar inside a `riff` block splits it); section names are limited to
   `{noguitar, riff}` (both occur in the reference fixtures).
@@ -248,7 +261,7 @@ validate XML (D-018; errors → `ValidationError` exit 10) → `sng.from_xml` �
 Entry names and layout follow the PC package listing recorded in S5/S-005 (C-002, T-061): the generated oracle package (D-020) is the
 authority; vocals/lyrics entries are not produced. `songs/arr/<key>_<arr>.xml` is omitted; **`songs/arr/<key>_showlights.xml` is kept**.
 Expected listing per instrument: `tests/expected/psarc_entries_{guitar,bass}.json`, built from the oracle package in S-005 (one arrangement + showlights); the random WEM entry names `audio/windows/<digits>.wem` are normalised to `audio/windows/<fileid>.wem` before comparison (T-061).
-Preview audio: 28 s excerpt starting at `--preview-start` (default: 25 % of the song length, clamped so the excerpt fits), 0.5 s fade in/out,
+Preview audio: 28 s excerpt starting at `--preview-start` (default: 25 % of the song length, clamped so the excerpt fits), 2.5 s fade-in / 3.0 s fade-out (D-023 item 25),
 converted by Wwise to a second WEM with its own file ID. Without Wwise: `--audio-wem-preview PATH`, else the main WEM is reused for the preview (warning).
 Album art: `--art` PNG, any size ≥ 256 px, centre-cropped to a square and resized with Lanczos; without `--art` a generated 256 px placeholder
 (solid colour from the DLC key hash with the title text) is used.
@@ -268,6 +281,7 @@ Exit codes: see D-011.
 a2rs [build] STEM --instrument {guitar,bass} [--tuning E|Eb|D|DropD|m1,m2,...] [--capo 0] [--max-fret 22|24]
      [--bpm N] [--first-beat SEC] [--time-signature 4/4] [--auto-tuning] [--strict] [--force]
      [--artist A --title T --album B --year Y --art PNG] [--dlc-key KEY] [--preview-start SEC]
+     [--events-json PATH]   # skips transcription; exclusive with --resume-from (D-024 item 2)
      [--audio-wem PATH [--audio-length SEC] [--audio-wem-preview PATH] [--audio-offset SEC] [--drop-early-notes]] [--wwise-timeout 600] [--new-ids]
      [--review] [--resume-from {transcribe,xml}] [--out DIR] [--work DIR] [--seed 0]
 a2rs verify PSARC [--xml XML]
@@ -322,7 +336,7 @@ therefore **never** presented as held-out accuracy.
 Computed per song, written to `report.json`; note density = notes / (last offset − first onset):
 - note density (notes/s): warn if > 12 (guitar) / > 8 (bass); hard-fail if > 25.
 - fraction of events with velocity < 0.2: warn if > 0.3.
-- dropped-note fraction from D-007/D-008: warn above 0.01, printed in the summary line.
+- dropped-note fraction from D-007/D-008: warn above 0.05 (same integer rule as D-007 / D-024 item 1), printed in the summary line.
 Warn → message + continue. Hard-fail → `QualityError` (exit 7) unless `--force`. With `--review` the tool stops after writing `notes.mid`
 (tempo map = the D-006 grid), `arrangement.xml`, `pianoroll.png`. Resume (S-019): `--resume-from transcribe` re-runs every stage after
 transcription using the cached `model_output`/`events_raw.json` (changed audio hash or params hash → cache ignored, stages re-run);
@@ -343,7 +357,7 @@ If Wwise conversion fails on every available host → `--audio-wem` becomes the 
 ## D-016 SNG conversion (port) and oracle
 Port Rocksmith2014.NET `src/Rocksmith2014.Conversion/` (XmlToSng, XmlToSngNote, XmlToSngLevel, ConvertInstrumental, AccuData, NoteFlagFunctions,
 Utils — 1 118 F# lines at b87c9a3) **plus the instrumental XML reader types it consumes** (the reader is C#: Rocksmith2014.XML, 4 538 lines including writers; S-021 action 0 counts the needed subset with `wc` and records it in C-027). Time strings are parsed as `TimeCodeFromFloatString` does — **truncated** to 3 decimals, not rounded
-into `a2rs/sng/`. Vocals conversion is out of scope. Port function by function; F# function names go in the docstrings.
+Vocals conversion is out of scope. The port is written into `a2rs/sng/`. Port function by function; F# function names go in the docstrings.
 SNG sections for the port: the keys of the parsed vendored `Song` container in struct order (no hand-written list: `compare_sections` iterates the container keys, and per-level arrays — notes, anchors, fingerprints, … — are compared inside each level) (S-021 runs T-067 after each section by comparing that
 section of the converted vs oracle container; the whole-song T-067 remains the done-when).
 **Oracle (T-067)**: for each oracle XML (D-020) `from_xml(xml)` must equal `Song.parse` of the oracle SNG that Rocksmith2014.NET's `ConvertInstrumental.xmlToSng` produces **directly** from the same XML (no PackageBuilder in between),
@@ -500,3 +514,26 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 30. **Benchmark logs (CR-421/422).** One row of `final_runs.log`/`final_runs.json` = one instrument evaluation; rows of one invocation share `n`; the `results.yml` check requires the number of distinct `n` to equal `runs` in `final_runs.json`; rows add `datasets_sha256`. `upper_bound` gains `excluded:[{id, reason}]` and `n_excerpts` = processed excerpts.
 31. **Provenance (CR-439):** `provenance.collect(cli_args: dict) -> dict`; `hardware` = `platform.machine()`.
 32. **Precedence (CR-438):** D-024 > D-023 > earlier text. This is repeated in HANDOFF.md and PROTOCOL.md.
+
+## D-025 v3.5 clarifications (response to independent run 5, the last permitted run; wins over D-024, D-023 and earlier text)
+1. **Determinism comparisons (R-501).** T-051 and T-071 compare JSON artefacts with the `provenance` object removed, XML with `lastConversionDateTime` removed; `tests/helpers/masks.py` gains `strip_provenance(obj)`. "Byte-identical" is read after that normalisation.
+2. **Pre-S-025 behaviour and `--resume-from xml` (R-502, CR-510/511).** Until S-025 exists a run without `--review` stops after `validate`, exits 0 and warns "post-XML stages not built". `--resume-from xml` parses `arrangement.xml` (`read_fretnotes`), **re-emits** `arrangement.xml` and `notes.mid` into the run's work dir (so T-024 compares the original against a regenerated file) and, from S-025 on, continues with the post-XML stages; the audio pad `P` is `report.json lead_in.pad_s` of the first run (missing → `InputError`), and the edited XML's `songLength` must equal audio + `P` within 0.5 s. T-024 and T-051 pass `--review`; T-051's rerun is a plain auto-resume (D-023 item 13), **not** `--resume-from xml` (D-024 item 2 is corrected).
+3. **Bass octave suppression and T-023 thresholds (R-503, CR-502).** `clean.run` always applies the suppression rule (T-030 frozen). S-012 records bass F1 with and without it on the S3 spike audio; if suppression lowers F1 by more than 0.02, S-012 writes BLOCKED.md (there is no DEVIATIONS route). **Before the freeze S-003 runs spike S14** on the exact `make_fixtures.py` note sets (guitar and bass, seed 0) and writes `tests/fixtures/generated/t023_thresholds.json` = `{"guitar": min(0.90, floor(F1_measured − 0.03, 0.01)), "bass": min(0.85, floor(F1_measured − 0.03, 0.01))}`; if either measured F1 < 0.70, S-003 writes BLOCKED.md. T-023 reads that file (frozen with the other fixtures).
+4. **notes.json time base (R-504, CR-509).** `notes.json` `events` and `fretted` are in **original-audio seconds** (the pipeline subtracts `lead_in.pad_s + lead_in.offset_s` when writing); `arrangement.xml` and `notes.mid` are chart time (after lead-in). T-023 scores `notes.json` directly.
+5. **Params seam (R-505, CR-505).** `params.load` honours `A2RS_PARAMS_PATH` (path to an alternative `params.json`); S-010 evaluates every grid candidate with `A2RS_PARAMS_PATH` pointing at a temporary file (running T-023's pipeline path on the S14 fixture), then writes `a2rs/params.json` once. When the variable is set, a warning is logged and the path goes into `provenance.cli`.
+6. **Phrase iterations (R-506, CR-504).** `iter = max(ceil(N / 90), min(8, floor(N / 4)))` bars with N = bars from the first default-phrase downbeat to END; ≥ 4 iterations for N ≥ 4 and ≤ 90 iterations. D-024 item 22 is superseded; fewer than 4 bars → `InputError`.
+7. **Warning thresholds (R-507, CR-503).** One rule for `clean.run`, the pipeline proxy and D-013: warn above 5 %, `RangeError` above 10 % (above 1 % with `--strict`), all integer comparisons on the combined fraction.
+8. **T-026 inputs (R-508).** S-005 commits `research/spikes/S13-fixtures/fixture_facts.py` and its output: for each upstream fixture max fret, `<capo>`, `ignore` count, fretted notes outside their anchor, time monotonicity. T-026 passes per-fixture `max_fret`/`capo` from that record; `ignore="1"` notes are exempt from E004; `validate.check` takes the capo from its argument.
+9. **S-003 stubs (R-509).** The vendored stub also provides `crypto.py`, `psarc.py`, `sng.py` exporting `PSARC, Song, decrypt_sng, encrypt_sng, WIN_KEY, MAC_KEY` (raising NotImplementedError when used); `tests/helpers` import vendored modules lazily.
+10. **T-069 (R-512).** S-005's S13 spike records the pyloudnorm L for the wav, ogg and flac variants; T-069 asserts wav and flac exactly (−0.2) and ogg within ±0.1 unless the record shows −0.2.
+11. **Hash scope (R-513, CR-522).** `params_sha256` additionally covers the SHA-256 of `--events-json`, `--audio-wem` and the values of `--audio-length`, artist, title, album, year, art (file hash), dlc_key, preview_start.
+12. **CI (R-514, CR-518/519).** `scripts/benchmark.py` imports bench-only packages inside functions; the `tests` job installs the runtime, dev and bench locks, compiles the dev lock with `--universal`, and its first step fails if `dotnet` is on `PATH` (NFR-6 evidence); `scripts/ci_local.sh` runs the CI steps in order; `scripts/write_build_info.py` writes `a2rs/_build_info.json` (called in CI and before `uv build`); the fake WwiseConsole is a Python file invoked through a `.cmd`/shell shim; markers (`datasets`, `wwise_host`, `linux_tf`) are registered in `pyproject.toml` (S-004).
+13. **T-050 (CR-506).** T-050 calls `a2rs.wwise.convert` and asserts the exception class, `exit_code` and message (missing Wwise → `WwiseNotFound`/11, failing console → `WwiseFailed`/12); the CLI mapping is covered by T-078 in S-025. **T-075** is split: function-level (`load_or_draw`, S-022) and CLI-level (`--new-ids`, S-025).
+14. **Defaults (CR-515).** `Meta.version = "1"`, `*_sort = ""` meaning the plain value; oracle `project.json` is written in a2rs field names (the harness converts to upstream PascalCase); `volume_preview = volume_main` when no preview WAV (`--audio-wem` mode).
+15. **verify checks (CR-512/524).** `verify.run` performs checks with fixed ids: `toc`, `entries` (aggregate graph and manifest agree with the entry list), `sng_counts`, `lengths`, `note_times`, `banks`, `key`. T-061's comparison with `tests/expected/psarc_entries_*.json` lives in the test. `a2rs build` runs `verify` after packaging; failure → exit 14, the package is kept and flagged in `report.json`.
+16. **`RunArgs` (CR-525).** Frozen dataclass: `stem: Path, instrument: str, tuning: str | tuple[int, ...] = "E", capo: int = 0, max_fret: int = 22, bpm: float | None = None, first_beat: float | None = None, time_signature: tuple[int, int] = (4, 4), auto_tuning: bool = False, strict: bool = False, force: bool = False, artist/title/album: str | None = None, year: int | None = None, art: Path | None = None, dlc_key: str | None = None, preview_start: float | None = None, audio_wem: Path | None = None, audio_length: float | None = None, audio_wem_preview: Path | None = None, audio_offset: float = 0.0, drop_early_notes: bool = False, wwise_timeout: int = 600, new_ids: bool = False, review: bool = False, resume_from: str | None = None, events_json: Path | None = None, out: Path = Path("out"), work: Path | None = None, seed: int = 0`. `clean` still runs on `--events-json` events.
+17. **SCHEMAS (CR-516).** `e2e.json` rows gain `flags:[str]`; `results/perf.json` = `{case, seconds, peak_rss_mb, machine}`; `schema_version` is exempt for list-valued files (`e2e.json`, `env.json`) and `ids.json`; `final_runs.log` columns: `n, utc, benchmark_commit, params_sha256, datasets_sha256, instrument, f1_micro`.
+18. **Outputs and order (CR-517).** S-003 Outputs also: `tools/crosscheck/check.js`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`, `tests/conftest.py`, `tests/helpers/**`, `tests/fixtures/generated/t023_thresholds.json`; the FROZEN header is added **before** hashing. S-010 Outputs also `results/final_runs.log`, `.github/workflows/results.yml`. S-011 Outputs add `a2rs/meta.py` and `a2rs/io.py`; S-018 may write with plain `open` until `io.atomic_write` exists. `a2rs/package/ids.py` and `a2rs/package/volume.py` are written in S-022.
+19. **Binaries (CR-521).** The "no binaries" rule excepts the manifest-listed fixtures and the vendored runtime assets listed in `a2rs/_vendor/VENDORED.md` and THIRD_PARTY.md.
+20. **S-005 (CR-523).** PATHS.md names every `.sng` and `.xml` by full path (and md5 where names collide) and lists `integration_project.json`; Action 6 also records the wav duration.
+21. **Run counting (MC-502).** Every mechanical check is run by a fresh-context agent that executes scripts; all such runs count towards the cap. DEV-008's contrary sentence is withdrawn.
