@@ -39,3 +39,6 @@ Same limitation as DEV-006..008: v3.4 counts for nothing until fresh-context run
 
 ## DEV-010 (S-002, 2026-12-04) — v3.5 amendments; five-run cap reached without a clean pass
 Run 5 (the last permitted): pre-mortem 0 Critical / 4 High; cold read 26 items (1 blocking); mechanical 26 failures. v3.5 (D-025) applies a text fix for every item, but PLAN.md S-002 forbids a sixth run without the human, so S-002 is BLOCKED (BLOCKED.md) until the human accepts the plan on review or authorises another run. DEV-008's sentence that scripted mechanical runs do not count is withdrawn (D-025 item 21): every mechanical run is a fresh-context agent running scripts and counts.
+
+## DEV-011 (S-002, 2026-12-04) — sixth independent run authorised by the human
+The human chose option 2 of BLOCKED.md ("Sixth run"). The cap is raised from 5 to 6 for this plan only; run 6 reviews plan v3.5. If it is not clean, S-002 is BLOCKED again and a further run needs a new human decision.

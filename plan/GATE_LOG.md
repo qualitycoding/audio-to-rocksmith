@@ -35,3 +35,6 @@ Questions put to the human (multiple choice, after the S-002 independent review)
 The earlier G-000 answers (Wwise, Python 3.11, flat DD, pure-Python runtime packaging) stand.
 Next: S-002 continues — apply these decisions and the agent-fixable findings, then re-run the independent review.
 
+
+## 2026-12-04 — S-002 cap decision
+BLOCKED.md options: human answered "Sixth run" (option 2). Cap raised to 6 (DEV-011).

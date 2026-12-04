@@ -1,4 +1,4 @@
-# BLOCKED — S-002 independent review did not converge within the five-run cap
+# RESOLVED (option 2 chosen 2026-12-04, run 6 under way) — was BLOCKED — S-002 independent review did not converge within the five-run cap
 
 ## Step
 S-002 Independent pre-mortem and cold read (plan v3.5).
