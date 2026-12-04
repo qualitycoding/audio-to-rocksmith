@@ -134,12 +134,12 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
 - Tier: Opus
 - Profile: software, computational
 - Depends on: S-004, S-005
-- Inputs: plan/DECISIONS.md, plan/SCHEMAS.md, tests/SPEC.md, tests/oracle/** (or the structural-mode inputs), tests/fixtures/rsnet/MANIFEST.sha256
+- Inputs: plan/DECISIONS.md, plan/SCHEMAS.md, tests/SPEC.md, tests/oracle/** (or the structural-mode inputs), tests/fixtures/rsnet/MANIFEST.sha256, refs/ (re-run `scripts/fetch_refs.sh` if missing)
 - Actions:
   1. Verify the manifests (rsnet, oracle). Create `a2rs/` with every interface in D-002 raising NotImplementedError; `a2rs/_vendor/rocksmith/__init__.py` is a stub whose attribute access raises NotImplementedError (so imports succeed and tests fail red, no collection errors); `a2rs/params.json` with the D-005 defaults.
   2. Write `tests/fixtures/make_fixtures.py` (seed 0; only small non-audio outputs are committed under `tests/fixtures/generated/`, D-023 item 4) and every test in tests/SPEC.md. Dataset tests carry `@pytest.mark.datasets`.
   3. `pytest -q` → every test except T-003 fails with NotImplementedError or a missing artefact (dataset and `wwise_host` tests skipped), zero collection errors.
-  4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators into `tests/FROZEN_MANIFEST.sha256`; add the constant FROZEN header line **first**, then hash (D-025 item 18); add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
+  4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators and `tools/crosscheck/check.js` into `tests/FROZEN_MANIFEST.sha256` (`scripts/benchmark.py` and `scripts/wwise_selftest.py` are stubs, not frozen; D-027 item 8); add the constant FROZEN header line **first**, then hash (D-025 item 18); add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
 - Outputs: a2rs/** (stubs; `types.py` and `errors.py` fully implemented), tests/** (incl. `tests/helpers/**`, `tests/conftest.py`, `tests/fixtures/generated/t023_thresholds.json`), tools/crosscheck/check.js, scripts/benchmark.py, scripts/wwise_selftest.py, .github/workflows/freeze.yml, research/spikes/S14-t023-thresholds/*, tests/fixtures/generated/{fixture_facts,loudness}.json, tests/helpers/wwise_hash.py
 - Evidence produced: T-001..T-078 incl. lettered variants (red; T-054, T-068 are CI jobs; dataset and Wwise-host tests skipped)
 - Done when: `pytest -q` exit ≠ 0 with 0 collection errors; `sha256sum -c tests/FROZEN_MANIFEST.sha256` OK
@@ -261,7 +261,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
 - Relevant decisions/claims: C-008, D-009, D-009a, D-017, D-018
 
 ### S-018 Pipeline integration
-- v3.5 (D-025 2, 4, 6, 15, 16): pre-S-025 run behaviour, `--resume-from xml` re-emits, notes.json time base, phrase-iteration rule, auto-`verify`, `RunArgs`. v3.4 (D-024 3, 18-19, 22-23, 27-29): `apply_lead_in` returns shifted events; output name, params hash, grid/songLength rule, notes.mid content. v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
+- v3.5 (D-025 2, 4, 6, 15, 16): pre-S-025 run behaviour, `--resume-from xml` writes `arrangement.regen.xml` and `notes.mid` (never overwrites the XML; D-026 3), notes.json time base, phrase-iteration rule, auto-`verify`, `RunArgs`. v3.4 (D-024 3, 18-19, 22-23, 27-29): `apply_lead_in` returns shifted events; output name, params hash, grid/songLength rule, notes.mid content. v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-017
@@ -276,13 +276,14 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
 - Relevant decisions/claims: D-006a, D-013
 
 ### S-019 Resume and review mode
+- v3.7 (D-027 3, 4, 8, 9, 20): `check.js` contract and layer dry-run, `parse_arrangement`, frozen-set definition, T-078 exit codes, ownership fixes.
 - v3.6 (D-026 3, 4): `--resume-from xml` re-emits `arrangement.regen.xml` and `notes.mid` via `parse_fretnotes`; `--review` also writes `notes.json` and `report.json`.
 - v3.3 (D-023 12-13): `--events-json`, auto-resume on matching hashes, `A2RS_FAULT` subprocess fault injection.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-018
 - Inputs: a2rs/pipeline.py
-- Actions: `work/<slug>/state.json` (stage list, input/params hashes), atomic writes, `--review`, `--resume-from {transcribe,xml}` with the D-013 semantics (stages up to arrangement.xml; the post-XML stages are added by S-025), `fault_hook`, `io.atomic_write`, defusedxml for user-edited XML, 0700 work dir, `work/<slug>/ids.json` reuse.
+- Actions: `work/<slug>/state.json` (stage list, input/params hashes), atomic writes, `--review`, `--resume-from {transcribe,xml}` with the D-013 semantics (stages up to arrangement.xml; the post-XML stages are added by S-025), `fault_hook`, `io.atomic_write` (created in S-011), defusedxml for user-edited XML, 0700 work dir.
 - Outputs: a2rs/pipeline.py, a2rs/state.py
 - Evidence produced: T-024, T-051, T-052, T-053b
 - Done when: green
@@ -300,7 +301,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
   1. Replace the stub with `a2rs/_vendor/rocksmith/{crypto,psarc,sng}.py` and every file they import, plus LICENSE, in `a2rs/_vendor/rocksmith/`; rewrite imports to the vendored path (PATCHES.md).
   2. Apply the D-003 CFB import patch with fallback; record a diff in PATCHES.md.
   3. Record the upstream commit and file hashes in `VENDORED.md` (read by provenance, D-014).
-- Outputs: a2rs/_vendor/rocksmith/**, a2rs/_vendor/VENDORED.md
+- Outputs: a2rs/_vendor/rocksmith/**, a2rs/_vendor/VENDORED.md, a2rs/_vendor/PATCHES.md
 - Evidence produced: T-065
 - Done when: T-065 green, including: importing `crypto.py` under `-W error::cryptography.utils.CryptographyDeprecationWarning` succeeds (the whole-suite filter is not used)
 - Checkpoint: steps.S-020
@@ -388,7 +389,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.5 change log.
 - Inputs: a2rs/pipeline.py, a2rs/sng, a2rs/package, a2rs/wwise
 - Actions: implement the stages after `arrangement.xml`: `--resume-from xml`, lead-in padding of the audio (`audio_padded.wav`) and Wwise conversion or `--audio-wem` handling (WEM duration read from the header), preview excerpt/WEM, `sng.from_xml`, `package.build` with the D-010a ID reuse, the WAV-duration = `songLength` assertion (±0.5 s), final `_p.psarc` via `io.atomic_write`, the post-XML `report.json` fields, exit codes 10–13.
 - Outputs: a2rs/pipeline.py (extended)
-- Evidence produced: T-025, T-075b, T-078, T-050 exit-code mapping (exit 14)
+- Evidence produced: T-025, T-075b, T-078 (exit codes 11, 12, 14)
 - Done when: green
 - Checkpoint: steps.S-025
 - On failure: —

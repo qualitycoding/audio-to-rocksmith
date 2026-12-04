@@ -45,3 +45,6 @@ The human chose option 2 of BLOCKED.md ("Sixth run"). The cap is raised from 5 t
 
 ## DEV-012 (S-002, 2026-12-04) — seventh independent run authorised by the human
 After run 6 found 2 High / 21 cold-read items / 18 mechanical failures, the human chose "Apply then 7th run". v3.6 (D-026) counts for nothing until run 7 confirms it; the cap is 7 for this plan. If run 7 is not clean, S-002 is BLOCKED again and any further run needs a new human decision.
+
+## DEV-013 (S-002, 2026-12-04) — eighth independent run authorised by the human
+After run 7 found 1 High / 22 cold-read items / 9 mechanical failures, the human chose "8th run". v3.7 (D-027) counts for nothing until run 8 confirms it; the cap is 8 for this plan. If run 8 is not clean, S-002 is BLOCKED again and any further run needs a new human decision. R-001 and R-003 are gate-dependent and are not accepted by the agent.

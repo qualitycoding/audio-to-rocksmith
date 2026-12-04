@@ -111,3 +111,13 @@ Sources: premortem/round-12-independent.md (R-601..R-613: 0 Critical, 2 High), p
 | V36-2 | NFR-6 check, `--resume-from xml` non-destructive, `--review` for pipeline tests, T-075a/b | D-026 2-5 |
 | V36-3 | S-005/S-003 records and hashed copies; verify checks; FROZEN header scope; T-077 hash helper; T-068 contract; tone/appid/toolkit functions | D-026 6-14 |
 | V36-4 | Bookkeeping: run counts and files, Outputs lists, SCHEMAS, counts 58, claims C-019, risk rows | PLAN, PROTOCOL, state.json, RISK_REGISTER |
+
+## v3.7 — response to independent review run 7 (2026-12-04)
+Sources: premortem/round-14-independent.md (R-701..R-709: 0 Critical, 1 High), plan/COLD_READ_PASS7.md (CR-701..722), plan/MECHANICAL_CHECK_PASS7.md (MC-701..709). All clarifications are in D-027 (wins over D-026).
+
+| # | Change | Where |
+|---|---|---|
+| V37-1 | Register reconciled from the reports; R-001/R-003 flagged for a human decision | D-027 1 |
+| V37-2 | CI failing-dotnet shim, bench-lock constraint | D-027 2 |
+| V37-3 | check.js contract; `parse_arrangement`; frozen-set definition; T-078 exit codes | D-027 3, 4, 8, 9 |
+| V37-4 | Stale text edited in place; counts; schemas; defaults; oracle paths; T-070/T-023 fixtures | D-027 5-24 |
