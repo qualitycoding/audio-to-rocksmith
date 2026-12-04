@@ -1,6 +1,6 @@
-# PLAN — audio-to-rocksmith (v3.3: pure-Python runtime, dev-only generated oracles)
+# PLAN — audio-to-rocksmith (v3.4: pure-Python runtime, dev-only generated oracles)
 
-**Status: IN PROGRESS — S-002 amendments v3.3 applied 2026-12-04 after independent re-review run 3 (plan/REVIEW.md "v3.3"; clarifications in D-023); awaiting independent re-review run 4.**
+**Status: IN PROGRESS — S-002 amendments v3.4 applied 2026-12-04 after independent re-review run 4 (plan/REVIEW.md "v3.4"; clarifications in D-023 and D-024, D-024 wins); awaiting independent re-review run 5 (the last allowed).**
 G-000 was re-decided on 2026-12-03 (plan/GATE_LOG.md): oracles are generated once with dev-only .NET (D-020); guitar accuracy is measured on EGSet12 (D-012).
 Implementation (S-003 onwards) must not start until S-002 reports 0 open Critical/High risks and a cold-read pass with 0 items.
 
@@ -9,9 +9,9 @@ Implementation (S-003 onwards) must not start until S-002 reports 0 open Critica
 - Claims: research/claims.json (counts in .checkpoints/state.json)
 - Tests specified: 54 base IDs, 57 with lettered variants (unit 17, integration 9, package/oracle 15, operational/security/perf 12, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs; file schemas in plan/SCHEMAS.md
 - Steps: 25 · Gates: 3 (G-000, G-001, G-002)
-- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145, R-201..R-222, R-301..R-321 independent)
+- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145, R-201..R-222, R-301..R-321, R-401..R-419 independent)
 
-See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
+See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3→v3.4 change log.
 
 ## Step list at a glance (execution order)
 - S-000 Human scope acceptance ← none → **G-000** (done, re-decided)
@@ -25,9 +25,9 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - S-013 Beat grid ← S-011
 - S-014 Chord grouping ← S-012
 - S-016 Fret mapping (Viterbi) ← S-014
-- S-010 Offline benchmark and parameter tuning ← S-004, S-012, S-013, S-016 → **G-001**
 - S-017 Arrangement XML + validator ← S-013, S-016
 - S-018 Pipeline integration ← S-017
+- S-010 Offline benchmark and parameter tuning ← S-004, S-012, S-013, S-016, S-018 → **G-001**
 - S-019 Resume and review mode ← S-018
 - S-020 Vendor the PSARC/SNG layer ← S-003
 - S-021 Port the SNG converter ← S-020
@@ -73,12 +73,12 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Depends on: S-001
 - Inputs: whole branch
 - Actions:
-  1. A fresh-context Opus agent runs a pre-mortem run (runs so far: `round-2-independent.md` = run 1, `round-4-independent.md` = run 2) until 0 open Critical/High remain (max 5 runs in total).
+  1. A fresh-context Opus agent runs a pre-mortem run (runs so far: `round-2-independent.md` = run 1, `round-4-independent.md` = run 2, `round-6-independent.md` = run 3, `round-8-independent.md` = run 4) until 0 open Critical/High remain (max 5 runs in total).
   2. A fresh-context Sonnet agent dry-runs HANDOFF.md + PLAN.md and lists every unresolved question in the COLD_READ.md format; a Haiku agent checks that every referenced
      path/ID exists or is created by an earlier step. Amend; repeat until a pass returns zero items (max 5 passes).
   3. When all three pass, tag the passing commit `plan-frozen`; `impl/main` is created from that tag (PROTOCOL.md).
 - Outputs: premortem/round-N.md, premortem/RISK_REGISTER.md, plan/COLD_READ.md, plan/MECHANICAL_CHECK.md, tag `plan-frozen`
-- Done when: RISK_REGISTER has 0 open Critical/High; last COLD_READ pass = 0 items; last mechanical check = 0 failures
+- Done when: RISK_REGISTER has 0 open Critical/High (awaiting-confirmation rows count as open); the highest-numbered `COLD_READ*.md` pass = 0 items; the highest-numbered `MECHANICAL_CHECK*.md` = 0 failures
 - Checkpoint: premortem.rounds, coldread.passes
 - On failure: non-convergence → BLOCKED with options (PROTOCOL.md)
 - Gate: none
@@ -114,11 +114,11 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
   1. Fixtures (no .NET needed; done by the agent): extract every MIT fixture the tests need with `git show`/`git archive` (no checkout line-ending conversion) into `tests/fixtures/rsnet/<path from the upstream repo root>` (so `tests/…` and `src/…` prefixes are kept, no name collisions), located with `git ls-files | grep`:
      `instrumental.{xml,sng}`, `instrumental_capo.xml`, `packed_pc.sng`, `packed_mac.sng`, the unpacked SNG, `PSARC.Tests/test_p.psarc`, `partially_compressed_test_p.psarc`, `IntegrationTests/psarc/test_p.psarc`,
      `IntegrationTests/project/{arr_lead_RS2.xml,arr_bass_RS2.xml,BWV0573.wem,BWV0573_preview.wem,cover.png}`, `Audio.Tests/BWV0573_{wave.wav,wwise.wem,vorbis.ogg,flac.flac}`, `DLCProject.Tests/test.bnk`, `src/Rocksmith2014.DLCProject/res/rsenumerable_{root,song}.flat`,
-     `src/Rocksmith2014.Audio/Wwise/wwise20{19,21,22,23}.zip`, `LICENSE-Rocksmith2014.NET`. Write `tests/fixtures/rsnet/MANIFEST.sha256` and `MANIFEST.md` (hash, upstream path, purpose, using test). The S5 hash list is left unchanged (spike evidence).
+     `src/Rocksmith2014.Audio/Wwise/wwise20{19,21,22,23}.zip`, upstream `LICENSE` copied as `LICENSE-Rocksmith2014.NET`. Write `tests/fixtures/rsnet/PATHS.md` (logical name → full path, D-024 item 15), `tests/fixtures/rsnet/MANIFEST.sha256` and `MANIFEST.md` (hash, upstream path, purpose, using test). The S5 hash list is left unchanged (spike evidence).
   2. Write and commit `tests/fixtures/make_oracle_xml.py` (D-020 cases, seed 0), `tools/gen_oracles/` (harness, README, `packages.lock.json`) and `tools/gen_oracles/extract_ids.py`. The harness is reviewed (a fresh agent reads it; DEV log) **before** execution.
   3. **Execution** on an x64 machine with network access to the .NET SDK and NuGet hosts (the agent sandbox has neither — HTTP 403, tested): the human runs `tools/gen_oracles/README.md` (disposable VM/container), then commits `tests/oracle/**` including `GENERATOR.md`; or allowlists `dot.net`, `builds.dotnet.microsoft.com`, `dotnetcli.azureedge.net`, `api.nuget.org` for the session and the agent runs it. Two runs, the second in a fresh process ≥ 61 s later.
   4. Sanity checks: the oracle SNG of `fix_instrumental` has 12 levels; the debug XML of each package case equals its input (fixed point); every BNK DIDX file ID equals its WEM entry name; observed differences ⊆ the pre-declared volatile set.
-  5. Build `tests/expected/psarc_entries_{guitar,bass}.json` from the oracle packages; write `.checkpoints/state.json oracle.mode = "generated"` (or `"structural"`, D-020).
+  5. Build `tests/expected/psarc_entries_{guitar,bass}.json` from the oracle packages; write `.checkpoints/state.json oracle.mode = "exact"` (or `"structural"`, D-020).
   6. BWV0573 facts for T-025/S-030: record in `research/spikes/S13-bwv0573/README.md` (committed script + output): WEM durations/headers of `BWV0573_wwise.wem` (42.48 s) and `BWV0573.wem` (52.48 s), first-sound time of the wav (≈ 0.49 s).
 - Outputs: tests/fixtures/rsnet/**, tests/fixtures/make_oracle_xml.py, tools/gen_oracles/**, tests/oracle/**, tests/expected/*.json, research/spikes/S13-bwv0573/
 - Done when: `sha256sum -c` passes for MANIFEST.sha256 and ORACLE_MANIFEST.sha256; sanity checks hold; no difference outside the pre-declared volatile set
@@ -128,15 +128,15 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Relevant decisions/claims: D-020, C-029 (refuted), C-030, C-037
 
 ### S-003 Fixtures, stubs, tests, red run, freeze
-- v3.3 (D-023 1-5): helpers in `tests/helpers/` are frozen; extra stubs (`provenance.collect`, `params.load`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`) with a `conftest.py` path rule; only small non-audio fixtures are committed (`events_raw.json`, expected JSON), audio is rendered at test time; `make_stub_wem.py`; red = NotImplementedError or missing artefact, 0 collection errors; fake-console T-076 is red, real-host variant is `wwise_host`-marked.
+- v3.4 (D-024 3, 8, 15, 25): S-003 also writes `tools/crosscheck/check.js` (frozen), `tests/helpers/paths.py` and `tests/helpers/schemas.py`, and fully implements `a2rs/types.py` and `a2rs/errors.py` (T-003 is green; all other tests red; 0 collection errors). v3.3 (D-023 1-5): helpers in `tests/helpers/` are frozen; extra stubs (`provenance.collect`, `params.load`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`) with a `conftest.py` path rule; only small non-audio fixtures are committed (`events_raw.json`, expected JSON), audio is rendered at test time; `make_stub_wem.py`; red = NotImplementedError or missing artefact, 0 collection errors; fake-console T-076 is red, real-host variant is `wwise_host`-marked.
 - Tier: Opus
 - Profile: software, computational
 - Depends on: S-004, S-005
 - Inputs: plan/DECISIONS.md, plan/SCHEMAS.md, tests/SPEC.md, tests/oracle/** (or the structural-mode inputs), tests/fixtures/rsnet/MANIFEST.sha256
 - Actions:
   1. Verify the manifests (rsnet, oracle). Create `a2rs/` with every interface in D-002 raising NotImplementedError; `a2rs/_vendor/rocksmith/__init__.py` is a stub whose attribute access raises NotImplementedError (so imports succeed and tests fail red, no collection errors); `a2rs/params.json` with the D-005 defaults.
-  2. Write `tests/fixtures/make_fixtures.py` (seed 0; committed outputs under `tests/fixtures/generated/`) and every test in tests/SPEC.md. Dataset tests carry `@pytest.mark.datasets`.
-  3. `pytest -q` → every test fails with NotImplementedError (dataset tests skipped), zero collection errors.
+  2. Write `tests/fixtures/make_fixtures.py` (seed 0; only small non-audio outputs are committed under `tests/fixtures/generated/`, D-023 item 4) and every test in tests/SPEC.md. Dataset tests carry `@pytest.mark.datasets`.
+  3. `pytest -q` → every test except T-003 fails with NotImplementedError or a missing artefact (dataset and `wwise_host` tests skipped), zero collection errors.
   4. `sha256sum` all test files, small fixtures, oracle files, schema and expected files and the generators into `tests/FROZEN_MANIFEST.sha256`; add the constant FROZEN header line; add `.github/workflows/freeze.yml` (ubuntu) running `sha256sum -c`.
 - Outputs: a2rs/** (stubs), tests/**, .github/workflows/freeze.yml
 - Evidence produced: T-001..T-078 incl. lettered variants (red; T-054, T-068 are CI jobs; dataset and Wwise-host tests skipped)
@@ -184,7 +184,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Profile: computational
 - Depends on: S-011
 - Inputs: a2rs/beats.py
-- Actions: implement D-006 and D-006a.
+- Actions: implement D-006 only (steps 0–5; x/4 time signatures; x/8 → `InputError`); the lead-in (D-006a) belongs to S-018.
 - Outputs: a2rs/beats.py
 - Evidence produced: T-017, T-018
 - Done when: green
@@ -222,10 +222,10 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Relevant decisions/claims: C-007, D-008
 
 ### S-010 Offline benchmark and parameter tuning
-- v3.3 (D-023 26, 31): T-023 is a hard grid constraint and `pytest -q` runs before `params.json` is written; also outputs `results/final_runs.log` and `.github/workflows/results.yml`; unreachable dataset host → BLOCKED(human) naming the hosts.
+- v3.4 (D-024 6): runs after S-018; T-023 is a hard grid constraint and `pytest -q -m "not datasets and not wwise_host"` over the tests of already-`done` steps must be green before `params.json` is written. v3.3 (D-023 26, 31): also outputs `results/final_runs.log` and `.github/workflows/results.yml`; unreachable dataset host → BLOCKED(human) naming the hosts.
 - Tier: Opus
 - Profile: computational
-- Depends on: S-012, S-013, S-016 (and S-004 `requirements-bench.lock`)
+- Depends on: S-012, S-013, S-016, S-018 (and S-004 `requirements-bench.lock`)
 - Inputs: datasets (outside the repo, `A2RS_DATASETS` dir), a2rs.transcribe/clean/beats/fretmap
 - Actions:
   1. Download and md5-check GuitarSet and EGSet12 (all 12 wavs) and stream-extract the Slakh test-split bass subset; write `results/datasets.sha256`.
@@ -245,11 +245,11 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Tier: Opus
 - Profile: software
 - Depends on: S-013, S-016
-- Inputs: a2rs/arrangement.py, a2rs/validate.py, tests/schema/instrumental.xsd, tests/fixtures/rsnet/IntegrationTests/project (tone source)
+- Inputs: a2rs/arrangement.py, a2rs/validate.py, tests/schema/instrumental.xsd, the `integration_project` fixture (per `PATHS.md`) (tone source)
 - Actions:
   1. Copy the default tone JSONs from the fixture (D-009a).
   2. Implement D-009 (ebeats, notes, chords, templates, handShapes, anchors with width max(4, span+1), phrases/sections layout, single level, tuning, properties, bends).
-  3. Implement the D-018 validator with codes E001–E013, W001–W003.
+  3. Implement the D-018 validator with codes E001–E013, W001–W004.
 - Outputs: a2rs/arrangement.py, a2rs/validate.py, a2rs/_vendor/res/default_tone_{guitar,bass}.json
 - Evidence produced: T-020, T-021, T-022, T-026, T-028, T-029
 - Done when: green
@@ -259,7 +259,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Relevant decisions/claims: C-008, D-009, D-009a, D-017, D-018
 
 ### S-018 Pipeline integration
-- v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
+- v3.4 (D-024 3, 18-19, 22-23, 27-29): `apply_lead_in` returns shifted events; output name, params hash, grid/songLength rule, notes.mid content. v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-017
@@ -345,7 +345,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-022
-- Inputs: `tests/fixtures/rsnet/wwise20*.zip` templates (MIT; copied in S-005)
+- Inputs: `the four `wwise20*.zip` fixtures (per `PATHS.md`)` templates (MIT; copied in S-005)
 - Actions:
   0. Copy the four templates to `a2rs/_vendor/wwise_templates/` (with the Rocksmith2014.NET LICENSE).
   1. Implement `a2rs.wwise` per D-019 (finder with `WWISEROOT` first on every OS, template extraction, argument-list invocation, 600 s timeout, header fix) and `wwise.preview_excerpt`.
@@ -367,8 +367,8 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Inputs: a2rs/_vendor/rocksmith
 - Actions:
   1. Implement `a2rs verify PSARC [--xml XML]` (T-060..T-064, T-077) with the vendored reader and the 512 MB entry cap.
-  2. CI jobs: `crosscheck` (Python job builds a package from the BWV0573 case and uploads it; Node 22 + psarcjs 1.3.2 `--ignore-scripts`, native image module stubbed as in S6, implements T-068) and `audit` (pip-audit, T-054).
-- Outputs: a2rs/verify.py, .github/workflows/crosscheck.yml, tools/crosscheck/check.js
+  2. CI jobs: `crosscheck` (Python job builds a package with `package.build` from the `flat_guitar` oracle XML plus a stub WEM and uploads it; Node 22 + psarcjs 1.3.2 `--ignore-scripts`, native image module stubbed as in S6, implements T-068) and `audit` (pip-audit, T-054).
+- Outputs: a2rs/verify.py, .github/workflows/crosscheck.yml, .github/workflows/audit.yml, tools/crosscheck/package-lock.json (`check.js` is written and frozen in S-003)
 - Evidence produced: T-060..T-064 (T-063's pipeline half is T-078), T-068, T-077, T-053c
 - Done when: green
 - Checkpoint: steps.S-024
@@ -398,8 +398,8 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Depends on: S-025, S-024, **G-001 = proceed (or ship-with-documented-accuracy)**; if G-001 = stop, this step and everything after do not run
 - Inputs: fixtures
 - Actions:
-  1. Real-audio case: run the full pipeline on `BWV0573_wave.wav` with `--audio-wem BWV0573_wwise.wem --drop-early-notes` (matching audio and chart); try `--instrument bass` then `guitar` and keep the first whose dropped fraction ≤ 10 %; record the choice in `results/e2e.json`; verify.
-  2. Synthetic guitar and bass fixtures with the BWV0573 WEM and `--audio-length` cross-check off: **verify-only** packages, labelled "no audio match" (not for the in-game sync check).
+  1. Real-audio case: run the full pipeline on `BWV0573_wave.wav` with `--audio-wem BWV0573_wwise.wem --drop-early-notes` (matching audio and chart); use the loop of D-024 item 24 (instrument outer, cumulative flag sets inner) and keep the first run with exit 0 and dropped fraction ≤ 10 %; record the choice in `results/e2e.json`; verify.
+  2. Synthetic guitar and bass fixtures rendered at the stub-WEM duration (`make_stub_wem.py`): **verify-only** packages, labelled "no audio match" (not for the in-game sync check).
   3. Write `out/README-G002.txt`: the commands the human runs with real Wwise for the synthetic WAVs (rendered by `make_fixtures.py` into `out/fixtures/`) and for their own stem.
   4. `results/e2e.json` per SCHEMAS.md; `out/` is git-ignored.
 - Outputs: out/*.psarc (not committed), results/e2e.json, out/README-G002.txt
@@ -429,7 +429,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 - Profile: software
 - Depends on: S-030
 - Inputs: —
-- Actions: T-070 on the 4-min synthetic fixture with `--resume-from transcribe` events and the BWV0573 WEM stub (`--audio-length` cross-check off; record the reference machine); T-054 (CI job); `SECURITY.md` (waivers, R7); `THIRD_PARTY.md` (D-022); README: usage, Wwise setup and supported versions, licences
+- Actions: T-070 per SPEC (real transcription with `--review` on the 240 s fixture, then packaging with `make_stub_wem.py 240` via `--events-json`; total time summed, RSS = maximum; record the reference machine); T-054 (CI job); `SECURITY.md` (waivers, R7); `THIRD_PARTY.md` (D-022); README: usage, Wwise setup and supported versions, licences
   (Wwise not redistributed, datasets not shipped, vendored notices), dataset citations (D-012), accuracy statement with the held-out numbers and the in-training caveat, macOS backend note, Python 3.11 end-of-life note.
 - Outputs: README.md, SECURITY.md, THIRD_PARTY.md, results/perf.json
 - Evidence produced: T-054, T-070 (T-053a–c already green)

@@ -90,3 +90,14 @@ Source: premortem/round-6-independent.md (R-301..R-321: 0 Critical, 6 High), pla
 | V33-5 | Bookkeeping: counts (54/57), TRACEABILITY, HANDOFF, state.json schema, reference conventions for the mechanical check | PLAN, SPEC, PROTOCOL |
 
 Status: author-applied; rows say "mitigated in v3.3 — awaiting independent confirmation" until run 4.
+
+## v3.4 — response to independent review run 4 (2026-12-04)
+Sources: premortem/round-8-independent.md (R-401..R-419: 0 Critical, 3 High), plan/COLD_READ_PASS4.md (CR-401..440: 9 blocking), plan/MECHANICAL_CHECK_PASS4.md (MC-401..423). Root cause: D-023 overrode older text without editing it. v3.4 edits the stale sentences in place and adds D-024 (wins over D-023); precedence is stated in DECISIONS, HANDOFF and PROTOCOL.
+
+| # | Change | Where |
+|---|---|---|
+| V34-1 | One strict rule (integer, post-min-duration count); `--events-json` vs `--resume-from` exclusive; T-025/T-032 rewritten | D-024 1-2, SPEC |
+| V34-2 | `apply_lead_in` returns events; module map; `ArrangementInput` valid and defined; `lock_sha256` source | D-024 3-5 |
+| V34-3 | S-010 after S-018; T-003 exempt from red; T-023, T-069, T-068, T-029, T-067, T-026 made precise | D-024 6-13 |
+| V34-4 | Stale step bodies edited (S-003, S-005, S-013, S-017, S-024, S-030, S-032); path table via `PATHS.md` | PLAN |
+| V34-5 | Process: status vocabulary, runtime-dir waiver, run files, state.json, risk rows | PROTOCOL, state.json, RISK_REGISTER |

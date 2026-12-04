@@ -1,4 +1,4 @@
-# Risk register (author rounds 1/1b; independent runs 1–3 on 2026-12-03)
+# Risk register (author rounds 1/1b; independent runs 1–4 on 2026-12-03/04)
 
 | ID | Description | Lens | Sev | Lik | Root cause / trace | Mitigation | Status |
 |---|---|---|---|---|---|---|---|
@@ -117,3 +117,22 @@
 | R-319 | S-003 contradicted itself on fixtures and the red run (premortem/round-6-independent.md) | contradiction | Low | Med | S-003 | D-023 items 2, 4 | mitigated in v3.3 — awaiting independent confirmation |
 | R-320 | psarcjs install without lockfile (premortem/round-6-independent.md) | supply chain | Low | Low | S-024 | S-024 lockfile + `npm ci` | mitigated in v3.3 — awaiting independent confirmation |
 | R-321 | D-016 section list did not match SNG structure (premortem/round-6-independent.md) | misinterpretation | Low | Med | D-016, T-067 | D-016 and D-023 item 1 (keys of the vendored container) | mitigated in v3.3 — awaiting independent confirmation |
+| R-401 | T-025 command line breaks the R-305 fix (premortem/round-8-independent.md) | contradiction | High | Med | run 4 | D-024 items 1-2 (`--events-json` only; mutually exclusive) | mitigated in v3.4 — awaiting independent confirmation |
+| R-402 | R-217 mitigation not executable in step order (premortem/round-8-independent.md) | step order | High | Med | run 4 | D-024 item 6 (S-010 after S-018) | mitigated in v3.4 — awaiting independent confirmation |
+| R-403 | Three different `--strict` thresholds (premortem/round-8-independent.md) | contradiction | High | Med | run 4 | D-024 item 1 (integer rule) | mitigated in v3.4 — awaiting independent confirmation |
+| R-404 | D-023 internal conflict on T-070; S-032 stale (premortem/round-8-independent.md) | contradiction | Medium | Med | run 4 | D-024 item 2; S-032 rewritten | mitigated in v3.4 — awaiting independent confirmation |
+| R-405 | toolkit.version ties oracles to package version (premortem/round-8-independent.md) | integrity | Medium | Med | run 4 | D-024 item 11 | mitigated in v3.4 — awaiting independent confirmation |
+| R-406 | T-067 counts 7 oracle XMLs, now 8 (premortem/round-8-independent.md) | coverage | Medium | Med | run 4 | D-024 item 12 | mitigated in v3.4 — awaiting independent confirmation |
+| R-407 | `oracle.mode` value mismatch (premortem/round-8-independent.md) | contradiction | Medium | Med | run 4 | D-024 item 7 | mitigated in v3.4 — awaiting independent confirmation |
+| R-408 | T-029 byte-for-byte vs D-023 item 20 (premortem/round-8-independent.md) | contradiction | Medium | Med | run 4 | D-024 item 13 | mitigated in v3.4 — awaiting independent confirmation |
+| R-409 | S-024 builds from BWV0573 case; Outputs omit files (premortem/round-8-independent.md) | step order | Medium | Med | run 4 | D-024 item 14; PLAN S-024 | mitigated in v3.4 — awaiting independent confirmation |
+| R-410 | S-013 still told to implement D-006a and x/8 (premortem/round-8-independent.md) | contradiction | Medium | Med | run 4 | D-024 item 14; D-006 edited | mitigated in v3.4 — awaiting independent confirmation |
+| R-411 | T-069/T-003 have no interface / cannot be red (premortem/round-8-independent.md) | missing interface | Medium | Med | run 4 | D-024 items 3, 9 | mitigated in v3.4 — awaiting independent confirmation |
+| R-412 | T-023 scored output undefined (premortem/round-8-independent.md) | untestable done-when | Medium | Med | run 4 | D-024 item 10 | mitigated in v3.4 — awaiting independent confirmation |
+| R-413 | T-068 self-graded CI job (premortem/round-8-independent.md) | circular verification | Medium | Med | run 4 | D-024 item 8 | mitigated in v3.4 — awaiting independent confirmation |
+| R-414 | SPEC conventions still say fixtures committed (premortem/round-8-independent.md) | contradiction | Low | Med | run 4 | D-024 item 14 | mitigated in v3.4 — awaiting independent confirmation |
+| R-415 | Stale SPEC/PLAN rows vs D-023 (premortem/round-8-independent.md) | bookkeeping | Low | Med | run 4 | D-024 item 14; in-place edits | mitigated in v3.4 — awaiting independent confirmation |
+| R-416 | Upstream licence file name wrong (premortem/round-8-independent.md) | misinterpretation | Low | Med | run 4 | D-024 item 14 | mitigated in v3.4 — awaiting independent confirmation |
+| R-417 | T-050 not hermetic on a Wwise host (premortem/round-8-independent.md) | untestable done-when | Low | Med | run 4 | D-024 item 16 | mitigated in v3.4 — awaiting independent confirmation |
+| R-418 | T-071 can pass without testing determinism (premortem/round-8-independent.md) | circular verification | Low | Med | run 4 | D-024 item 16 | mitigated in v3.4 — awaiting independent confirmation |
+| R-419 | Production CLI honours a kill env var (premortem/round-8-independent.md) | security | Low | Med | run 4 | D-024 item 16 | mitigated in v3.4 — awaiting independent confirmation |

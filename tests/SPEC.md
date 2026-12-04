@@ -5,8 +5,7 @@ Status: specification only. Test code is written in S-003 against interface stub
 C-034 (EGSet12) are verified; the oracle files are generated in S-005 before the freeze.
 
 Conventions: pytest; every test docstring cites `Req:`/`Claim:`/`Decision:` IDs; no network except where marked (CI job); fixtures are
-generated deterministically by `tests/fixtures/make_fixtures.py` and `make_oracle_xml.py` (seed 0), **committed**, and hashed (generated
-audio is hashed as rendered by the locked numpy on ubuntu; other OSes compare tolerances, not hashes). FROZEN header format:
+generated deterministically by `tests/fixtures/make_fixtures.py` and `make_oracle_xml.py` (seed 0); only small non-audio outputs are committed and hashed (D-023 item 4); audio is rendered at test time. FROZEN header format:
 first line `# FROZEN — see tests/FROZEN_MANIFEST.sha256 — do not edit (Test Challenge Rule)` (constant text; the manifest hashes whole files, so there is no circularity). Generated audio is **not committed** (it would be tens of MB): `make_fixtures.py` renders it at test time into a tmp dir, the generator itself is hashed, and comparisons use tolerances. Only small committed fixtures are hashed (oracle, rsnet, schema, expected). Dataset-dependent tests (T-040..T-043) are marked
 `@pytest.mark.datasets` and skipped (reported as skipped) when `A2RS_DATASETS` is unset; S-010 runs them with it set.
 Exceptions asserted by tests are the D-002 error classes.
@@ -16,7 +15,7 @@ Exceptions asserted by tests are the D-002 error classes.
 |---|---|---|
 | T-001 | `audio.load` returns mono float32 for WAV/FLAC/OGG fixtures; SR preserved; stereo → channel mean | SC-1, D-002 |
 | T-002 | `audio.load` raises `InputError` for: MP3, 0-byte, truncated FLAC, all-zero audio (peak < 1e-4), > 20 min, non-audio bytes with an audio extension (magic-byte check) | security, D-011 |
-| T-003 | NoteEvent invariants: offset > onset ≥ 0, 0 ≤ midi ≤ 127 (hypothesis property test) | D-002 |
+| T-003 | NoteEvent invariants: offset > onset ≥ 0, 0 ≤ midi ≤ 127 (hypothesis property test; green at the red run, D-024 item 3) | D-002 |
 | T-010 | fretmap: for every FretNote with fret ≥ 1, `tuning[string] + fret == midi`; with fret == 0, `tuning[string] + capo == midi` | D-008 |
 | T-011 | fretmap: no two notes of a chord share a string | D-008 |
 | T-012 | fretmap: fretted span ≤ max_span for every chord; all frets ∈ {0} ∪ [capo+1, max_fret] | D-008 |
@@ -30,7 +29,7 @@ Exceptions asserted by tests are the D-002 error classes.
 | T-027 | `pipeline.apply_lead_in`: (a) Wwise mode, first note at 0.2 s, 120 bpm 4/4 → pad is a whole number of bars (2.0 s steps), downbeat phase preserved, the lead-in condition holds after the shift; (b) `--audio-wem` mode, condition fails → `InputError`; with `audio_offset` making it hold → ok; with `drop_early` → early notes dropped and counted | D-006a |
 | T-030 | clean: bass octave suppression removes the +12 ghost when overlap ≥ 70 % and weaker; keeps genuine octave doubles (overlap < 70 %) | D-007, C-006 |
 | T-031 | clean: merge rule and min-duration rule, applied in the D-007 order | D-007 |
-| T-032 | clean: out-of-range handling incl. `--auto-tuning` selecting Drop D for a D2 note; dropped fraction 5 % → warning only, 15 % → `RangeError`; 5 % with `--strict` → `RangeError` | D-007 |
+| T-032 | clean: out-of-range handling incl. `--auto-tuning` selecting Drop D for a D2 note; n = 200 events: 1 dropped → ok even with `--strict`; 6 dropped (3 %) → ok without `--strict`, `RangeError` with it; 12 dropped (6 %) → warning only without `--strict`; 25 dropped (12.5 %) → `RangeError` (D-024 item 1) | D-007 |
 
 ## Integration
 | ID | Asserts | Enforces |
@@ -38,12 +37,12 @@ Exceptions asserted by tests are the D-002 error classes.
 | T-020 | arrangement.build output validates against `tests/schema/instrumental.xsd` | C-008, SC-2 |
 | T-021 | arrangement: every fretted note lies within [anchor.fret, anchor.fret + width − 1]; a span-4 chord yields width 5 | D-009 |
 | T-022 | arrangement: every chord references an existing chordTemplate; handShapes cover chord times | D-009 |
-| T-023 | Synthetic round-trip: known NoteEvents → Karplus-Strong render (S3 method) → full pipeline → onset+pitch F1 ≥ 0.90 guitar, ≥ 0.85 bass | SC-4, C-005, C-006 |
+| T-023 | Synthetic round-trip (`@linux_tf`): known NoteEvents → Karplus-Strong render (S3 method, seed 0) → `a2rs build --review` → `notes.json` `fretted` scored by `mir_eval.transcription.match_notes` (50 ms, 50 cents, `offset_ratio=None`): onset+pitch F1 ≥ 0.90 guitar, ≥ 0.85 bass (D-024 item 10) | SC-4, C-005, C-006 |
 | T-024 | `--review` stops after writing notes.mid, arrangement.xml, pianoroll.png; `--resume-from xml` on the unedited XML yields an identical `FretNote` list (read back with `tests/helpers.arrangement.read_fretnotes`, compared as JSON) to the uninterrupted run | D-013 |
-| T-025 | `a2rs build BWV0573_wave.wav --instrument guitar --bpm 120 --first-beat 0 --resume-from transcribe --audio-wem BWV0573_wwise.wem` with the committed synthetic `events_raw.json` passed with `--events-json` (first note 4 s) writes a `_p.psarc` that passes `a2rs verify`; WEM length read from the header = 42.48 s | D-010, D-015 |
-| T-026 | D-018 validator: one hand-made XML per error code E001–E013 is rejected with that code (E004 and E013 via the `max_fret`/`capo`/`dlc_key` arguments); `instrumental.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml` give zero errors for E001–E009 (E010–E012 apply to generated charts only) | D-018 |
+| T-025 | `a2rs build BWV0573_wave.wav --instrument guitar --bpm 120 --first-beat 0 --events-json <committed synthetic events_raw.json> --audio-wem BWV0573_wwise.wem` (first note 4 s) writes a `_p.psarc` that passes `a2rs verify`; WEM length read from the header = 42.48 s | D-010, D-015 |
+| T-026 | D-018 validator: one hand-made XML per error code E001–E013 is rejected with that code (E004 and E013 via the `max_fret`/`capo`/`dlc_key` arguments); the four upstream fixtures (`instrumental.xml`, `instrumental_capo.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml`) give zero errors among E001–E009 (E010–E012 apply to generated charts only) and W004 fires on the lead fixture | D-018 |
 | T-028 | arrangement layout: first note after COUNT, END < songLength, ≤ 100 iterations on a 12-minute fixture, ringing last note case | D-009 |
-| T-029 | default tone JSON equals the fixture gear lists byte-for-byte | D-009a |
+| T-029 | default tone JSON: parsed-JSON equality of `GearList`, `ToneDescriptors`, `NameSeparator`, `Volume`, `IsCustom` with the fixture, and `Key == "<dlc_key lower>_<guitar|bass>"` (D-024 item 13) | D-009a |
 
 ## Package verification and oracles (`a2rs verify`; automated proxy for SC-2/SC-3)
 Oracle files are produced by S-005 (D-020) under `tests/oracle/`; `volatile_fields.json` lists every excluded field.
@@ -56,9 +55,9 @@ Oracle files are produced by S-005 (D-020) under `tests/oracle/`; `volatile_fiel
 | T-064 | First and last note times in SNG within 1 ms of XML | SC-3 |
 | T-065 | Vendored reader/writer: for every oracle SNG and reference SNG (unpacked, packed_pc, packed_mac, instrumental), decrypt → `Song.parse` → `Song.build` → plaintext byte-identical; PSARC re-pack → re-parse gives identical entry names and decrypted/decompressed content; the `crypto.py` import emits no `CryptographyDeprecationWarning` (filter scoped to that import) | C-022 |
 | T-066 | BNK writer: for each oracle package case, `bnk.write(project, ids, "main"/"preview")` with the `BnkIds` from `tests/oracle/package/<case>/ids.json` equals the corresponding oracle BNK byte-for-byte; with fresh random IDs the output parses (`tests/helpers.bnk.parse`) and differs from the oracle only at ID positions. (Structural mode: the historic reference BNK, D-020) | D-010, D-020 |
-| T-067 | SNG oracle: for each of the 7 oracle XMLs `sng.from_xml(xml)` equals `Song.parse(oracle.sng)` (direct `xmlToSng` output) field-for-field except the D-016 exclusions; `Note.hash` unique per level; per-section comparison via `tests/helpers.sng.compare_sections`; time strings with 4+ decimals are truncated | D-016 |
-| T-068 | (CI job, Node; downloads psarcjs) psarcjs opens an `a2rs`-written package produced by the Python job (uploaded as an artifact), lists the same entries, and extracts a decrypted SNG byte-identical to `a2rs verify`'s | C-023 |
-| T-069 | Volume: `round(−16 − L, 1) == −0.2` for BWV0573 wav, ogg and flac variants (pyloudnorm) | D-019 |
+| T-067 | SNG oracle: for every case listed in `tests/oracle/ORACLE_MANIFEST.sha256` (8 SNG cases incl. `fix_ms`, asserted present) `sng.from_xml(xml)` equals `Song.parse(oracle.sng)` (direct `xmlToSng` output) field-for-field except the D-016 exclusions; `Note.hash` unique per level; per-section comparison via `tests/helpers.sng.compare_sections`; time strings with 4+ decimals are truncated | D-016 |
+| T-068 | (CI job, Node; check logic in frozen `tools/crosscheck/check.js`, written in S-003; downloads psarcjs) psarcjs opens an `a2rs`-written package produced by the Python job (uploaded as an artifact), lists the same entries, and extracts a decrypted SNG byte-identical to `a2rs verify`'s | C-023 |
+| T-069 | Volume: `a2rs.package.volume.compute(wav) == −0.2` for BWV0573 wav, ogg and flac variants (D-024 item 9) | D-019 |
 | T-073 | XBlock writer output for each oracle case equals `package/<case>/gamexblocks/nsongs/<key>.xblock` after XML canonicalisation | D-010, D-020 |
 | T-074 | Manifest JSON + HSAN + aggregate graph + appid + toolkit.version for each oracle package case equal the oracle entries except `volatile_fields.json`; showlights compared on the beat-derived light structure only (fog notes are random); the historic IntegrationTests reference package (built by DLC Builder v0.2.2 with DD) is a secondary check on key sets only | D-010, C-030 |
 | T-075 | Two packages from different stems with the same filename have different DLC key, PersistentID, MasterID and WEM file IDs; same stem → same key; rebuilding the same key in the same work dir reuses the IDs, `--new-ids` or a new work dir draws fresh ones; artist/title with non-ASCII letters ("Björk") give a key matching `[A-Za-z0-9]{5,30}`; all IDs < 2³¹ | D-010a |
@@ -68,17 +67,17 @@ Oracle files are produced by S-005 (D-020) under `tests/oracle/`; `volatile_fiel
 ## Operational / security / performance
 | ID | Asserts |
 |---|---|
-| T-050 | Missing Wwise (fake `WWISEROOT` empty on any OS) → exit 11 with a message naming the verified versions and install steps; fake console failing → exit 12 |
+| T-050 | Missing Wwise (fake `WWISEROOT` empty and `A2RS_WWISE_SEARCH=none` on any OS) → exit 11 with a message naming the verified versions and install steps; fake console failing → exit 12 |
 | T-051 | `fault_hook` raises/`os._exit`s at `transcribe:done`; rerun → resumes from `work/<slug>/state.json`; notes.json and arrangement.xml byte-identical to an uninterrupted run |
 | T-052 | `io.atomic_write` writes via temp + `os.replace`; a failure injected mid-write leaves no partial file at the final path |
 | T-053a | (S-011) Path traversal in metadata (`--title ../../x`) sanitised; DLC key must match `[A-Za-z0-9]{5,30}`; `--dlc-key` validated |
 | T-053b | (S-019) `--resume-from xml` with an XML bomb / external entity is rejected (defusedxml); cache `.npz` files load with `allow_pickle=False`; work dir mode 0700 |
 | T-053c | (S-024) `verify` refuses an entry > 512 MB (declared length) without decompressing it |
-| T-054 | (CI job with network) `pip-audit -r requirements-linux.lock` shows no high/critical in runtime deps, or a waiver exists in `SECURITY.md` |
-| T-070 | 4-min fixture (synthetic, seeded) end-to-end: real transcription to `arrangement.xml` (`--review`) on the 240 s fixture, then packaging with a 240 s stub WEM (D-023 item 14); time and RSS are summed < 30 min and peak RSS < 4 GB at 4 threads (RSS via `resource`/`psutil`; reference machine in `results/perf.json`) |
+| T-054 | (CI job with network) `pip-audit -r requirements-linux.lock` shows zero un-waived advisories of any severity (waivers in `SECURITY.md` with the hand-looked-up OSV/GHSA severity) |
+| T-070 | 4-min fixture (synthetic, seeded) end-to-end: real transcription to `arrangement.xml` (`--review`) on the 240 s fixture, then packaging with a 240 s stub WEM (D-023 item 14); total time (sum of both phases) < 30 min and peak RSS (maximum of the two phases) < 4 GB at 4 threads (RSS via `resource`/`psutil`; reference machine in `results/perf.json`) |
 | T-078 | (S-025) Full run killed at `package:start` (fault hook) and rerun → resumes; the package content equals an uninterrupted run's with ID fields masked; the final `_p.psarc` appears atomically; pipeline asserts WAV duration (incl. lead-in) = `songLength` ± 0.5 s (T-063 pipeline half) |
-| T-071 | Determinism: two runs → byte-identical notes.json and arrangement.xml (excluding provenance timestamp and `lastConversionDateTime`) |
-| T-072a | (S-011) `provenance.collect()` returns every D-014 field with the SCHEMAS.md types (`"unknown"` accepted for commit) |
+| T-071 | Determinism: two runs with separate fresh work dirs and the transcription cache disabled → byte-identical notes.json and arrangement.xml (excluding provenance timestamp and `lastConversionDateTime`) |
+| T-072a | (S-011) `provenance.collect(cli_args)` returns every D-014 field with the SCHEMAS.md types (`"unknown"` accepted for commit) |
 | T-072b | (S-018) `notes.json` and `report.json` contain the provenance object and validate against SCHEMAS.md |
 
 ## Offline benchmark (unknown outcome — procedure frozen, value not frozen)
@@ -93,3 +92,5 @@ Oracle files are produced by S-005 (D-020) under `tests/oracle/`; `volatile_fiel
 Observed order of convergence, conservation laws, elevated-precision recompute, CAS cross-checks: N/A (no discretized PDE or closed-form quantity). Replaced by T-023 (code verification on synthetic known answer) and T-071 (reproducibility).
 
 **v3.3 notes.** Bare `T-053` and `T-072` mean all lettered variants. T-054 = zero un-waived `pip-audit` advisories of any severity (waivers in SECURITY.md). T-074 compares float32 manifest fields after a float32 round-trip. T-032 exercises `clean.run(strict=True)`. T-040 calls the pure helpers in `tests/helpers/benchmark_checks.py`. T-066/T-073/T-074 read per-case inputs from `tests/oracle/package/<case>/`. T-026 also asserts W004 on the lead fixture. Counts: 54 base IDs, 57 with lettered variants (unit 17, integration 9, package/oracle 15, operational/security/perf 12, benchmark 4).
+
+**v3.4 notes.** D-024 wins over any row above. T-003 is green at the red run. T-027 checks `LeadIn.events`. T-019's 31 ms pair has two onsets (strum extension needs three). T-032 uses integer counts (n = 200). T-072b validates the key/type list in `tests/helpers/schemas.py`.

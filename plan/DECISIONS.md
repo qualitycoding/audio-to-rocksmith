@@ -1,4 +1,4 @@
-# Decisions, interfaces and decision rules (v3.2, S-002 amendments)
+# Decisions, interfaces and decision rules (v3.4; precedence: D-024 > D-023 > earlier text)
 
 ## D-001 Architecture — pure Python at runtime; .NET only to generate test oracles
 One Python 3.11 package `a2rs` with CLI `a2rs`. **No .NET at runtime, in the wheel, or in product CI.** Rocksmith2014.NET
@@ -60,13 +60,13 @@ class CleanResult:  events: list[NoteEvent]; tuning: Tuning; dropped: int; dropp
 @dataclass(frozen=True)
 class FretResult:   groups: list[list[FretNote]]; total_cost: float; dropped: int; warnings: list[str]
 @dataclass(frozen=True)
-class ArrangementInput:  xml: Path; tone: Path          # tone = full tone object JSON (D-023 items 7, 20)
-                         persistent_id: str; master_id: int; scroll_speed: float; priority: int; route_mask: int; bass_picked: bool; tuning_pitch: float
+class ArrangementInput:  xml: Path; tone: Path; persistent_id: str; master_id: int; route_mask: int   # tone = full tone object JSON (D-023 7, 20); route_mask 1 guitar / 4 bass
+                         scroll_speed: float = 1.3; priority: int = 0; bass_picked: bool = False; tuning_pitch: float = 440.0   # D-024 item 4
 @dataclass(frozen=True)
 class Project:  meta: Meta; arrangements: list[ArrangementInput]; wem_main: Path; wem_preview: Path
                 volume_main: float; volume_preview: float   # D-019
 @dataclass(frozen=True)
-class LeadIn:   pad_s: float; offset_s: float; dropped_early: int; grid: BeatGrid   # D-006a result (offset_s = --audio-offset)
+class LeadIn:   pad_s: float; offset_s: float; dropped_early: int; grid: BeatGrid; events: list[NoteEvent]   # D-006a result (offset_s = --audio-offset)
 @dataclass(frozen=True)
 class Meta:     artist: str; title: str; album: str; year: int; dlc_key: str; art: Path | None
                 preview_start: float; arrangement_name: str   # "Lead" (guitar) | "Bass"
@@ -92,16 +92,16 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 | `a2rs.audio.load` | `(path: Path) -> tuple[np.ndarray, int]` | mono float32 (channel mean), original SR; format by magic bytes (RIFF/WAVE, fLaC, OggS) *and* extension; raises `InputError` for other formats, > 20 min, silent (peak < 1e-4), 0-byte, truncated |
 | `a2rs.transcribe.run` | `(audio, sr, instrument, tuning, max_fret, capo, params, cache_dir) -> list[NoteEvent]` | writes audio to a temp 22.05 kHz WAV for `predict` (S3 method); caches `model_output` as `.npz` (loaded with `allow_pickle=False`), key = SHA-256(audio) + basic-pitch model hash + lock hash; frequency range derived from tuning (D-005) |
 | `a2rs.clean.run` | `(events, instrument, tuning, max_fret, capo, auto_tuning, params: TranscribeParams, strict: bool = False) -> CleanResult` | order: merge → min-duration (`params.minimum_note_length_ms`) → octave suppression → range (D-007) |
-| `a2rs.beats.grid` | `(audio, sr, bpm=None, first_beat=None, ts=(4,4)) -> BeatGrid` | D-006; resamples to 22.05 kHz internally; raises `BeatGridError`; `BeatGrid.lead_in` is 0 here |
-| `a2rs.pipeline.apply_lead_in` | `(grid, events, audio_mode, audio_offset=0.0, drop_early=False) -> LeadIn` | D-006a; pure function (T-027) |
+| `a2rs.beats.grid` | `(audio, sr, bpm=None, first_beat=None, ts=(4,4)) -> BeatGrid` | D-006; x/8 → `InputError`; resamples to 22.05 kHz internally; raises `BeatGridError`; `BeatGrid.lead_in` is 0 here |
+| `a2rs.pipeline.apply_lead_in` | `(grid, events, audio_mode: Literal["wwise","wem"], audio_offset: float = 0.0, drop_early: bool = False) -> LeadIn` | D-006a; pure function (T-027) |
 | `a2rs.chords.group` | `(events, window=0.030, strum_max=0.080) -> list[list[NoteEvent]]` | D-009b |
 | `a2rs.fretmap.solve` | `(groups, tuning, max_fret, capo=0, weights=DEFAULT_WEIGHTS) -> FretResult` | D-008 |
-| `a2rs.arrangement.build` | `(fretted: list[list[FretNote]], grid, tuning, capo, meta, song_length, max_fret=22, tone_key="Tone_A") -> ET.Element` | D-009 |
+| `a2rs.arrangement.build` | `(fretted: list[list[FretNote]], grid, tuning, capo, meta, song_length, max_fret=22, tone_key: str = "Tone_A") -> ET.Element` | D-009 |
 | `a2rs.validate.check` | `(xml: ET.Element, max_fret: int = 24, capo: int = 0, dlc_key: str | None = None) -> list[Issue]` | D-018; errors block packaging; E004 uses `max_fret`/`capo`, E013 uses `dlc_key` (skipped when None) |
 | `a2rs.sng.from_xml` | `(xml: ET.Element) -> construct Container` | D-016 |
 | `a2rs.wwise.convert` | `(wav: Path, out_wem: Path, timeout_s: int = 600) -> Path` | D-019 |
 | `a2rs.wwise.preview_excerpt` | `(wav: Path, start: float, out_wav: Path) -> Path` | 28 s excerpt with upstream's 2.5 s fade-in / 3.0 s fade-out (D-023 item 25) |
-| `a2rs.package.build` | `(project: Project, out_dir: Path, ids: BnkIds | None = None, persistent_id: str | None = None, master_id: int | None = None) -> Path` | D-010; `None` ids are drawn/reused per D-010a |
+| `a2rs.package.build` | `(project: Project, out_dir: Path, ids: BnkIds | None = None) -> Path` | D-010; `None` ids are drawn/reused per D-010a |
 | `xblock.create(project) -> str` · `manifest.create(project, arr: ArrangementInput) -> dict` · `hsan.create(project) -> dict` · `graph.create(project) -> str` · `showlights.create(xml, seed) -> str` · `bnk.write(project, ids: BnkIds, which: "main"|"preview") -> bytes` (all in `a2rs.package.*`) | project-level generators called directly by T-066/T-073/T-074 | D-010 |
 | `a2rs.verify.run` | `(psarc: Path, xml: Path | None) -> VerifyReport` | T-060..T-064, T-077 |
 | `a2rs.pipeline.run` | `(args: RunArgs, fault_hook=None) -> Path` | whole build; S-018 implements up to arrangement.xml, S-025 the rest |
@@ -158,7 +158,7 @@ S-010 is its only writer. **Any change to `params.json` after G-001 invalidates 
 4. Fill gaps longer than 1.5 × median inter-beat interval (IBI) by linear interpolation between neighbours, then snap.
 5. Extrapolate at both ends with the local IBI (median of the first/last 4 intervals) until the signal edges, snapping each.
 6. Bar numbers from `--time-signature N/D` and the first downbeat (`--first-beat`, else the first beat). Beats are quarter-note
-   beats for x/4 signatures; for x/8 signatures the beat unit is the dotted quarter when N ∈ {6, 9, 12}, else the eighth.
+   beats for x/4 signatures; x/8 signatures are rejected with `InputError` (D-023 item 18).
 Evidence: T-017 (every beat within 20 ms) on steady and ±4 % drifting synthetic fixtures (C-031); a constant-tempo fit fails at ±2 % drift.
 Unsteadiness warning (to stderr and `report.json`): local IBI (5-beat median) varying by more than 8 % across the song.
 If fewer than 8 beats are detected: constant grid at `--bpm` starting at `--first-beat` (default: first detected onset) and running
@@ -186,7 +186,7 @@ satisfies `b0 + bar ≤ D ≤ t0` (COUNT then spans [b0, D) and the first defaul
   and the lowest out-of-range note is 1–2 semitones below the lowest open string → try `AUTO_TUNING_ORDER` and use the first
   tuning that makes all such notes playable; otherwise drop the note and count it.
 - Dropped fraction is reported in `report.json` and printed prominently (D-013). It is a **warning above 1 %**; `RangeError`
-  (exit 4) only above 10 %, or above 1 % with `--strict`.
+  (exit 4) only above 10 %, or above 1 % with `--strict` (integer rule on the post-min-duration count, D-024 item 1).
 
 ## D-008 Fret mapping (Viterbi)
 Definitions: a chord group is the notes of one cluster (D-009b). `fretted` = notes with fret ≥ 1 (and, under a capo, notes with
@@ -234,7 +234,7 @@ Tone key = `<dlc_key lower>_<guitar|bass>`; a single tone is used for the arrang
 
 ### D-009b Chord grouping (R-126)
 Cluster onsets in time order. A cluster starts at the first onset and **chains**: the next onset joins if its gap to the previous
-cluster onset is ≤ `window` (30 ms; the boundary is inclusive); a chain is capped at `strum_max` total spread and at the number of strings (overflow starts a new cluster). Strum extension: the cluster also accepts onsets up to `strum_max`
+cluster onset is ≤ `window` (30 ms; the boundary is inclusive); a chain is capped at `strum_max` total spread and at the number of strings (overflow starts a new cluster). Strum extension (only for clusters of at least three onsets, D-024 item 17): the cluster also accepts onsets up to `strum_max`
 (80 ms) after its first onset when pitches are strictly monotone (ascending or descending) across successive onsets and each gap ≤ 40 ms.
 `report.json` records group-size histogram; GuitarSet "chord recall" is a report-only benchmark metric.
 
@@ -331,13 +331,13 @@ transcription using the cached `model_output`/`events_raw.json` (changed audio h
 ## D-014 Provenance and determinism
 Every `notes.json`, `report.json` and benchmark result embeds: git commit, `requirements-<os>.lock` SHA-256, seed, all CLI parameters,
 UTC timestamp, hostname-free hardware string (`platform.machine()`, CPU count), `OMP_NUM_THREADS`, basic-pitch version and backend (TensorFlow or CoreML),
-and the vendored pyrocksmith commit (git commit and lock hash come from `a2rs/_build_info.json`, written at build time; the value `"unknown"` is accepted when running from a plain wheel; the vendored commit is read from `a2rs/_vendor/rocksmith/VENDORED.md`, created in S-020; before that the field is `"unvendored"`).
+and the vendored pyrocksmith commit (git commit and lock hash come from `a2rs/_build_info.json`, written at build time; the value `"unknown"` is accepted when running from a plain wheel; the vendored commit is read from `a2rs/_vendor/VENDORED.md`, created in S-020; before that the field is `"unvendored"`).
 Determinism scope: `notes.json` and `arrangement.xml` are byte-identical across runs on the same OS (T-071, excluding timestamps and `lastConversionDateTime`).
 **Package bytes are intentionally not deterministic** (D-010a IDs); T-051/T-071 compare package *content* with ID fields masked.
 
 ## D-015 Wwise in CI and fixtures
 CI (Linux, no Wwise) uses `--audio-wem PATH --audio-length SEC`. The CI WEM fixture is `BWV0573_wwise.wem` (Rocksmith2014.NET MIT test suite, sha256 91746e9c…).
-T-025 (frozen, packaging proof) uses `BWV0573_wave.wav` as the stem with `--bpm 120 --first-beat 0`, a committed synthetic `events_raw.json` whose first note is at 4 s (via `--resume-from transcribe`) and the 42.48 s WEM, so lead-in and length checks pass deterministically. The **real-audio** chart (full transcription of BWV0573 with `--drop-early-notes`, instrument chosen so the dropped fraction ≤ 10 %) is built in S-030 and is the first G-002 package, so the in-game sync check is meaningful. Real Wwise conversion is verified only on a human-provided host (S-023, G-002).
+T-025 (frozen, packaging proof) uses `BWV0573_wave.wav` as the stem with `--bpm 120 --first-beat 0`, a committed synthetic `events_raw.json` whose first note is at 4 s (via `--events-json`) and the 42.48 s WEM, so lead-in and length checks pass deterministically. The **real-audio** chart (full transcription of BWV0573 with `--drop-early-notes`, instrument chosen so the dropped fraction ≤ 10 %) is built in S-030 and is the first G-002 package, so the in-game sync check is meaningful. Real Wwise conversion is verified only on a human-provided host (S-023, G-002).
 If Wwise conversion fails on every available host → `--audio-wem` becomes the documented workflow and SC-1 is downgraded — human decision.
 
 ## D-016 SNG conversion (port) and oracle
@@ -379,7 +379,7 @@ factory `.wwu` files → THIRD_PARTY.md). T-050's message names the verified ver
 Purpose: exact reference outputs from the real F# code on *our* inputs (R-101, R-134). Two oracle kinds, because `PackageBuilder` rewrites its input :
 1. **SNG oracles** (all oracle XMLs, including the upstream fixtures): produced by calling `ConvertInstrumental.xmlToSng (InstrumentalArrangement.Load xml)` directly and serialising the SNG as plaintext. Nothing in between mutates the XML.
 2. **Package oracles** (only the hand-built cases, which are fixed points of the builder): built with `PackageBuilder` using `GenerateDD=false`, `ApplyImprovements=false`, `ForcePhraseCreation=false`,
-   `BuilderVersion="a2rs-oracle"`, `Author="a2rs"`. A case is accepted only if it is a **fixed point of `setupInstrumental`**: arrangement version 8, ≥ 4 phrase iterations, frets ≤ 22 or `ignore`,
+   `BuilderVersion="a2rs-oracle"` (also the literal in every oracle `project.json`, D-024 item 11), `Author="a2rs"`. A case is accepted only if it is a **fixed point of `setupInstrumental`**: arrangement version 8, ≥ 4 phrase iterations, frets ≤ 22 or `ignore`,
    an anchor at each iteration start, equal chord-note sustains, clean phrase names; proved by `SaveDebugFiles=true` — the parsed debug XML must semantically equal the normalised input (D-023 item 9), else the case is rejected.
 Cases (named): SNG-only: `fix_instrumental`, `fix_instrumental_capo`, `fix_lead`, `fix_bass` (upstream XML fixtures); SNG + package: `flat_guitar` (chords, handShapes, bends, slides, hopo, an anchor of width 5; 4+-decimal times are in the SNG-only case `fix_ms`, D-023 item 9),
 `flat_bass` (4-string), `flat_capo2` (guitar, capo 2). Project JSON = the `integration_project.json` field set (Version, DLCKey, ArtistName, Title, AlbumName, Year, AlbumArtFile, AudioFile, AudioPreviewFile,
@@ -454,7 +454,7 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 20. **Tone defaults (CR-312):** `default_tone_{guitar,bass}.json` = the full tone object from the fixture, indent 2, keys sorted, except `Key`; T-029 compares parsed JSON equality of the named sub-object.
 21. **verify (CR-331/R-318):** `verify.run` returns a `VerifyReport`; the CLI maps `ok=False` to exit 14; `VerifyError` is raised only for unreadable input. A verify-side reader decompresses per block with `zlib.decompressobj().decompress(chunk, BLOCK_SIZE)`, a cumulative cap of 512 MB, and rejects any overshoot.
 22. **Metadata (CR-329/CR-332):** `sanitise(s)` strips path separators and control characters and collapses `..`; invalid `--dlc-key` → `InputError` (2). PersistentID = `uuid4().hex.upper()` (32 hex digits).
-23. **Provenance (CR-330):** `a2rs/_build_info.json` = `{"git_commit": str, "built_utc": ISO}` written by S-004's packaging config (absent → `"unknown"`); `a2rs/_vendor/VENDORED.md` (S-020) has lines `<path>: <upstream commit>`; `provenance.collect` reads both.
+23. **Provenance (CR-330):** `a2rs/_build_info.json` = `{"git_commit": str, "lock_sha256": str, "built_utc": ISO}` written by S-004's packaging config (absent → `"unknown"`); `a2rs/_vendor/VENDORED.md` (S-020) has lines `<path>: <upstream commit>`; `provenance.collect` reads both.
 24. **Wwise seams (R-309):** `A2RS_WWISE_CONSOLE=<path>`, `A2RS_WWISE_VERSION=<year>`, `A2RS_WWISE_RUNNER={direct,wine}` override discovery; the fake console uses `direct`; T-050 sets `HOME` and `WWISEROOT` to temporary directories. Deviations from the upstream finder are listed here and in `a2rs/wwise.py`.
 25. **Preview fades (R-316):** the port keeps upstream's 2.5 s fade-in and 3.0 s fade-out (Preview.fs); D-002/D-010 "0.5 s" is superseded.
 **Benchmark and process**
@@ -465,3 +465,38 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 30. **Validator:** E001–E013 and W001–W004 are all implemented; T-026 asserts the four upstream fixtures give 0 E-codes and that W004 fires on the lead fixture.
 31. **S-010 and T-023 (R-217):** T-023 is a hard constraint in the tuning grid (configs that drop it below threshold are excluded) and S-010 runs `pytest -q` before writing `params.json`.
 32. **Unfrozen risk rows:** a register status `mitigated … awaiting independent confirmation` counts as **open** for S-002's done-when (PROTOCOL.md).
+
+## D-024 v3.4 clarifications (response to independent run 4; wins over D-023 and earlier text; the stale sentences it replaces were also edited in place)
+1. **Strict threshold (R-403/CR-401).** Integer rule, denominator = events after the minimum-duration filter (`n`): warning when `dropped*100 > 5*n`; `RangeError` (exit 4) when `dropped*100 > 10*n` always, or `dropped*100 > 1*n` with `--strict`. D-023 item 15's "0.05" is superseded. T-032 uses n = 200: 1 dropped (0.5 %) → ok with strict; 6 dropped (3 %) → no warning-level issue without strict, `RangeError` with strict; 12 dropped (6 %) → warning only without strict; 25 dropped (12.5 %) → `RangeError`.
+2. **`--events-json` vs `--resume-from` (R-401/CR-402).** They are mutually exclusive (`InputError`). T-025 and T-070's packaging phase use `--events-json` only. T-024 and T-051 legitimately use `--resume-from xml`. D-023 item 12's "and T-070" is struck: T-070 runs real transcription (item 14 of D-023).
+3. **`apply_lead_in` (CR-403).** `apply_lead_in(grid, events, audio_mode: Literal["wwise","wem"], audio_offset: float = 0.0, drop_early: bool = False) -> LeadIn`; `LeadIn` gains `events: list[NoteEvent]` (shifted, early notes removed). `audio_offset` is the extra silence the supplied WEM has relative to the stem: with mode `"wem"` every event and beat time is shifted by `audio_offset` before the condition is evaluated (pad `P` stays 0); with `"wwise"` `audio_offset` must be 0 and the shift is `P`. `--first-beat` is already inside `grid`, so it is not a separate argument.
+2b. **Module map (CR-404).** `a2rs.types`: `NoteEvent, FretNote, BeatGrid, Tuning, TUNINGS, Issue, Check, VerifyReport, BankIds, BnkIds, CleanResult, FretResult, ArrangementInput, Project, LeadIn, Meta, TranscribeParams`; `a2rs.errors`: `A2RSError` and subclasses; `a2rs.pipeline`: `RunArgs`, `run`, `apply_lead_in`; `a2rs.params`: `load`. S-003 creates `types.py` (fully implemented: dataclasses and `NoteEvent.__post_init__`, which raises `ValueError` for `offset <= onset`, `onset < 0`, `midi` outside 0..127 or `velocity` outside 0..1), `errors.py` (fully implemented) and stubs for everything else. **T-003 is therefore green at the red run** (the only exempt test, together with tests that need nothing but `types`/`errors`); S-003's done-when is "every other test fails; 0 collection errors".
+4. **`ArrangementInput` field order (CR-405/CR-417).** `xml, tone, persistent_id, master_id, route_mask` (all required) then `scroll_speed=1.3, priority=0, bass_picked=False, tuning_pitch=440.0`. `route_mask` = 1 (guitar/Lead) or 4 (bass) as in `integration_project.json`. `persistent_id`/`master_id` are caller-supplied (the pipeline draws or reuses them via `ids.json`, D-010a). `package.build(project, out_dir, ids: BnkIds | None = None)` — its `persistent_id`/`master_id` arguments are removed. `project.json` holds explicit values for every field.
+5. **`lock_sha256` (CR-406).** `a2rs/_build_info.json` = `{"git_commit", "lock_sha256", "built_utc"}`; when the file is absent `git_commit`/`lock_sha256` are `"unknown"`. The transcription cache key uses `lock_sha256` (the string `"unknown"` is allowed).
+6. **S-010 order (R-402/CR-407).** S-010 depends on S-018 and runs after it (glance list updated). Its rule: T-023 is a hard constraint on the grid, and before writing `params.json` it runs `pytest -q -m "not datasets and not wwise_host"` restricted to the tests of steps whose checkpoint is `done` — all must be green.
+7. **`oracle.mode` = `pending|exact|structural`** everywhere (R-407). S-005 writes `exact` or `structural`.
+8. **Frozen T-068 (R-413).** `tools/crosscheck/check.js` is written in S-003 and hashed into `FROZEN_MANIFEST`; S-024 adds only workflows and `package-lock.json`.
+9. **T-069 (R-411).** `a2rs.package.volume.compute(wav: Path) -> float` (pyloudnorm integrated loudness; `round half away from zero` to 1 decimal of `-16 - L`); T-069 calls it.
+10. **T-023 (R-412/CR-420).** Run `a2rs build` with `--review` on the rendered synthetic fixture (seed 0, fixed note set in `make_fixtures.py`); score `notes.json` `fretted` (onset, midi) with `mir_eval.transcription.match_notes`, 50 ms, 50 cents, `offset_ratio=None`; thresholds 0.90 guitar / 0.85 bass were measured with TensorFlow on Linux, so T-023 carries `@pytest.mark.linux_tf` and is skipped (reported) on other runners.
+11. **builder_version (R-405).** The oracle `project.json` files use `builder_version = "a2rs-oracle"`, `author = "a2rs"`; T-074 builds its `Project` from `project.json`, never from the installed package version; D-020 and D-023 item 7 are read accordingly (the wheel version is only the runtime default).
+12. **Oracle cases (R-406/CR-414).** Eight SNG cases: `fix_instrumental` (= upstream Conversion.Tests `instrumental.xml`), `fix_instrumental_capo` (`instrumental_capo.xml`), `fix_lead` (`arr_lead_RS2.xml`), `fix_bass` (`arr_bass_RS2.xml`), `fix_ms`, `flat_guitar`, `flat_bass`, `flat_capo2`. T-067 iterates `tests/oracle/ORACLE_MANIFEST.sha256` and asserts `fix_ms` is present. T-026 uses the four upstream fixtures and requires **zero errors among E001–E009** (E010–E012 are for generated charts, as D-018 says); D-023 item 30 is read that way.
+13. **T-029 (R-408/CR-433):** parsed-JSON equality of `GearList`, `ToneDescriptors`, `NameSeparator`, `Volume`, `IsCustom` with the fixture tone, and `Key == "<dlc_key lower>_<guitar|bass>"`.
+14. **Stale rows fixed (R-409, R-410, R-414, R-415, R-416):** S-013 implements D-006 only (D-006 step 6's x/8 clause removed); S-024 builds the cross-check package from `flat_guitar` and lists `audit.yml` and `package-lock.json`; SPEC conventions no longer say generated audio is committed; T-054 reads "zero un-waived advisories" (R7 likewise); S-017 lists W001–W004; ENVIRONMENT uses `npm ci --ignore-scripts`; upstream `LICENSE` is copied as `LICENSE-Rocksmith2014.NET` (not located with `git ls-files | grep`).
+15. **Fixture path table (CR-423).** S-005 commits `tests/fixtures/rsnet/PATHS.md` (one row per fixture: logical name → full path under `tests/fixtures/rsnet/`); every other file refers to fixtures by logical name through it, and `tests/helpers/paths.py` (frozen, S-003) resolves names from `PATHS.md`.
+16. **T-050 hermetic (R-417):** adds `A2RS_WWISE_SEARCH=none` (disables default install locations); T-050 sets it. **T-071 (R-418):** two runs with separate fresh work dirs and the transcription cache disabled. **Fault hook (R-419):** `A2RS_FAULT` is honoured only when `A2RS_TESTING=1` is also set, and a warning is logged when active.
+17. **Strum rule (CR-410).** The strum extension applies only to clusters of **at least three** onsets; two-onset clusters use only the 30 ms window.
+18. **Hashes and resume (CR-411).** `params_sha256` = SHA-256 of canonical JSON of (`params.json` values for the instrument + all CLI parameters that affect output: instrument, tuning, capo, max_fret, bpm, first_beat, time_signature, auto_tuning, audio_offset, drop_early_notes, strict, force). A mismatch re-runs from `transcribe` (all stages) with a warning; a forced `--resume-from` with a mismatching audio hash → `InputError`.
+19. **Output name (CR-412).** The package is `<out>/<dlc_key lower>_p.psarc`; `pipeline.run` returns that path.
+20. **`tests/expected/psarc_entries_{guitar,bass}.json` (CR-413).** `{"schema_version":1,"entries":[str]}` with tokens `<key>`, `<arr>`, `<fileid>`, `<mainbank>`, `<previewbank>` in place of generated names.
+21. **E013 and CLI validation (CR-418).** The CLI validates `--dlc-key` first (`InputError`, exit 2); E013 (exit 10) is checked by `validate.check` on `--resume-from xml` input and as a safety net.
+22. **Phrase iterations (CR-424).** COUNT and END do not count as iterations. Iteration length = `min(8 bars, ceil(total_bars / 4))` further capped for long songs by `ceil(total_bars / 90)` as in D-009, so any song of ≥ 4 bars yields ≥ 4 iterations; < 4 bars → `InputError`.
+23. **Grid vs `songLength` (CR-425).** Beats and ebeats beyond `songLength` are dropped and the grid is extended up to `songLength` when shorter; `BWV0573_wave.wav` duration is recorded in the S13 spike and must equal the WEM duration ±0.01 s.
+24. **S-030 loop (CR-426).** Outer loop instrument (bass, guitar); inner loop cumulative flag sets: `{--drop-early-notes}` → `+ --bpm 120 --first-beat 0` → `+ --force` → `+ --auto-tuning`; first run with exit 0 and dropped fraction ≤ 10 % wins; the wav and WEM start together (verified in the S13 spike; otherwise `--audio-offset`).
+25. **Post-XML `report.json` fields (CR-427).** Added: `package:{psarc: str, sha256: str, wem_source: "wwise"|"wem", wem_seconds: float}`; `grid.beats` is a count. T-072b checks the key/type list in `tests/helpers/schemas.py` (frozen).
+26. **VENDORED.md (CR-428):** `a2rs/_vendor/VENDORED.md`; `vendored_rocksmith_commit` = the commit on the `rocksmith/` line.
+27. **Validator default (CR-429):** `validate.check(..., max_fret: int = 22, ...)`; x/8 rejection is raised by `beats.grid(ts=...)` (and therefore by the CLI).
+28. **`--first-beat` (CR-430):** the first downbeat is the grid beat nearest to `--first-beat`.
+29. **Work layout (CR-431/432):** adds `ids.json`; slug = lowercase title with each run of characters outside `[a-z0-9_]` replaced by one `_`, trimmed of `_`, truncated to 40, `untitled` if empty (the stem filename is used first when no title is given). `notes.mid` = post-lead-in `FretNote` events with the tempo map of the shifted grid, GM program 25 (guitar) / 33 (bass).
+30. **Benchmark logs (CR-421/422).** One row of `final_runs.log`/`final_runs.json` = one instrument evaluation; rows of one invocation share `n`; the `results.yml` check requires the number of distinct `n` to equal `runs` in `final_runs.json`; rows add `datasets_sha256`. `upper_bound` gains `excluded:[{id, reason}]` and `n_excerpts` = processed excerpts.
+31. **Provenance (CR-439):** `provenance.collect(cli_args: dict) -> dict`; `hardware` = `platform.machine()`.
+32. **Precedence (CR-438):** D-024 > D-023 > earlier text. This is repeated in HANDOFF.md and PROTOCOL.md.

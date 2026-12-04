@@ -24,7 +24,7 @@ Nothing in the build, the wheel, the locks, product CI or runtime needs .NET. Ro
 - `a2rs/_vendor/res/rsenumerable_{root,song}.flat`, `a2rs/_vendor/wwise_templates/wwise20{19,21,22,23}.zip` ← Rocksmith2014.NET @ b87c9a3 (MIT).
 
 ## Node (development/CI only, A-016)
-Node 22 + `psarcjs@1.3.2` installed with `npm install --ignore-scripts`; its unused native image module is stubbed
+Node 22 + `psarcjs@1.3.2` installed with `npm ci --ignore-scripts` from the committed `tools/crosscheck/package-lock.json`; its unused native image module is stubbed
 (see research/spikes/S6-psarcjs-crosscheck). Used only by the T-068 CI job.
 
 ## Wwise (proprietary — requires G-000 acceptance, A-010)

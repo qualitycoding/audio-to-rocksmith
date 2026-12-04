@@ -33,3 +33,6 @@ Same limitation as DEV-006: v3.2 changes count for nothing until fresh-context r
 
 ## DEV-008 (S-002, 2026-12-04) — v3.3 amendments applied by the author
 Same limitation as DEV-006/007: v3.3 counts for nothing until fresh-context run 4 confirms it. Pre-mortem run 3 hit a usage limit after writing its report; the report was complete (severity table present) and is recorded as written. The mechanical check of run 3 was script-based, not a fresh-context agent (it does not count towards the independent-run cap; PROTOCOL.md).
+
+## DEV-009 (S-002, 2026-12-04) — v3.4 amendments applied by the author
+Same limitation as DEV-006..008: v3.4 counts for nothing until fresh-context run 5 (the last allowed) confirms it.
