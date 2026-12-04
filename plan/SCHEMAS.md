@@ -1,6 +1,6 @@
 # File schemas (fixed before the freeze; CR-216)
 
-All JSON is UTF-8, `indent=2`, keys sorted, `schema_version: 1`.
+All JSON (except list-valued `e2e.json`, `env.json` and `ids.json`, D-025 item 17) is UTF-8, `indent=2`, keys sorted, `schema_version: 1`.
 
 **Provenance object** (D-014; embedded as `provenance` in notes.json, report.json, benchmark.json):
 `git_commit` (str, `"unknown"` allowed), `lock_sha256` (str), `seed` (int), `cli` (object of all CLI parameters), `utc` (ISO-8601 Z), `hardware` (str, `platform.machine()` only), `cpu_count` (int),
@@ -32,3 +32,5 @@ upper_bound:{set:"guitarset", label:"in-training upper bound", p, r, f1, n_notes
 
 **tests/expected/psarc_entries_{guitar,bass}.json**: `{"schema_version":1,"entries":[str]}` with tokens `<key>`, `<arr>`, `<fileid>`, `<mainbank>`, `<previewbank>`.
 **a2rs/_build_info.json** (supersedes the line above): `{"git_commit": str, "lock_sha256": str, "built_utc": ISO}`; `"unknown"` when absent. **final_runs rows** add `datasets_sha256`; rows of one `--final` invocation share `n`.
+
+**v3.6 (D-026).** `provenance.params_path`: str | null. `e2e.json` rows add `flags:[str]`. `results/perf.json` = `[{case, seconds, peak_rss_mb, machine}]`. `final_runs.log` columns: `n, utc, benchmark_commit, params_sha256, datasets_sha256, instrument, f1_micro`. `benchmark.json` holds the default-parameter F1 as a field `default_params_f1`. `tests/fixtures/generated/t023_thresholds.json` = `{guitar, bass, U_guitar, U_bass}`; `fixture_facts.json` = `{<fixture>: {max_fret, capo, ignore_count, notes_outside_anchor, monotone}}`; `loudness.json` = `{wav, ogg, flac}`.

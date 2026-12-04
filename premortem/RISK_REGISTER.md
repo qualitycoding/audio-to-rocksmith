@@ -1,4 +1,4 @@
-# Risk register (author rounds 1/1b; independent runs 1–4 on 2026-12-03/04)
+# Risk register (author rounds 1/1b; independent runs 1–6 on 2026-12-03/04)
 
 | ID | Description | Lens | Sev | Lik | Root cause / trace | Mitigation | Status |
 |---|---|---|---|---|---|---|---|
@@ -150,3 +150,16 @@
 | R-512 | T-069 ogg value unbacked (premortem/round-10-independent.md) | run 5 | Low | Med | run 5 | D-025 item 10 | mitigated in v3.5 — awaiting independent confirmation |
 | R-513 | params hash scope (premortem/round-10-independent.md) | run 5 | Low | Med | run 5 | D-025 item 11 | mitigated in v3.5 — awaiting independent confirmation |
 | R-514 | CI install vs bench imports (premortem/round-10-independent.md) | run 5 | Low | Med | run 5 | D-025 item 12 | mitigated in v3.5 — awaiting independent confirmation |
+| R-601 | S14 has no method; margin below one note (premortem/round-12-independent.md) | run 6 | High | Med | run 6 | D-026 item 1 | mitigated in v3.6 — awaiting independent confirmation |
+| R-602 | T-023 fixture can fail the pipeline's own rules (premortem/round-12-independent.md) | run 6 | High | Med | run 6 | D-026 item 1 | mitigated in v3.6 — awaiting independent confirmation |
+| R-603 | dotnet-on-PATH check fails on hosted runners (premortem/round-12-independent.md) | run 6 | Medium | Med | run 6 | D-026 item 2 | mitigated in v3.6 — awaiting independent confirmation |
+| R-604 | `--resume-from xml` discards user edits (premortem/round-12-independent.md) | run 6 | Medium | Med | run 6 | D-026 item 3 | mitigated in v3.6 — awaiting independent confirmation |
+| R-605 | S-025 behaviour change turns earlier tests red (premortem/round-12-independent.md) | run 6 | Medium | Med | run 6 | D-026 item 4 | mitigated in v3.6 — awaiting independent confirmation |
+| R-606 | T-075 split missing in SPEC/PLAN (premortem/round-12-independent.md) | run 6 | Medium | Med | run 6 | D-026 item 5 | mitigated in v3.6 — awaiting independent confirmation |
+| R-607 | S-005 does not produce T-026/T-069 records (premortem/round-12-independent.md) | run 6 | Medium | Med | run 6 | D-026 item 6 | mitigated in v3.6 — awaiting independent confirmation |
+| R-608 | Stale text remains (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | in-place edits | mitigated in v3.6 — awaiting independent confirmation |
+| R-609 | verify check coverage (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 7 | mitigated in v3.6 — awaiting independent confirmation |
+| R-610 | FROZEN header on non-text files (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 8 | mitigated in v3.6 — awaiting independent confirmation |
+| R-611 | A2RS_PARAMS_PATH in provenance.cli (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 9 | mitigated in v3.6 — awaiting independent confirmation |
+| R-612 | bench lock markers on CI (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 10 | mitigated in v3.6 — awaiting independent confirmation |
+| R-613 | --review outputs unstated (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 4 | mitigated in v3.6 — awaiting independent confirmation |

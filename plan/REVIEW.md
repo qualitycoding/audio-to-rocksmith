@@ -101,3 +101,13 @@ Sources: premortem/round-8-independent.md (R-401..R-419: 0 Critical, 3 High), pl
 | V34-3 | S-010 after S-018; T-003 exempt from red; T-023, T-069, T-068, T-029, T-067, T-026 made precise | D-024 6-13 |
 | V34-4 | Stale step bodies edited (S-003, S-005, S-013, S-017, S-024, S-030, S-032); path table via `PATHS.md` | PLAN |
 | V34-5 | Process: status vocabulary, runtime-dir waiver, run files, state.json, risk rows | PROTOCOL, state.json, RISK_REGISTER |
+
+## v3.6 — response to independent review run 6 (2026-12-04)
+Sources: premortem/round-12-independent.md (R-601..R-613: 0 Critical, 2 High), plan/COLD_READ_PASS6.md (CR-601..621: 8 major), plan/MECHANICAL_CHECK_PASS6.md (MC-601..618). All clarifications are in D-026 (wins over D-025).
+
+| # | Change | Where |
+|---|---|---|
+| V36-1 | T-023: fixture contract and an S14 procedure that yields an upper bound with a 0.10 margin | D-026 1 |
+| V36-2 | NFR-6 check, `--resume-from xml` non-destructive, `--review` for pipeline tests, T-075a/b | D-026 2-5 |
+| V36-3 | S-005/S-003 records and hashed copies; verify checks; FROZEN header scope; T-077 hash helper; T-068 contract; tone/appid/toolkit functions | D-026 6-14 |
+| V36-4 | Bookkeeping: run counts and files, Outputs lists, SCHEMAS, counts 58, claims C-019, risk rows | PLAN, PROTOCOL, state.json, RISK_REGISTER |

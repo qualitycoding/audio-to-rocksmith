@@ -1,4 +1,4 @@
-# Decisions, interfaces and decision rules (v3.5; precedence: D-025 > D-024 > D-023 > earlier text)
+# Decisions, interfaces and decision rules (v3.6; precedence: D-026 > D-025 > D-024 > D-023 > earlier text)
 
 ## D-001 Architecture — pure Python at runtime; .NET only to generate test oracles
 One Python 3.11 package `a2rs` with CLI `a2rs`. **No .NET at runtime, in the wheel, or in product CI.** Rocksmith2014.NET
@@ -21,6 +21,11 @@ take XML as input, so the Python converter is tested against the real F# convert
 
 ```python
 from __future__ import annotations
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+import numpy as np
+import xml.etree.ElementTree as ET
 Tuning = tuple[int, ...]   # MIDI number of each open string, index 0 = lowest string
 TUNINGS = {                # named tunings accepted by --tuning (a list of ints is also accepted)
   "guitar": {"E": (40,45,50,55,59,64), "Eb": (39,44,49,54,58,63), "D": (38,43,48,53,57,62), "DropD": (38,45,50,55,59,64)},
@@ -115,6 +120,11 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 | `a2rs.meta.sanitise` | `(s: str) -> str` | D-023 item 22 |
 | `a2rs.meta.dlc_key` | `(artist: str, title: str, audio_sha256: str, override: str | None = None) -> str` | D-010a; raises `InputError` |
 | `a2rs.package.ids.load_or_draw` | `(work_dir: Path, dlc_key: str, new_ids: bool = False) -> tuple[BnkIds, str, int]` | D-010a, `ids.json`; `package.build(ids=None)` draws fresh and never reuses |
+| `a2rs.arrangement.default_tone` | `(instrument: str, dlc_key: str) -> dict` | D-026 item 14 |
+| `a2rs.arrangement.write_tone` | `(path: Path, tone: dict) -> None` | D-026 item 14 |
+| `a2rs.arrangement.parse_fretnotes` | `(xml: Path) -> list[FretNote]` | D-026 item 3 (production reader) |
+| `a2rs.package.appid.create` | `() -> str` | D-026 item 14 |
+| `a2rs.package.toolkit.create` | `(project: Project) -> str` | D-026 item 14 |
 | `a2rs.package.volume.compute` | `(wav: Path) -> float` | D-019, D-024 item 9 |
 | `a2rs.provenance.collect` | `(cli_args: dict) -> dict` | D-014 |
 | `a2rs.params.load` | `(instrument: str) -> TranscribeParams` | reads `A2RS_PARAMS_PATH` if set (D-025 item 5), else `a2rs/params.json` |
@@ -123,7 +133,7 @@ Errors: `class A2RSError(Exception): exit_code: int`. Subclasses: `InputError`(2
 
 Work directory layout (`--work`, default `./work/<slug>/`): `state.json` (stage, input hashes, params hash), `model_output.npz`,
 `events_raw.json`, `notes.json`, `notes.mid`, `arrangement.xml`, `pianoroll.png`, `report.json`, `audio_padded.wav`.
-`<slug>` = lowercase `[a-z0-9_]` of the title (else stem filename), max 40 chars, plus `-` + first 8 hex of the audio SHA-256.
+`<slug>` = lowercase `[a-z0-9_]` of the title (else stem filename), max 40 chars, (no hash suffix, D-024 item 29).
 `--out` default `./out`.
 
 ## D-003 Packaging library
@@ -142,7 +152,7 @@ Rejected: RSTK (Windows GUI, Wwise 2013, C-016); Rocksmith2014.NET as a runtime 
 CPython 3.11; direct dependencies declared in `pyproject.toml` (S-004), locks compiled with `uv pip compile` per OS
 (`requirements-{linux,win,mac}.lock`, hashes), plus `requirements-dev.lock`, `requirements-bench.lock`; `setuptools<81` pinned
 (C-011, C-012). Runtime direct deps: basic-pitch, librosa, soundfile, numpy, scipy, construct, cryptography, pillow,
-pyloudnorm, matplotlib, defusedxml, mido (or pretty_midi). macOS note: basic-pitch on Darwin + Python 3.11 resolves to
+pyloudnorm, matplotlib, defusedxml, mido. macOS note: basic-pitch on Darwin + Python 3.11 resolves to
 CoreML, not TensorFlow (R-116); S-004 records the backend per OS and G-001 numbers are valid only for the Linux + TensorFlow
 lock. Python 3.11 reaches end of life in 2027-10: exit route = ONNX backend spike (out of scope for v1, noted in README).
 
@@ -374,7 +384,7 @@ Errors (block packaging; codes are stable): E001 NoteOutsideAnchor · E002 Missi
 E005 TimeNotMonotonic · E006 MissingCountOrEndPhrase · E007 IterationWithoutPhrase · E008 SectionOrPhraseOutsideSong · E009 EbeatsNotIncreasing ·
 E010 FirstPhraseNotEmpty (a note before the first non-COUNT iteration) · E011 NoteAfterSongEnd · E012 MoreThan100PhraseIterations · E013 BadDlcKey.
 Warnings (logged): W001 SustainOverlapsNextOnString · W002 AnchorWidthOver7 · W003 NotesBeforeFirstBeat.
-E004 and E013 need their extra arguments (D-002). Rules E010–E012 describe *generated* charts; the upstream fixtures `instrumental.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml` (human-made) are checked for E001–E009 only and must produce zero errors there (T-026). W004 EbeatAfterSongLength (warning; the lead fixture has one).
+E004 and E013 need their extra arguments (D-002). Rules E010–E012 describe *generated* charts; the upstream fixtures the four upstream fixtures (`instrumental.xml`, `instrumental_capo.xml`, `arr_lead_RS2.xml`, `arr_bass_RS2.xml`) (human-made) are checked for E001–E009 only and must produce zero errors there (T-026). W004 EbeatAfterSongLength (warning; the lead fixture has one).
 
 ## D-019 Wwise driver
 Port of Rocksmith2014.NET `Rocksmith2014.Audio/Wwise/Wwise.fs` + `WwiseFinder.fs` (216 lines): locate WwiseConsole (supported years = those verified in S-023;
@@ -482,7 +492,7 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 
 ## D-024 v3.4 clarifications (response to independent run 4; wins over D-023 and earlier text; the stale sentences it replaces were also edited in place)
 1. **Strict threshold (R-403/CR-401).** Integer rule, denominator = events after the minimum-duration filter (`n`): warning when `dropped*100 > 5*n`; `RangeError` (exit 4) when `dropped*100 > 10*n` always, or `dropped*100 > 1*n` with `--strict`. D-023 item 15's "0.05" is superseded. T-032 uses n = 200: 1 dropped (0.5 %) → ok with strict; 6 dropped (3 %) → no warning-level issue without strict, `RangeError` with strict; 12 dropped (6 %) → warning only without strict; 25 dropped (12.5 %) → `RangeError`.
-2. **`--events-json` vs `--resume-from` (R-401/CR-402).** They are mutually exclusive (`InputError`). T-025 and T-070's packaging phase use `--events-json` only. T-024 and T-051 legitimately use `--resume-from xml`. D-023 item 12's "and T-070" is struck: T-070 runs real transcription (item 14 of D-023).
+2. **`--events-json` vs `--resume-from` (R-401/CR-402).** They are mutually exclusive (`InputError`). T-025 and T-070's packaging phase use `--events-json` only. T-024 uses `--resume-from xml` (T-051 is a plain auto-resume, D-025 item 2; superseded in part by D-026 item 3). D-023 item 12's "and T-070" is struck: T-070 runs real transcription (item 14 of D-023).
 3. **`apply_lead_in` (CR-403).** `apply_lead_in(grid, events, audio_mode: Literal["wwise","wem"], audio_offset: float = 0.0, drop_early: bool = False) -> LeadIn`; `LeadIn` gains `events: list[NoteEvent]` (shifted, early notes removed). `audio_offset` is the extra silence the supplied WEM has relative to the stem: with mode `"wem"` every event and beat time is shifted by `audio_offset` before the condition is evaluated (pad `P` stays 0); with `"wwise"` `audio_offset` must be 0 and the shift is `P`. `--first-beat` is already inside `grid`, so it is not a separate argument.
 2b. **Module map (CR-404).** `a2rs.types`: `NoteEvent, FretNote, BeatGrid, Tuning, TUNINGS, Issue, Check, VerifyReport, BankIds, BnkIds, CleanResult, FretResult, ArrangementInput, Project, LeadIn, Meta, TranscribeParams`; `a2rs.errors`: `A2RSError` and subclasses; `a2rs.pipeline`: `RunArgs`, `run`, `apply_lead_in`; `a2rs.params`: `load`. S-003 creates `types.py` (fully implemented: dataclasses and `NoteEvent.__post_init__`, which raises `ValueError` for `offset <= onset`, `onset < 0`, `midi` outside 0..127 or `velocity` outside 0..1), `errors.py` (fully implemented) and stubs for everything else. **T-003 is therefore green at the red run** (the only exempt test, together with tests that need nothing but `types`/`errors`); S-003's done-when is "every other test fails; 0 collection errors".
 4. **`ArrangementInput` field order (CR-405/CR-417).** `xml, tone, persistent_id, master_id, route_mask` (all required) then `scroll_speed=1.3, priority=0, bass_picked=False, tuning_pitch=440.0`. `route_mask` = 1 (guitar/Lead) or 4 (bass) as in `integration_project.json`. `persistent_id`/`master_id` are caller-supplied (the pipeline draws or reuses them via `ids.json`, D-010a). `package.build(project, out_dir, ids: BnkIds | None = None)` — its `persistent_id`/`master_id` arguments are removed. `project.json` holds explicit values for every field.
@@ -537,3 +547,24 @@ keys in `crypto.py` (public in pyrocksmith). Notices ship inside the wheel (`a2r
 19. **Binaries (CR-521).** The "no binaries" rule excepts the manifest-listed fixtures and the vendored runtime assets listed in `a2rs/_vendor/VENDORED.md` and THIRD_PARTY.md.
 20. **S-005 (CR-523).** PATHS.md names every `.sng` and `.xml` by full path (and md5 where names collide) and lists `integration_project.json`; Action 6 also records the wav duration.
 21. **Run counting (MC-502).** Every mechanical check is run by a fresh-context agent that executes scripts; all such runs count towards the cap. DEV-008's contrary sentence is withdrawn.
+
+## D-026 v3.6 clarifications (response to independent run 6; wins over D-025 and earlier text)
+1. **T-023 fixture and thresholds (R-601, R-602, CR-601, CR-617).** Fixture contract (`make_fixtures.py`, seed 0): guitar and bass each ≥ 16 bars at 120 bpm (≥ 32 s), run with `--bpm 120 --first-beat 0`, first note at 4.0 s or later (so `lead_in.pad_s == 0`, asserted), ≥ 60 notes, E-minor-pentatonic pitches inside the instrument's range for tuning E, onsets on the 0.5 s grid, note length 0.4 s, velocity 0.6, last note ending before the audio end. The same generator rule (guitar, 73 quarter-note-grid notes from 4.0 s to 40.0 s) produces the committed `events_raw.json` of T-025 (last note ends before 42.48 s). **Spike S14 procedure:** run `basic_pitch.inference.predict` with the D-005 default parameters on the rendered fixture audio and score `(onset, midi)` with `match_notes` (50 ms, 50 cents, `offset_ratio=None`); that F1 `U` is an **upper bound** for the pipeline; thresholds = `min(0.90 | 0.85, floor(U − 0.10, 0.01))` (0.10 covers clean/fretmap loss, runner differences and one note = at most 0.017). `t023_thresholds.json` stores `{guitar, bass, U_guitar, U_bass}` and is hashed. If `U < 0.80` for either instrument S-003 writes BLOCKED.md. D-025 item 3's `−0.03` margin is superseded.
+2. **NFR-6 evidence (R-603, CR-607).** The CI `tests` job's first step removes every directory containing `dotnet` from `PATH`, unsets `DOTNET_ROOT`, and asserts `dotnet --version` fails; later steps run pytest in that environment. It is allowed to be skipped (`if: hashFiles('tests/**/*.py') != ''`) before S-003.
+3. **`--resume-from xml` (R-604).** It validates the user's XML (D-018) and builds the SNG from it **unchanged** (the XML is never overwritten). `arrangement.regen.xml` and `notes.mid` are re-emitted from the parsed notes with the production function `a2rs.arrangement.parse_fretnotes(xml: Path) -> list[FretNote]`; T-024 compares the frozen helper `read_fretnotes(original)` with `read_fretnotes(arrangement.regen.xml)` (two independent readers). D-025 item 2's "re-emits `arrangement.xml`" is superseded.
+4. **`--review` and stage behaviour (R-605, R-613).** Every frozen pipeline test of S-018/S-019 (T-023, T-024, T-051, T-071, T-072b) passes `--review`; no frozen test relies on "stops after `validate`". `--review` also writes `notes.json` and `report.json` (no `package` key), besides `notes.mid`, `arrangement.xml`, `pianoroll.png`.
+5. **T-075 (R-606, CR-603).** T-075a = function-level (`package.ids.load_or_draw`, `meta.dlc_key`; S-022 evidence); T-075b = CLI-level (`--new-ids`, same-work-dir rebuild; S-025 evidence). Counts: 54 base IDs, 58 with variants (unit 17, integration 9, package/oracle 16, operational/security/perf 12, benchmark 4).
+6. **S-005 records (R-607, CR-608).** S-005 commits `research/spikes/S13-fixtures/` (`fixture_facts.py`, `loudness.py` and their outputs) in addition to `S13-bwv0573/`; S-003 copies the derived values into hashed `tests/fixtures/generated/fixture_facts.json` and `loudness.json`, and T-026/T-069 read those copies.
+7. **Verify checks (R-609).** `toc`: TOC decrypts, per-block decompression within the 512 MB cap (an over-cap entry fails this check; `VerifyError` is only for unreadable input); `entries`: aggregate graph, manifest and entry list agree (T-061/T-062); `sng_counts`, `lengths`, `note_times`: SNG vs XML (T-063/T-064; arrangement name and tuning from the manifest); `banks`: DIDX/HIRC/IDs (T-077); `key`: DLC key consistency. Without `--xml` the XML-dependent checks report `passed=true, detail="skipped: no xml"`. T-053c's "refuses" = the `toc` check fails.
+8. **FROZEN header scope (R-610, CR-614).** The header is added to `tests/**/*.py` (`#`) and `tools/crosscheck/check.js` (`//`) only; every other frozen file (JSON, XML, XSD, SNG, BNK, WEM, `.sha256`) is hashed as is. The hash list names `tests/conftest.py`, `tests/helpers/**`, `tools/crosscheck/check.js` and the generated fixtures.
+9. **`A2RS_PARAMS_PATH` (R-611).** Recorded as provenance key `params_path` (null when unset), not in `cli`.
+10. **CI installs (R-612, CR-615).** `requirements-bench.lock` is compiled with `--universal`; `[tool.pytest.ini_options] pythonpath = ["."]` is set in `pyproject.toml` (S-004).
+11. **Pipeline verify stage (CR-602).** S-025 depends on S-024; S-025 adds the `verify` stage after `package` (failure → exit 14, package kept, flagged in `report.json`).
+12. **T-077 hash (CR-604).** S-003 reads `SoundBank.fs`/`AttributesCreation.fs` in `refs/` and writes `tests/helpers/wwise_hash.py` (independent re-implementation of the event-name hash, `Play_<DLCKey>` as the F# source forms it); it is cross-checked against the `flat_guitar` oracle BNK's event ID before the freeze. "S-022 confirms" is deleted.
+13. **T-068 contract (CR-605).** The Python job writes `crosscheck/<case>.psarc` and `crosscheck/<case>.sng.expected` (decrypted SNG extracted with the vendored reader); `node tools/crosscheck/check.js <psarc> <expected.sng> <entries.json>` exits 0/1, comparing the psarcjs entry list with `tests/expected/psarc_entries_*.json` and the extracted SNG byte for byte.
+14. **Tone and package helpers (CR-606, CR-613).** `a2rs.arrangement.default_tone(instrument: str, dlc_key: str) -> dict` and `write_tone(path: Path, tone: dict) -> None` (T-029 calls `default_tone`); `a2rs.package.appid.create() -> str` and `a2rs.package.toolkit.create(project: Project) -> str` (T-074 calls them).
+15. **Cache (CR-612).** The transcription cache is the work dir (`model_output.npz`); T-071's separate fresh work dirs are the whole mechanism; "cache disabled" is deleted.
+16. **Tuning set (CR-616).** The GuitarSet tuning set is all 358 processed excerpts; the in-training upper bound is therefore tuned-on data and the report says so.
+17. **Float tolerance (CR-618).** `chords.group` compares gaps with a tolerance of 1e-9 s (`gap <= window + 1e-9`).
+18. **MIDI writer (CR-620):** `mido` (D-004). **Waivers (CR-621):** `SECURITY.md` section "Waivers" has lines `WAIVER <ID> <severity> <reason>`, parsed by `scripts/audit_waivers.py` into `pip-audit --ignore-vuln` arguments; S-024 creates `SECURITY.md` with an empty list and S-032 completes it.
+19. **Schemas (CR-611, R-608).** SCHEMAS.md carries D-025 item 17 and the `notes.json` time base; `final_runs.log` columns: `n, utc, benchmark_commit, params_sha256, datasets_sha256, instrument, f1_micro`; the default-parameter F1 is a field of `benchmark.json`, not a row.
