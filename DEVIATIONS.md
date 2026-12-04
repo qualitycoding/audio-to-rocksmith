@@ -30,3 +30,6 @@ marked "mitigated in v3.1 — awaiting independent confirmation" for that reason
 
 ## DEV-007 (S-002, 2026-12-03) — v3.2 amendments applied by the author
 Same limitation as DEV-006: v3.2 changes count for nothing until fresh-context run 3 confirms them. Open human items: S-005 execution route, asset redistribution (A-021), repo licence, Wwise hosts, v2-branch merge.
+
+## DEV-008 (S-002, 2026-12-04) — v3.3 amendments applied by the author
+Same limitation as DEV-006/007: v3.3 counts for nothing until fresh-context run 4 confirms it. Pre-mortem run 3 hit a usage limit after writing its report; the report was complete (severity table present) and is recorded as written. The mechanical check of run 3 was script-based, not a fresh-context agent (it does not count towards the independent-run cap; PROTOCOL.md).

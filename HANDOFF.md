@@ -1,6 +1,6 @@
 # HANDOFF — audio-to-rocksmith (plan v3)
 
-**Status: PLAN v3.1 — S-002 amendments applied; awaiting independent re-review (S-002 round 2). Do not start S-004/S-005/S-003 until S-002 is done.** Branch: `review/plan-v3`.
+**Status: PLAN v3.3 — S-002 amendments applied; awaiting independent re-review (S-002 run 4). Do not start S-004/S-005/S-003 until S-002 is done.** Branch: `review/plan-v3`.
 
 ## Purpose
 CLI that turns an isolated guitar or bass stem (WAV/FLAC/OGG) into a Rocksmith 2014 Remastered PC custom song (`*_p.psarc`).

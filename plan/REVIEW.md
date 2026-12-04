@@ -77,3 +77,16 @@ Source: premortem/round-4-independent.md (R-201..R-222), plan/COLD_READ.md pass 
 | V32-5 | Benchmark: default-parameter second row, append-only final log, CI-based rule; EGSet12 provenance caveat; CI runner labels; claims C-040, C-041; state.json schema | D-012, C-034, PROTOCOL |
 
 Status: author-applied; risk rows say "mitigated in v3.2 — awaiting independent confirmation" until run 3 confirms.
+
+## v3.3 — response to independent review run 3 (2026-12-04)
+Source: premortem/round-6-independent.md (R-301..R-321: 0 Critical, 6 High), plan/COLD_READ_PASS3.md (CR-301..333), plan/MECHANICAL_CHECK_PASS3.md (MC-301..371). All clarifications are collected in D-023 (which wins over earlier text).
+
+| # | Change | Where |
+|---|---|---|
+| V33-1 | Oracle contract: graph GUIDs volatile, `fix_ms`, normalised package XML, per-case ids/project, harness .fsproj | D-020, D-023 6-10 |
+| V33-2 | Frozen helpers in `tests/helpers/`; extra stubs; fixtures/stub WEM rules; fixture path table | D-023 1-5 |
+| V33-3 | Interfaces: ArrangementInput/Meta fields, `RunArgs`, stage names, resume rules, `--events-json`, `clean.run(strict)`, `arrangement.build` typing, length rule | D-002, D-023 7, 12-16 |
+| V33-4 | Benchmark/CI/process: schemas, results workflow, tests CI job, T-054 redefined, S-030 failure path, risk-status counting | D-023 26-32, PROTOCOL |
+| V33-5 | Bookkeeping: counts (54/57), TRACEABILITY, HANDOFF, state.json schema, reference conventions for the mechanical check | PLAN, SPEC, PROTOCOL |
+
+Status: author-applied; rows say "mitigated in v3.3 — awaiting independent confirmation" until run 4.

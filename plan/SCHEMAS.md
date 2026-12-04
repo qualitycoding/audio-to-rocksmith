@@ -16,11 +16,16 @@ quality:{note_density, low_velocity_fraction, dropped_fraction}, warnings:[str],
 
 **results/final_runs.json**: `{schema_version, runs:[{n, utc, benchmark_commit, params_sha256, datasets_sha256, instrument, f1_micro, f1_default_params}]}`; mirrored by `results/final_runs.log`.
 
-**results/benchmark.json**: `{schema_version, provenance, wall_clock_s:{phase:s}, guitar:{heldout:{set:"egset12", p, r, f1, ci95:[lo,hi], n_notes, n_pieces, excluded:[{id, reason}], f1_with_exclusions, f1_at_100ms, f1_default_params},
-upper_bound:{set:"guitarset", label:"in-training upper bound", p, r, f1, n_notes, n_excerpts}, string_fret_agreement, beat_accuracy:{within_20ms, within_70ms}, chord_recall}, bass:{set:"slakh2100-redux-test", label:"synthetic bass", p, r, f1, ci95, n_notes, n_tracks, excluded:[…]}|{"status":"not measured","reason":str}}`.
+**results/benchmark.json**: `{schema_version, provenance, datasets_sha256:{name:sha256}, citations:[str], wall_clock_s:{phase:s}, guitar:{heldout:{set:"egset12", label:"held-out", p, r, f1, ci95:[lo,hi], n_notes, n_pieces, excluded:[{id, reason}], f1_with_exclusions, f1_at_100ms, f1_default_params},
+upper_bound:{set:"guitarset", label:"in-training upper bound", p, r, f1, n_notes, n_excerpts}, string_fret_agreement:{guitarset, egset12}, beat_accuracy:{within_20ms, within_70ms}, chord_recall}, bass:{set:"slakh2100-redux-test", label:"synthetic bass", p, r, f1, ci95, n_notes, n_tracks, excluded:[…]}|{"status":"not measured","reason":str}}`.
 
-**scripts/benchmark.py** CLI: `benchmark.py --datasets DIR --out results/ [--tune | --final] [--instrument guitar|bass|both]`; `benchmark.check_tuning_log(params_path) -> list[str]` (violations) is the function T-040 calls.
+**scripts/benchmark.py** CLI: `benchmark.py --datasets DIR --out results/ [--tune | --final] [--instrument guitar|bass|both]`; the pure functions T-040 calls live in `tests/helpers/benchmark_checks.py` (D-023 item 1): `check_tuning_log(params_path) -> list[str]`, `cache_key(path, lock_hash) -> str`, `micro_f1(counts) -> float`.
 
 **results/e2e.json**: `[{case, instrument, psarc_sha256, verify:{ok, checks:[{id, passed, detail}]}, exit_code, dropped_fraction}]`. **results/env.json**: `{os, python, basic_pitch_backend, lock_sha256}[]` (one entry per CI runner).
 
-**ids.json** (work dir and `tests/oracle/ids.json`): `{"main": {soundbank_id, file_id, sound_id, parent_bus_id, action_id}, "preview": {…}, "persistent_id": str, "master_id": int}`.
+**ids.json** (work dir, and per case at `tests/oracle/package/<case>/ids.json`): `{"main": {soundbank_id, file_id, sound_id, parent_bus_id, action_id}, "preview": {…}, "persistent_id": str, "master_id": int}`.
+
+**events_raw.json** (work dir and `--events-json`): `{schema_version, events:[{onset, offset, midi, velocity, bend_cents:[float]}]}`; times in seconds of the original audio (before lead-in).
+**state.json** (work dir): `{schema_version, stage, audio_sha256, params_sha256, stages_done:[str], utc}`.
+**results/final_runs.log**: one line per `--final` row, `n<TAB>utc<TAB>benchmark_commit<TAB>params_sha256<TAB>instrument<TAB>f1_micro`; created by `scripts/benchmark.py`, checked by `.github/workflows/results.yml` (S-010).
+**a2rs/_build_info.json**: `{"git_commit": str, "built_utc": ISO}`. **a2rs/_vendor/VENDORED.md**: lines `<relative path>: <upstream commit>`.

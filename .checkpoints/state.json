@@ -1,14 +1,14 @@
 {
- "plan_version": "3.2",
+ "plan_version": "3.3",
  "updated_utc": "2026-12-03",
  "status": "IN_PROGRESS",
- "awaiting": "S-002 run 3: fresh-context pre-mortem, cold read and mechanical check of plan v3.2; S-005 needs a human or allowlisted hosts",
+ "awaiting": "S-002 run 4: fresh-context pre-mortem, cold read and mechanical check of plan v3.3; S-005 needs a human or allowlisted hosts",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "research rounds 1-3 logged (rounds 4-5 invalid, DEV-003); spikes S1-S3, S5, S6, S8-S12",
-  "2": "tests specified (53), not frozen (S-003)",
-  "3": "plan v3.1 constructed; cold read round 2 pending (S-002)",
-  "4": "independent runs 1 and 2 done (2026-12-03); run 3 pending",
+  "2": "tests specified (54 base IDs, 57 with lettered variants)",
+  "3": "plan v3.3 constructed; independent run 4 pending",
+  "4": "independent runs 1-3 done; run 4 pending",
   "5": "pushed"
  },
  "research": {
@@ -39,19 +39,8 @@
   },
   "S-001": {
    "status": "done",
-   "done_when": "met: only C-028 below corroborated among load-bearing claims; C-017 refuted and replaced by C-031",
-   "outputs": [
-    "tests/schema/instrumental.xsd",
-    "tests/fixtures/rsnet/integration_project.json",
-    "research/rounds/round-3.md",
-    "research/spikes/S8-datasets",
-    "research/spikes/S9-instrumental-xsd",
-    "research/spikes/S10-beat-track"
-   ],
-   "deviations": [
-    "DEV-001",
-    "DEV-002"
-   ]
+   "date": "2026-09-24",
+   "notes": "{\"deviations\": [\"DEV-001\", \"DEV-002\"], \"done_when\": \"met: only C-028 below corroborated among load-bearing claims; C-017 refuted and replaced by C-031\", \"outputs\": [\"tests/schema/instrumental.xsd\", \"tests/fixtures/rsnet/integration_project.json\", \"research/rounds/round-3.md\", \"research/spikes/S8-datasets\", \"research/spikes/S9-instrumental-xsd\", \"research/spikes/S10-beat-track\"]}"
   },
   "S-002": {
    "status": "in_progress",
@@ -70,17 +59,26 @@
    "notes": "new in v3.2: post-XML pipeline glue"
   }
  },
- "freeze": {},
- "env": {},
+ "freeze": {
+  "hash": null
+ },
+ "env": {
+  "locks": null
+ },
  "oracle": {
+  "manifest": null,
   "mode": "pending"
  },
- "benchmark": {},
- "wwise": {},
+ "benchmark": {
+  "done": false
+ },
+ "wwise": {
+  "hosts": []
+ },
  "premortem": {
-  "runs": 2
+  "rounds": 3
  },
  "coldread": {
-  "passes": 2
+  "passes": 3
  }
 }

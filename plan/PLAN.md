@@ -1,17 +1,17 @@
-# PLAN — audio-to-rocksmith (v3.2: pure-Python runtime, dev-only generated oracles)
+# PLAN — audio-to-rocksmith (v3.3: pure-Python runtime, dev-only generated oracles)
 
-**Status: IN PROGRESS — S-002 amendments v3.2 applied 2026-12-03 after independent re-review run 2 (plan/REVIEW.md "v3.2"); awaiting independent re-review run 3.**
+**Status: IN PROGRESS — S-002 amendments v3.3 applied 2026-12-04 after independent re-review run 3 (plan/REVIEW.md "v3.3"; clarifications in D-023); awaiting independent re-review run 4.**
 G-000 was re-decided on 2026-12-03 (plan/GATE_LOG.md): oracles are generated once with dev-only .NET (D-020); guitar accuracy is measured on EGSet12 (D-012).
 Implementation (S-003 onwards) must not start until S-002 reports 0 open Critical/High risks and a cold-read pass with 0 items.
 
 - Active profiles: software, computational (plan/PROFILE.md)
 - Working rules: plan/PROTOCOL.md (tiers, BLOCKED.md, branches, checkpoint schema, hand-off)
 - Claims: research/claims.json (counts in .checkpoints/state.json)
-- Tests specified: 57 (unit 17, integration 9, package/oracle 16, operational/security/perf 11, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs; file schemas in plan/SCHEMAS.md
+- Tests specified: 54 base IDs, 57 with lettered variants (unit 17, integration 9, package/oracle 15, operational/security/perf 12, benchmark 4) — not yet frozen; T-054 and T-068 run as CI jobs; file schemas in plan/SCHEMAS.md
 - Steps: 25 · Gates: 3 (G-000, G-001, G-002)
-- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145 independent)
+- Risks: premortem/RISK_REGISTER.md (R-001..R-017 author; R-101..R-145, R-201..R-222, R-301..R-321 independent)
 
-See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
+See plan/REVIEW.md for the v1→v2→v3→v3.1→v3.2→v3.3 change log.
 
 ## Step list at a glance (execution order)
 - S-000 Human scope acceptance ← none → **G-000** (done, re-decided)
@@ -84,6 +84,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Gate: none
 
 ### S-004 Environment, packaging metadata and locks (moved before S-003)
+- v3.3 (D-023 27): CI also has a `tests` job on all three OS runners (`pytest -q -m "not datasets and not wwise_host"`, Wwise faked); writes `a2rs/_build_info.json` at build time (D-023 23).
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-002
@@ -104,6 +105,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Gate: none
 
 ### S-005 Generate oracle reference files (dev-only .NET) — **human-run or hosts allowlisted**
+- v3.3 (D-023 5-10): add `fix_ms` (SNG-only), normalise package-case XML through `Load→Save`, per-case `tests/oracle/package/<case>/{project.json,tones,ids.json}`, graph UUID/LLID pre-declared volatile, harness as `.fsproj` with lock file, write the fixture path table (full upstream paths).
 - Tier: Opus (harness) + human (execution)
 - Profile: software
 - Depends on: S-002, S-004
@@ -126,6 +128,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: D-020, C-029 (refuted), C-030, C-037
 
 ### S-003 Fixtures, stubs, tests, red run, freeze
+- v3.3 (D-023 1-5): helpers in `tests/helpers/` are frozen; extra stubs (`provenance.collect`, `params.load`, `scripts/benchmark.py`, `scripts/wwise_selftest.py`) with a `conftest.py` path rule; only small non-audio fixtures are committed (`events_raw.json`, expected JSON), audio is rendered at test time; `make_stub_wem.py`; red = NotImplementedError or missing artefact, 0 collection errors; fake-console T-076 is red, real-host variant is `wwise_host`-marked.
 - Tier: Opus
 - Profile: software, computational
 - Depends on: S-004, S-005
@@ -176,6 +179,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: C-005, C-006, D-005, D-007
 
 ### S-013 Beat grid
+- v3.3 (D-023 17-18): implements D-006 only (D-006a is S-018); x/8 time signatures are rejected with `InputError`.
 - Tier: Sonnet
 - Profile: computational
 - Depends on: S-011
@@ -218,6 +222,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: C-007, D-008
 
 ### S-010 Offline benchmark and parameter tuning
+- v3.3 (D-023 26, 31): T-023 is a hard grid constraint and `pytest -q` runs before `params.json` is written; also outputs `results/final_runs.log` and `.github/workflows/results.yml`; unreachable dataset host → BLOCKED(human) naming the hosts.
 - Tier: Opus
 - Profile: computational
 - Depends on: S-012, S-013, S-016 (and S-004 `requirements-bench.lock`)
@@ -236,6 +241,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: D-005, D-012, R4–R6, R11
 
 ### S-017 Arrangement XML + validator
+- v3.3 (D-023 16-17, 30): `arrangement.build` takes `list[list[FretNote]]`, `max_fret`, `tone_key`; anchor span rule; validator codes E001–E013 and W001–W004.
 - Tier: Opus
 - Profile: software
 - Depends on: S-013, S-016
@@ -253,6 +259,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: C-008, D-009, D-009a, D-017, D-018
 
 ### S-018 Pipeline integration
+- v3.3 (D-023 13, 15, 17): owns D-006a (`apply_lead_in`, backwards grid extension), stage list and `RunArgs`, combined dropped fraction and exit 5 rule; `clean.run(strict=)`.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-017
@@ -267,6 +274,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: D-006a, D-013
 
 ### S-019 Resume and review mode
+- v3.3 (D-023 12-13): `--events-json`, auto-resume on matching hashes, `A2RS_FAULT` subprocess fault injection.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-018
@@ -286,7 +294,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Depends on: S-003
 - Inputs: 0x0L/rocksmith @ d21b70b926fca00c7da1409e4ccd488fefac247d (`refs/`)
 - Actions:
-  1. Replace the stub with `rocksmith/{crypto,psarc,sng}.py` and every file they import, plus LICENSE, in `a2rs/_vendor/rocksmith/`; rewrite imports to the vendored path (PATCHES.md).
+  1. Replace the stub with `a2rs/_vendor/rocksmith/{crypto,psarc,sng}.py` and every file they import, plus LICENSE, in `a2rs/_vendor/rocksmith/`; rewrite imports to the vendored path (PATCHES.md).
   2. Apply the D-003 CFB import patch with fallback; record a diff in PATCHES.md.
   3. Record the upstream commit and file hashes in `VENDORED.md` (read by provenance, D-014).
 - Outputs: a2rs/_vendor/rocksmith/**
@@ -352,6 +360,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: A-010, C-015, D-015, D-019, R10
 
 ### S-024 Package verification
+- v3.3 (D-023 21, 28): verify reads per block with a cumulative cap; the cross-check package is built with `package.build` from the `flat_guitar` oracle XML and a stub WEM; also outputs `.github/workflows/audit.yml` and `tools/crosscheck/package-lock.json` (`npm ci --ignore-scripts`); T-054 = zero un-waived advisories.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-022
@@ -368,6 +377,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: C-001, C-002, C-023
 
 ### S-025 Package pipeline glue (post-XML stages)
+- v3.3 (D-023 13-14, 22): uses the stage names of D-023 item 13; `songLength` from the WEM header, fixtures rendered at the stub WEM duration.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-019, S-022, S-023
@@ -382,6 +392,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Relevant decisions/claims: D-006a, D-010, D-010a, D-015
 
 ### S-030 End-to-end packages
+- v3.3 (D-023 14, 29): synthetic fixtures are rendered at the WEM duration (stub); failure path: flags tried in order, then the T-025 synthetic-events package labelled "sync check limited", else BLOCKED; T-068/T-077 on pipeline output are evidence here.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-025, S-024, **G-001 = proceed (or ship-with-documented-accuracy)**; if G-001 = stop, this step and everything after do not run
@@ -413,6 +424,7 @@ See plan/REVIEW.md for the v1→v2→v3→v3.1 change log.
 - Gate: G-002
 
 ### S-032 Performance, security, docs
+- v3.3 (D-023 14): T-070 = real transcription to `arrangement.xml` (`--review`) on the 240 s fixture plus packaging with a 240 s stub WEM, summed against NFR-1.
 - Tier: Sonnet
 - Profile: software
 - Depends on: S-030
