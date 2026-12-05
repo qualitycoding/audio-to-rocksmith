@@ -2,13 +2,13 @@
  "plan_version": "3.8",
  "updated_utc": "2026-12-05",
  "status": "IN_PROGRESS",
- "awaiting": "S-002 run 9 (the last authorised, DEV-014): fresh-context pre-mortem, cold read and mechanical check of plan v3.8",
+ "awaiting": "S-002 BLOCKED: run 9 (cap 9, DEV-014) not clean (pre-mortem 0 Critical/High, 7 Medium, 5 Low; cold read 24 incl. 1 blocking; mechanical 10); human decision needed on further runs",
  "phases": {
   "0": "intake defaults adopted; G-000 passed (proceed)",
   "1": "research rounds 1-3 logged (rounds 4-5 invalid, DEV-003); spikes S1-S3, S5, S6, S8-S12",
   "2": "tests specified (54 base IDs, 58 with lettered variants)",
   "3": "plan v3.8 constructed; independent run 9 pending",
-  "4": "independent runs 1-8 done; run 9 authorised (DEV-014), pending",
+  "4": "independent runs 1-9 done; run 9 not clean; any further run needs a new human decision",
   "5": "pushed"
  },
  "research": {
@@ -41,9 +41,9 @@
    "notes": "{\"deviations\": [\"DEV-001\", \"DEV-002\"], \"done_when\": \"met: only C-028 below corroborated among load-bearing claims; C-017 refuted and replaced by C-031\", \"outputs\": [\"tests/schema/instrumental.xsd\", \"tests/fixtures/rsnet/integration_project.json\", \"research/rounds/round-3.md\", \"research/spikes/S8-datasets\", \"research/spikes/S9-instrumental-xsd\", \"research/spikes/S10-beat-track\"]}"
   },
   "S-002": {
-   "status": "in_progress",
+   "status": "blocked",
    "date": "2026-12-05",
-   "notes": "human authorised runs 6-9 (DEV-011..DEV-014); R-001/R-003 accepted gate-dependent"
+   "notes": "run 9 not clean; cap 9 reached (DEV-014)"
   },
   "S-004": {
    "status": "pending",
@@ -79,9 +79,9 @@
   "hosts": []
  },
  "premortem": {
-  "rounds": 8
+  "rounds": 9
  },
  "coldread": {
-  "passes": 8
+  "passes": 9
  }
 }
