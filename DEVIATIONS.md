@@ -48,3 +48,6 @@ After run 6 found 2 High / 21 cold-read items / 18 mechanical failures, the huma
 
 ## DEV-013 (S-002, 2026-12-04) — eighth independent run authorised by the human
 After run 7 found 1 High / 22 cold-read items / 9 mechanical failures, the human chose "8th run". v3.7 (D-027) counts for nothing until run 8 confirms it; the cap is 8 for this plan. If run 8 is not clean, S-002 is BLOCKED again and any further run needs a new human decision. R-001 and R-003 are gate-dependent and are not accepted by the agent.
+
+## DEV-014 (S-002, 2026-12-05) — ninth independent run authorised; human decisions
+After run 8 (1 High / 24 cold-read items / 10 mechanical failures) the human answered (verbatim): "1 authorise / 2 leave as gate dependent / 3 do this in github ci / 4 asset redist > this is a hobby project so no redist, apache 2 license / 5 when do you suggest / 6 retire it". Effects (D-028): cap 9; R-001 and R-003 `accepted (human, gate-dependent)`; S-005 runs as a GitHub CI workflow; third-party assets are fetched, never committed or shipped, and the project is Apache-2.0; Wwise host suggested for after S-018 and before S-023; the v2 review branch is tagged `archive/plan-v2-20260923` and deleted. The former root `BLOCKED.md` (all items RESOLVED) is folded into this file and removed: its content is in git history (commit 12bf7ed).

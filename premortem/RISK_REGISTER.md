@@ -1,19 +1,19 @@
-# Risk register (author rounds 1/1b; independent runs 1–6 on 2026-12-03/04)
+# Risk register (author rounds 1/1b; independent runs 1–8 on 2026-12-03/04)
 
 | ID | Description | Lens | Sev | Lik | Root cause / trace | Mitigation | Status |
 |---|---|---|---|---|---|---|---|
-| R-001 | Packages pass automated verify but fail in-game | technical | High | Med | C-008 (verified in S-001; in-game proof is G-002); ported generators (S-021, S-022) | G-002 (3 songs), R3 DLC Builder diff, generated oracle tests T-065..T-077 (D-020) | open — gate-dependent (human decision needed; D-027 item 1) |
+| R-001 | Packages pass automated verify but fail in-game | technical | High | Med | C-008 (verified in S-001; in-game proof is G-002); ported generators (S-021, S-022) | G-002 (3 songs), R3 DLC Builder diff, generated oracle tests T-065..T-077 (D-020) | accepted (human, gate-dependent) |
 | R-002 | basic-pitch TF pin strands users on Python 3.11 | supply chain | Medium | High | C-011 | A-013 documented; CI matrix S-004; ONNX evaluation deferred | residual |
-| R-003 | Wwise unavailable/changes; Linux via Wine flaky | supply chain | High | Med | A-010, C-015 | `--audio-wem` bypass, MIT WEM fixture for CI, D-015 fallback, T-050 | open — gate-dependent (human decision needed; D-027 item 1) |
+| R-003 | Wwise unavailable/changes; Linux via Wine flaky | supply chain | High | Med | A-010, C-015 | `--audio-wem` bypass, MIT WEM fixture for CI, D-015 fallback, T-050 | accepted (human, gate-dependent) |
 | R-004 | Benchmark not reproducible | reproducibility | Medium | Med | TF nondeterminism, dataset versions | D-014, env vars, T-071, dataset DOIs (S-001) | mitigated … awaiting independent confirmation |
-| R-005 | Held-out contamination | integrity | High | Low | S-010 | superseded by R-106/R-107: EGSet12 with run counter, T-040 | superseded (R-106, R-107) |
+| R-005 | Held-out contamination | integrity | High | Low | S-010 | superseded by R-106/R-107: EGSet12 with run counter, T-040 | superseded by D-020 |
 | R-006 | Slakh bass is synthetic → overstates real bass accuracy | invalid assumption | Medium | High | C-021 | Report as synthetic in G-001; real bass stem in G-002 | residual |
 | R-007 | Real stems with effects/distortion transcribe poorly (F1 below target) | numerical validity | Medium | High | GuitarSet is clean acoustic | Documented limitation; `--review` mode; G-001 decision | residual |
 | R-008 | Beat tracking wrong on rubato/odd meter → chart drifts | technical | Medium | Med | C-017 refuted; C-031 synthetic only | Strategy D (local snap, handles ±4 % drift); local-IBI unsteadiness warning; overrides; GuitarSet beat metric (report-only) | residual |
-| R-009 | Frozen tests depend on still-unverified schema | integrity | High | Med | C-008 | Freeze only after S-001 extracts schema (S-003 depends on S-001 via S-002) | mitigated … awaiting independent confirmation |
+| R-009 | Frozen tests depend on still-unverified schema | integrity | High | Med | C-008 | Freeze only after S-001 extracts schema (S-003 depends on S-001 via S-002) | mitigated (confirmed in run 8) |
 | R-010 | Plaintext GitHub token pasted in chat is reused | security | Low | High | planning session | Revoke token; use a fine-grained, repo-scoped, short-expiry token | open |
-| R-011 | Vendored pyrocksmith is unmaintained (last commit 2021); hidden format bug | supply chain | High | Low | C-022 | Vendored + pinned; T-065 bit-exact on real fixtures; S6 independent cross-read; R1 patch rule | mitigated … awaiting independent confirmation |
-| R-012 | Semantic error in ported SNG converter (flags, hashes, iteration links) that the game rejects | technical | High | Med | D-016 | T-067 field-for-field comparison against SNG oracles generated directly by `xmlToSng` (D-020, v3.3); R9 bisection | mitigated … awaiting independent confirmation |
+| R-011 | Vendored pyrocksmith is unmaintained (last commit 2021); hidden format bug | supply chain | High | Low | C-022 | Vendored + pinned; T-065 bit-exact on real fixtures; S6 independent cross-read; R1 patch rule | mitigated (confirmed in run 8) |
+| R-012 | Semantic error in ported SNG converter (flags, hashes, iteration links) that the game rejects | technical | High | Med | D-016 | T-067 field-for-field comparison against SNG oracles generated directly by `xmlToSng` (D-020, v3.3); R9 bisection | mitigated (confirmed in run 8) |
 | R-013 | Flat-DD packages load but feel wrong / are rejected | technical | Medium | Low | C-028, A-015 | G-002 explicit flat-DD check; DD port listed as v2 candidate | residual |
 | R-014 | `cryptography` removes CFB from its old import path | supply chain | Medium | High | C-024 | Vendored patch imports from `hazmat.decrepit`; T-065 runs with `-W error` | mitigated … awaiting independent confirmation |
 | R-015 | Port effort (≈3.2k F# lines) overruns | operational | Medium | Med | C-027 | Oracle-first, section-by-section porting (S-021 checkpoints per SNG section); v2 .NET design kept as fallback | residual |
@@ -138,7 +138,7 @@
 | R-419 | Production CLI honours a kill env var (premortem/round-8-independent.md) | security | Low | Med | run 4 | D-024 item 16 | mitigated (confirmed in run 5) |
 | R-501 | T-051/T-071 cannot pass: provenance in notes.json (premortem/round-10-independent.md) | run 5 | High | Med | run 5 | D-025 item 1 | mitigated (confirmed in run 6) |
 | R-502 | S-019/S-025 deadlock via T-024 (premortem/round-10-independent.md) | run 5 | High | Med | run 5 | D-025 item 2 | mitigated (confirmed in run 6) |
-| R-503 | T-023 bass threshold unbacked; suppression rule vs T-030 (premortem/round-10-independent.md) | run 5 | High | Med | run 5 | D-025 item 3 (spike S14 before freeze) | mitigated in v3.5 — awaiting independent confirmation |
+| R-503 | T-023 bass threshold unbacked; suppression rule vs T-030 (premortem/round-10-independent.md) | run 5 | High | Med | run 5 | D-025 item 3 (spike S14 before freeze) | superseded by R-601 |
 | R-504 | T-023 time base undefined (premortem/round-10-independent.md) | run 5 | High | Med | run 5 | D-025 item 4 | mitigated (confirmed in run 6) |
 | R-505 | No seam to evaluate T-023 per grid config (premortem/round-10-independent.md) | run 5 | Medium | Med | run 5 | D-025 item 5 | mitigated (confirmed in run 6) |
 | R-506 | Phrase-iteration rule wrong (premortem/round-10-independent.md) | run 5 | Medium | Med | run 5 | D-025 item 6 | mitigated (confirmed in run 6) |
@@ -164,11 +164,22 @@
 | R-612 | bench lock markers on CI (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 10 | mitigated (confirmed in run 7) |
 | R-613 | --review outputs unstated (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 4 | mitigated (confirmed in run 7) |
 | R-701 | S-002 cannot finish: register had 0 confirmed rows; R-001/R-003 depend on gates | process | High | High | run 7 | Register reconciled from the reports (D-027 item 1); R-001 and R-003 left `open — gate-dependent` for a human decision | mitigated in v3.7 — awaiting independent confirmation |
-| R-702 | NFR-6 PATH step removes /usr/bin; CI trigger true at S-005 | CI | Medium | Med | run 7 | Failing dotnet shim; `tests/test_*.py` trigger; tolerate exit 5 (D-027 item 2) | mitigated in v3.7 — awaiting independent confirmation |
+| R-702 | NFR-6 PATH step removes /usr/bin; CI trigger true at S-005 | CI | Medium | Med | run 7 | Failing dotnet shim; `tests/test_*.py` trigger; tolerate exit 5 (D-027 item 2) | mitigated (confirmed in run 8) |
 | R-703 | check.js SNG layer and placeholders unspecified | test design | Medium | Med | run 7 | Contract, `--sub`, LAYER.md dry-run (D-027 item 3) | mitigated in v3.7 — awaiting independent confirmation |
-| R-704 | `--resume-from xml` regrouping, sustain 0, velocity | interface | Low | Med | run 7 | `parse_arrangement` (D-027 item 4) | mitigated in v3.7 — awaiting independent confirmation |
+| R-704 | `--resume-from xml` regrouping, sustain 0, velocity | interface | Low | Med | run 7 | `parse_arrangement` (D-027 item 4) | mitigated (confirmed in run 8) |
 | R-705 | R-608 in-place edits incomplete | consistency | Medium | Med | run 7 | Edits applied (D-027 items 5, 14) | mitigated in v3.7 — awaiting independent confirmation |
-| R-706 | T-077 preview bank ambiguity | test design | Low | Med | run 7 | D-027 item 6 | mitigated in v3.7 — awaiting independent confirmation |
-| R-707 | loudness.json content unclear | test design | Low | Med | run 7 | D-027 item 7 | mitigated in v3.7 — awaiting independent confirmation |
-| R-708 | FROZEN header vs make_oracle_xml.py; refs/ input | provenance | Low | Low | run 7 | D-027 item 8 | mitigated in v3.7 — awaiting independent confirmation |
-| R-709 | No test for exit codes 11/12/14 | coverage | Low | Med | run 7 | T-078 row (D-027 item 9) | mitigated in v3.7 — awaiting independent confirmation |
+| R-706 | T-077 preview bank ambiguity | test design | Low | Med | run 7 | D-027 item 6 | mitigated (confirmed in run 8) |
+| R-707 | loudness.json content unclear | test design | Low | Med | run 7 | D-027 item 7 | mitigated (confirmed in run 8) |
+| R-708 | FROZEN header vs make_oracle_xml.py; refs/ input | provenance | Low | Low | run 7 | D-027 item 8 | mitigated (confirmed in run 8) |
+| R-709 | No test for exit codes 11/12/14 | coverage | Low | Med | run 7 | T-078 row (D-027 item 9) | mitigated (confirmed in run 8) |
+| R-801 | Register reconciliation incomplete; invalid status strings | process | High | Med | run 8 | D-028 6 | mitigated in v3.8 — awaiting independent confirmation |
+| R-802 | PLAN step text lacks D-027 items (check.js dry-run on wrong step) | step order | Medium | Med | run 8 | D-028 7 | mitigated in v3.8 — awaiting independent confirmation |
+| R-803 | check.js dry-run has no inputs | test design | Low | Med | run 8 | D-028 8 | mitigated in v3.8 — awaiting independent confirmation |
+| R-804 | Structural mode contradicts D-020 | contradiction | Medium | Med | run 8 | D-028 9 | mitigated in v3.8 — awaiting independent confirmation |
+| R-805 | Frozen-set definition incomplete | freeze integrity | Medium | Med | run 8 | D-028 10 | mitigated in v3.8 — awaiting independent confirmation |
+| R-806 | Oracle WEM path wrong | path | Low | Med | run 8 | D-028 3 (stub WEMs) | mitigated in v3.8 — awaiting independent confirmation |
+| R-807 | NFR-6 shim vacuous on Windows / not run while red | CI | Low | Med | run 8 | D-028 11 | mitigated in v3.8 — awaiting independent confirmation |
+| R-808 | T-078 exit 14 injection undefined | frozen-test ambiguity | Low | Med | run 8 | D-028 12 | mitigated in v3.8 — awaiting independent confirmation |
+| R-809 | ParsedXml undefined, time base | interface | Low | Med | run 8 | D-028 13 | mitigated in v3.8 — awaiting independent confirmation |
+| R-810 | T-023/T-025 fixture text conflicts | stale text | Low | Med | run 8 | D-028 14 | mitigated in v3.8 — awaiting independent confirmation |
+| R-811 | Stale headers and control text | bookkeeping | Low | Med | run 8 | D-028 15 | mitigated in v3.8 — awaiting independent confirmation |

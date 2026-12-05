@@ -13,7 +13,7 @@ Status column: `planned` until the evidence exists; S-033 requires `met` (or an 
 | NFR-3 | Safe local file handling | T-002, T-052, T-053, T-054 | S-011, S-019, S-024, S-032 | — | planned |
 | NFR-4 | Playable fingering | T-010..T-016, T-019 | S-014, S-016 | G-002 | planned |
 | NFR-5 | Resumable | T-024, T-051, T-078 | S-019, S-025 | — | planned |
-| NFR-6 | No .NET at runtime or in product CI (.NET only to generate oracles once, A-018) | T-065, T-067 run with no .NET on PATH in CI | S-020..S-024 | G-000 | planned |
+| NFR-6 | No .NET at runtime or in product CI (.NET only to generate oracles once, A-018) | T-065, T-067 run behind a failing `dotnet` shim in CI (static no-dotnet check on Windows; D-028 11) | S-020..S-024 | G-000 | planned |
 
 Test → decision mapping for tests not tied to a requirement above: T-003 (D-002), T-018 (D-006), T-021/T-022/T-028/T-029 (D-009/D-009a), T-030..T-032 (D-007), T-050 (D-019), T-061..T-062 (C-002, C-001), T-069 (D-019).
 Every defined test in tests/SPEC.md (T-001..T-078, lettered variants included; a bare `T-053`/`T-072` means all its variants) appears in one of the two tables.

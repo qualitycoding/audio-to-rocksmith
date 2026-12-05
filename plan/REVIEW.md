@@ -121,3 +121,12 @@ Sources: premortem/round-14-independent.md (R-701..R-709: 0 Critical, 1 High), p
 | V37-2 | CI failing-dotnet shim, bench-lock constraint | D-027 2 |
 | V37-3 | check.js contract; `parse_arrangement`; frozen-set definition; T-078 exit codes | D-027 3, 4, 8, 9 |
 | V37-4 | Stale text edited in place; counts; schemas; defaults; oracle paths; T-070/T-023 fixtures | D-027 5-24 |
+
+## v3.8 — response to independent review run 8 and the human's decisions (2026-12-05)
+Sources: premortem/round-16-independent.md (R-801..R-811: 0 Critical, 1 High), plan/COLD_READ_PASS8.md (CR-801..824), plan/MECHANICAL_CHECK_PASS8.md (MC-801..810), DEV-014. All clarifications are in D-028 (wins over D-027).
+
+| # | Change | Where |
+|---|---|---|
+| V38-1 | Oracles generated in GitHub CI; third-party assets fetched, never committed; Apache-2.0; Wwise host timing; v2 branch retired | D-028 1-5 |
+| V38-2 | Register completed; status vocabulary extended | D-028 6 |
+| V38-3 | Step texts, check.js dry-run, structural mode, frozen set, CI, T-078, ParsedXml, fixtures, stale text | D-028 7-25 |
