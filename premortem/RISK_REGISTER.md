@@ -6,7 +6,7 @@
 | R-002 | basic-pitch TF pin strands users on Python 3.11 | supply chain | Medium | High | C-011 | A-013 documented; CI matrix S-004; ONNX evaluation deferred | residual |
 | R-003 | Wwise unavailable/changes; Linux via Wine flaky | supply chain | High | Med | A-010, C-015 | `--audio-wem` bypass, MIT WEM fixture for CI, D-015 fallback, T-050 | accepted (human, gate-dependent) |
 | R-004 | Benchmark not reproducible | reproducibility | Medium | Med | TF nondeterminism, dataset versions | D-014, env vars, T-071, dataset DOIs (S-001) | mitigated … awaiting independent confirmation |
-| R-005 | Held-out contamination | integrity | High | Low | S-010 | superseded by R-106/R-107: EGSet12 with run counter, T-040 | superseded by D-020 |
+| R-005 | Held-out contamination | integrity | High | Low | S-010 | superseded by R-106/R-107: EGSet12 with run counter, T-040 | superseded by R-106 |
 | R-006 | Slakh bass is synthetic → overstates real bass accuracy | invalid assumption | Medium | High | C-021 | Report as synthetic in G-001; real bass stem in G-002 | residual |
 | R-007 | Real stems with effects/distortion transcribe poorly (F1 below target) | numerical validity | Medium | High | GuitarSet is clean acoustic | Documented limitation; `--review` mode; G-001 decision | residual |
 | R-008 | Beat tracking wrong on rubato/odd meter → chart drifts | technical | Medium | Med | C-017 refuted; C-031 synthetic only | Strategy D (local snap, handles ±4 % drift); local-IBI unsteadiness warning; overrides; GuitarSet beat metric (report-only) | residual |
@@ -163,7 +163,7 @@
 | R-611 | A2RS_PARAMS_PATH in provenance.cli (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 9 | mitigated (confirmed in run 7) |
 | R-612 | bench lock markers on CI (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 10 | mitigated (confirmed in run 7) |
 | R-613 | --review outputs unstated (premortem/round-12-independent.md) | run 6 | Low | Med | run 6 | D-026 item 4 | mitigated (confirmed in run 7) |
-| R-701 | S-002 cannot finish: register had 0 confirmed rows; R-001/R-003 depend on gates | process | High | High | run 7 | Register reconciled from the reports (D-027 item 1); R-001 and R-003 left `open — gate-dependent` for a human decision | mitigated in v3.7 — awaiting independent confirmation |
+| R-701 | S-002 cannot finish: register had 0 confirmed rows; R-001/R-003 depend on gates | process | High | High | run 7 | Register reconciled from the reports (D-027 item 1); R-001 and R-003 left `open — gate-dependent` for a human decision | mitigated (confirmed in run 9) |
 | R-702 | NFR-6 PATH step removes /usr/bin; CI trigger true at S-005 | CI | Medium | Med | run 7 | Failing dotnet shim; `tests/test_*.py` trigger; tolerate exit 5 (D-027 item 2) | mitigated (confirmed in run 8) |
 | R-703 | check.js SNG layer and placeholders unspecified | test design | Medium | Med | run 7 | Contract, `--sub`, LAYER.md dry-run (D-027 item 3) | mitigated in v3.7 — awaiting independent confirmation |
 | R-704 | `--resume-from xml` regrouping, sustain 0, velocity | interface | Low | Med | run 7 | `parse_arrangement` (D-027 item 4) | mitigated (confirmed in run 8) |
@@ -172,7 +172,7 @@
 | R-707 | loudness.json content unclear | test design | Low | Med | run 7 | D-027 item 7 | mitigated (confirmed in run 8) |
 | R-708 | FROZEN header vs make_oracle_xml.py; refs/ input | provenance | Low | Low | run 7 | D-027 item 8 | mitigated (confirmed in run 8) |
 | R-709 | No test for exit codes 11/12/14 | coverage | Low | Med | run 7 | T-078 row (D-027 item 9) | mitigated (confirmed in run 8) |
-| R-801 | Register reconciliation incomplete; invalid status strings | process | High | Med | run 8 | D-028 6 | mitigated in v3.8 — awaiting independent confirmation |
+| R-801 | Register reconciliation incomplete; invalid status strings | process | High | Med | run 8 | D-028 6 | mitigated (confirmed in run 9) |
 | R-802 | PLAN step text lacks D-027 items (check.js dry-run on wrong step) | step order | Medium | Med | run 8 | D-028 7 | mitigated in v3.8 — awaiting independent confirmation |
 | R-803 | check.js dry-run has no inputs | test design | Low | Med | run 8 | D-028 8 | mitigated in v3.8 — awaiting independent confirmation |
 | R-804 | Structural mode contradicts D-020 | contradiction | Medium | Med | run 8 | D-028 9 | mitigated in v3.8 — awaiting independent confirmation |
@@ -183,3 +183,10 @@
 | R-809 | ParsedXml undefined, time base | interface | Low | Med | run 8 | D-028 13 | mitigated in v3.8 — awaiting independent confirmation |
 | R-810 | T-023/T-025 fixture text conflicts | stale text | Low | Med | run 8 | D-028 14 | mitigated in v3.8 — awaiting independent confirmation |
 | R-811 | Stale headers and control text | bookkeeping | Low | Med | run 8 | D-028 15 | mitigated in v3.8 — awaiting independent confirmation |
+| R-901 | Third-party files in committed oracle tree | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-902 | Stub WEM has no owner when S-005 needs it | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-903 | Step text/CI not updated for fetched assets | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-904 | Default tone JSON has no home | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-905 | Frozen set too loose | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-906 | Strum look-ahead vs T-019 | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
+| R-907 | Release wheel never installed | scope | Medium | Med | run 9 | D-029 | mitigated in v3.9 — awaiting independent confirmation |
