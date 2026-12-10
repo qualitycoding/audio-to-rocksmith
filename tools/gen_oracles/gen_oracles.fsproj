@@ -8,6 +8,12 @@
     <!-- D-020: committed packages.lock.json; first CI run restores without
          locked mode and uploads the lock file (D-029 item 2). -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The oracle pins Rocksmith2014.NET at b87c9a3, whose Magick.NET
+         14.10.4 carries many published advisories. The pin is deliberate
+         (fixed-point oracles require an exact upstream), so the NuGet audit
+         warnings are silenced here; they are upstream's, not ours. -->
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
