@@ -1,0 +1,106 @@
+name: oracles
+
+# Dev-only oracle generation (S-005, D-029 item 2).
+#
+# workflow_dispatch only runs from the file on the DEFAULT branch, so this
+# workflow is committed to review/plan-v3 as well as to impl/main; the harness
+# and inputs it executes come from the ref you dispatch on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap_lock:
+        description: >-
+          First-run bootstrap: run `dotnet restore` WITHOUT --locked-mode and
+          upload the produced packages.lock.json as an artifact. Later runs
+          must leave this unchecked and restore with --locked-mode.
+        type: boolean
+        default: false
+        required: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  NUGET_XMLDOC_MODE: skip
+
+jobs:
+  generate:
+    name: Generate oracles (two runs + diff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Record .NET SDK info
+        run: dotnet --info | tee "$RUNNER_TEMP/dotnet-info.txt"
+
+      - name: Fetch pinned reference repos + MIT fixtures
+        run: bash scripts/fetch_refs.sh
+
+      - name: Regenerate oracle inputs (determinism check)
+        run: |
+          python3 tests/fixtures/make_stub_wem.py tests/fixtures/generated/stub_42.48.wem
+          python3 tests/fixtures/make_oracle_xml.py
+
+      - name: Verify regenerated inputs match committed bytes
+        run: git diff --exit-code -- tests/fixtures/generated/stub_42.48.wem tests/oracle/xml
+
+      - name: Restore (bootstrap or locked-mode)
+        working-directory: tools/gen_oracles
+        run: |
+          if [ "${{ inputs.bootstrap_lock }}" = "true" ]; then
+            dotnet restore
+          else
+            dotnet restore --locked-mode
+          fi
+
+      - name: Build harness
+        working-directory: tools/gen_oracles
+        run: dotnet build -c Release --no-restore
+
+      - name: Oracle run 1 (fresh process)
+        run: >-
+          A2RS_REPO_ROOT="$PWD"
+          A2RS_OUT="$RUNNER_TEMP/oracle-run-1"
+          dotnet run -c Release --no-build --project tools/gen_oracles
+
+      - name: Oracle run 2 (fresh process, >=61 s later)
+        run: |
+          sleep 61
+          A2RS_REPO_ROOT="$PWD" A2RS_OUT="$RUNNER_TEMP/oracle-run-2" \
+            dotnet run -c Release --no-build --project tools/gen_oracles
+
+      - name: Diff runs (any difference outside the pre-declared volatile set fails)
+        run: >-
+          python3 tools/gen_oracles/diff_runs.py
+          "$RUNNER_TEMP/oracle-run-1" "$RUNNER_TEMP/oracle-run-2"
+          "$RUNNER_TEMP/oracle-run-1/ORACLE_MANIFEST.sha256"
+          "$RUNNER_TEMP/oracle-run-1/volatile_fields.json"
+
+      - name: Extract BNK IDs (D-023 item 6)
+        run: |
+          python3 tools/gen_oracles/extract_ids.py "$RUNNER_TEMP/oracle-run-1/package/flat_guitar" A2RA2RSXFLATG536BC544
+          python3 tools/gen_oracles/extract_ids.py "$RUNNER_TEMP/oracle-run-1/package/flat_bass" A2RA2RSXFLATB536BC544
+          python3 tools/gen_oracles/extract_ids.py "$RUNNER_TEMP/oracle-run-1/package/flat_capo2" A2RA2RSXFLATC536BC544
+
+      - name: Include SDK info in the artifact
+        run: cp "$RUNNER_TEMP/dotnet-info.txt" "$RUNNER_TEMP/oracle-run-1/"
+
+      - name: Upload oracles (run 1)
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracles
+          path: ${{ runner.temp }}/oracle-run-1
+          if-no-files-found: error
+
+      - name: Upload packages.lock.json (bootstrap only)
+        if: ${{ inputs.bootstrap_lock }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-lock
+          path: tools/gen_oracles/packages.lock.json
+          if-no-files-found: error
