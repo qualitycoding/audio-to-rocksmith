@@ -1,0 +1,30 @@
+{
+  "comment": "Vendored runtime assets (MIT, Rocksmith2014.NET @ b87c9a3afd31c40ade9685a9244e718e7581c0cb). Fetched, never committed (D-029 item 5). Hashes recorded by S-004 from the fetched bytes.",
+  "base_url": "https://raw.githubusercontent.com/iminashi/Rocksmith2014.NET/b87c9a3afd31c40ade9685a9244e718e7581c0cb",
+  "assets": {
+    "rsenumerable_root.flat": {
+      "path": "src/Rocksmith2014.DLCProject/res/rsenumerable_root.flat",
+      "sha256": "93cf84b5116b905ba6cd9f6c9f2f04d52be2568c78c1b711d5cd45c414243e37"
+    },
+    "rsenumerable_song.flat": {
+      "path": "src/Rocksmith2014.DLCProject/res/rsenumerable_song.flat",
+      "sha256": "f97cd48f6cdecbf8c8fdecd57908049b70b38165831e5deee51aef1f4fe92398"
+    },
+    "wwise2019.zip": {
+      "path": "src/Rocksmith2014.Audio/Wwise/wwise2019.zip",
+      "sha256": "8eef1b5053e03b02f8aaaaaa4e9a0227243c4157afb41e59a432dcae80ef6d2d"
+    },
+    "wwise2021.zip": {
+      "path": "src/Rocksmith2014.Audio/Wwise/wwise2021.zip",
+      "sha256": "431ae3add0ae18d6e3c1e73d6563f7dfc9435dec4561d3bf81ed10bdd423e6c3"
+    },
+    "wwise2022.zip": {
+      "path": "src/Rocksmith2014.Audio/Wwise/wwise2022.zip",
+      "sha256": "5b3e1537036f0e437203c612d7722a3f0c10c6cbcfef2c9a0880ac51373ed9cf"
+    },
+    "wwise2023.zip": {
+      "path": "src/Rocksmith2014.Audio/Wwise/wwise2023.zip",
+      "sha256": "8ffa4c4bed752c75f145de8012188a81c9b8981b38a870d33d4e5dc919bd403b"
+    }
+  }
+}

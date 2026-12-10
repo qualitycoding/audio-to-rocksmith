@@ -1,0 +1,117 @@
+name: ci
+
+on:
+  push:
+    branches: [impl/main]
+  workflow_dispatch:
+
+jobs:
+  imports:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            lock: requirements-linux.lock
+          - os: windows-latest
+            lock: requirements-win.lock
+          - os: macos-latest
+            lock: requirements-mac.lock
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          activate-environment: .venv
+      - name: Install runtime lock
+        run: uv pip install -r ${{ matrix.lock }}
+      - name: Import probe (backend-aware; no bare tensorflow import)
+        shell: bash
+        run: |
+          python scripts/write_build_info.py
+          python - <<'PY'
+          import json, importlib
+          info = json.load(open("a2rs/_build_info.json"))
+          backend = info["backend"]
+          modules = ["construct", "cryptography", "PIL", "pyloudnorm", "defusedxml"]
+          if backend == "tensorflow":
+              modules.append("tensorflow")
+          elif backend == "coreml":
+              modules.append("coremltools")
+          else:
+              raise SystemExit("no inference backend resolved")
+          importlib.import_module("basic_pitch")
+          for name in modules:
+              importlib.import_module(name)
+          print("backend:", backend)
+          PY
+      - name: Upload backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-${{ matrix.os }}
+          path: a2rs/_build_info.json
+
+  tests:
+    needs: imports
+    runs-on: ubuntu-latest
+    env:
+      A2RS_ASSET_DIR: ${{ github.workspace }}/.assets
+    steps:
+      # Job-level `if: hashFiles(...)` is rejected by the workflow parser
+      # ("Unrecognized function"), so the D-028 item 11 condition is applied
+      # per-step instead (DEVIATIONS.md).
+      - uses: actions/checkout@v4
+        if: hashFiles('tests/**/test_*.py') != ''
+      - uses: astral-sh/setup-uv@v5
+        if: hashFiles('tests/**/test_*.py') != ''
+        with:
+          python-version: "3.11"
+          activate-environment: .venv
+      - name: Install runtime, dev and bench locks
+        if: hashFiles('tests/**/test_*.py') != ''
+        run: |
+          uv pip install -r requirements-linux.lock \
+              -r requirements-dev.lock -r requirements-bench.lock
+      - name: Failing dotnet shim first on PATH (NFR-6 evidence, D-027 item 2)
+        if: hashFiles('tests/**/test_*.py') != ''
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/dotnet" <<'SH'
+          #!/usr/bin/env bash
+          echo "dotnet invoked: $*" >> "$RUNNER_TEMP/dotnet-shim.log"
+          exit 127
+          SH
+          chmod +x "$RUNNER_TEMP/shim/dotnet"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+      - name: Fetch reference repos and assets
+        if: hashFiles('tests/**/test_*.py') != ''
+        shell: bash
+        run: |
+          bash scripts/fetch_refs.sh
+          python scripts/fetch_assets.py
+      - name: Write build info
+        if: hashFiles('tests/**/test_*.py') != ''
+        run: python scripts/write_build_info.py
+      - name: pytest (datasets and real Wwise hosts excluded)
+        if: hashFiles('tests/**/test_*.py') != ''
+        shell: bash
+        run: |
+          set +e
+          python -m pytest -q -m "not datasets and not wwise_host"
+          code=$?
+          set -e
+          # tolerate "no tests collected" (exit 5) — the suite is frozen in S-003
+          if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then
+            exit "$code"
+          fi
+      - name: Assert dotnet shim log is empty (NFR-6)
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/dotnet-shim.log" ]; then
+            cat "$RUNNER_TEMP/dotnet-shim.log"
+            exit 1
+          fi
+          echo "dotnet shim log empty: OK"

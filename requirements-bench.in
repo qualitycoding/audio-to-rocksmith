@@ -1,0 +1,11 @@
+# Bench-only input (S-004; D-004/D-027 item 2). Compiled universal against
+# requirements-linux.lock. Kept separate from pyproject's [bench] extra because
+# basic-pitch's tensorflow==2.15.0.post1 pin is unsatisfiable on Python 3.13+
+# splits in --universal mode (no TF 2.15 cp313 wheels), which would make the
+# universal bench lock unresolvable even though the bench packages themselves
+# have no ML dependency.
+mir_eval==0.8.2
+jams==0.3.4
+pyyaml==6.0.2
+soundfile==0.14.0
+librosa==0.11.0

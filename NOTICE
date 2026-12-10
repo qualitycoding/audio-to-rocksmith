@@ -1,0 +1,19 @@
+a2rs (audio-to-rocksmith)
+Copyright 2026 the a2rs contributors. Licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+This product bundles or depends on third-party components:
+
+- Rocksmith2014.NET (https://github.com/iminashi/Rocksmith2014.NET), MIT licence.
+  Used as read-only porting source; its MIT test fixtures and static resources
+  (rsenumerable_*.flat, wwise20*.zip, BWV0573 audio) are fetched at build/test
+  time, never committed, and are copyright its authors
+  (tests/fixtures/rsnet/LICENSE-Rocksmith2014.NET).
+- 0x0L/rocksmith (https://github.com/0x0L/rocksmith), MIT licence. Vendored in
+  a2rs/_vendor/rocksmith/ (S-020) with recorded patches (a2rs/_vendor/PATCHES.md).
+- basic-pitch (https://github.com/spotify/basic-pitch), Apache-2.0; the bundled
+  transcription model weights are used at runtime.
+- Wwise (Audiokinetic) is proprietary, user-installed, and never downloaded or
+  redistributed by this project.
+
+See THIRD_PARTY.md (S-032) for the complete list of runtime dependencies.

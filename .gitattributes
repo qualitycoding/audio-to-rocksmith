@@ -1,0 +1,11 @@
+tests/** -text
+*.sng binary
+*.psarc binary
+*.wem binary
+*.bnk binary
+*.wav binary
+*.ogg binary
+*.flac binary
+*.dds binary
+*.png binary
+*.lock -text

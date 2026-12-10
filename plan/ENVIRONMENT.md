@@ -15,6 +15,27 @@ python -c "import basic_pitch, tensorflow, construct, cryptography, PIL; print(t
 ```
 Install (S-004 onwards): `uv pip install -r requirements-linux.lock -r requirements-dev.lock` (bench: `-r requirements-bench.lock`).
 Locks created in S-004 (per OS, hashed, `uv pip compile`): `requirements-{linux,win,mac}.lock` (runtime incl. pyloudnorm, matplotlib, defusedxml), `requirements-dev.lock` (pytest, pytest-timeout, hypothesis, pip-audit, lxml 5.3.0, psutil), `requirements-bench.lock` (mir_eval, jams, pyyaml, soundfile, librosa). S-004 recomputes and records the lock hashes; the hash above is the v3 spike lock and is superseded.
+
+### S-004 lock record (2026-12-11, `uv 0.13.13`)
+| lock | SHA-256 |
+|---|---|
+| requirements-linux.lock | `aaab4e5d27b0ad77738a9752e5dac984b761d7a5e754f62f9fa5b59a5fcc8369` |
+| requirements-win.lock | `0f89eea2205227be769a44c04e521cf54aadae35297f5fdd07cb6598dc75aa2d` |
+| requirements-mac.lock | `4c167b9891eea5fcb724e6ec190fd9c887024bfe59f3295b413648355cf00818` |
+| requirements-dev.lock | `e7541005f9d06e50c901f8554d1ec3fd75729d941b15cdc6b898e45cdcf0efc5` |
+| requirements-bench.lock | `5f0e99da6130f46f6138182fdcd2fbd8468e311f1ec64401a838fb38ba01cc07` |
+
+Conflict record (D-027 item 2): a `--universal` lock that includes basic-pitch's
+platform-split tensorflow pins (`tensorflow==2.15.0.post1` is a Linux-only
+repack) cannot be installed together with the per-OS runtime locks. Resolution:
+`requirements-dev.lock` and `requirements-bench.lock` are compiled universal
+from standalone inputs (`requirements-dev.in`, `requirements-bench.in`) that
+contain no ML packages, so runtime + dev + bench install together on one
+interpreter (verified with `uv pip install --dry-run` against CPython 3.11.18).
+macOS resolves the CoreML backend (`coremltools`), Linux/Windows resolve
+TensorFlow (R-116); G-001 numbers are valid for Linux + TensorFlow only.
+Runtime pins: tensorflow 2.15.0.post1 (linux), numpy 1.26.4, setuptools 80.10.2 (<81, C-012).
+The asset table (name, pinned URL, SHA-256) is `scripts/assets.json` (D-029 item 5).
 macOS: basic-pitch may resolve to CoreML instead of TensorFlow (C-038); S-004 records the backend per OS in `results/env.json`; G-001 numbers are valid for Linux + TensorFlow only.
 
 ## .NET: development-only, once (v3.1)

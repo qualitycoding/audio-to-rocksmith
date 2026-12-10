@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68,<81", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a2rs"
+version = "0.1.0.dev0"
+description = "Turn an isolated guitar or bass stem into a Rocksmith 2014 Remastered PC custom song"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "basic-pitch==0.4.0",
+    "librosa==0.11.0",
+    "soundfile==0.14.0",
+    "numpy==1.26.4",
+    "scipy==1.17.1",
+    "construct==2.10.70",
+    "cryptography==50.0.1",
+    "pillow==12.3.0",
+    "pyloudnorm==0.1.1",
+    "matplotlib==3.10.7",
+    "defusedxml==0.7.1",
+    "mido==1.3.3",
+    "setuptools<81",
+    "platformdirs==4.11.12",
+]
+
+[project.scripts]
+a2rs = "a2rs.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["a2rs*"]
+
+[tool.setuptools.package-data]
+a2rs = ["data/tones/*.json", "_vendor/res/*", "_vendor/wwise_templates/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "datasets: requires downloaded dataset audio (A2RS_DATASETS)",
+    "wwise_host: requires a real Wwise installation on the host",
+    "linux_tf: requires the Linux + TensorFlow backend",
+]
+addopts = "-m 'not datasets and not wwise_host'"

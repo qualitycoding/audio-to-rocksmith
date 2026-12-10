@@ -1,0 +1,32 @@
+# Runtime / working directories (PROTOCOL, S-004)
+out/
+work/
+refs/
+results/*.local
+
+# Build info written at build/CI time (D-028 item 24)
+a2rs/_build_info.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+
+# Fetched third-party fixtures (S-005; D-029 item 6): ignore everything in
+# tests/fixtures/rsnet/ except the small committed bookkeeping files.
+tests/fixtures/rsnet/**
+!tests/fixtures/rsnet/PATHS.md
+!tests/fixtures/rsnet/MANIFEST.md
+!tests/fixtures/rsnet/MANIFEST.sha256
+!tests/fixtures/rsnet/integration_project.json
+!tests/fixtures/rsnet/LICENSE-Rocksmith2014.NET
+
+# Generated oracle / asset content (S-005; D-028 item 3)
+tests/oracle/
+tests/fixtures/generated/
+a2rs/_vendor/res/
+a2rs/_vendor/wwise_templates/

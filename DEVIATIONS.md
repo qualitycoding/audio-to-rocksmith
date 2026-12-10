@@ -54,3 +54,10 @@ After run 8 (1 High / 24 cold-read items / 10 mechanical failures) the human ans
 
 ## DEV-015 (S-002, 2026-12-05) — plan accepted by the human with open run-9 findings
 After run 9 (pre-mortem 0 Critical/High; cold read 24 items incl. 1 blocking; mechanical 10 failures) the human answered "Accept the plan" and "I have updated the default branch". S-002's done-when criteria "cold read = 0 items" and "mechanical = 0 failures" are waived by the human; the risk-register criterion is met (no open Critical/High; R-001/R-003 accepted as gate-dependent). Run-9 findings are resolved or ruled by D-029. Tag pushes are refused by the proxy: `plan-frozen` and `archive/plan-v2-20260923` are branches (D-029 item 12).
+
+## DEV-016 (2026-12-11, S-004) — hashFiles job condition moved to step level
+D-028 item 11 specifies the CI `tests` job condition `hashFiles('tests/**/test_*.py') != ''`.
+GitHub's workflow parser rejects `hashFiles` in a job-level `if` ("Unrecognized
+function"), which fails the whole workflow before any job starts. The condition
+is applied to every step of the `tests` job instead; the job runs but all steps
+are skipped when no frozen tests exist, which is observably equivalent.
