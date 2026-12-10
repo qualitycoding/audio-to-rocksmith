@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Clone the two pinned reference repos into refs/ (git-ignored; S-004).
-# Rocksmith2014.NET is read-only source for porting plus MIT fixtures (S-005);
-# 0x0L/rocksmith is vendored in S-020. Idempotent.
+# Clone the two pinned reference repos into refs/ (git-ignored; S-004) and
+# extract the MIT fixtures into tests/fixtures/rsnet/ (S-005a; D-028 item 3:
+# fetched, never committed; verified against MANIFEST.sha256).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,7 +20,7 @@ clone_at() {
         git clone --no-checkout --filter=blob:none "$url" "$dir" || true
     fi
     if git -C "$dir" cat-file -e "$commit^{commit}" 2>/dev/null; then
-        git -C "$dir" checkout --detach "$commit"
+        git -C "$dir" checkout --detach "$commit" --quiet
         echo "refs: $dir @ $commit OK"
     else
         echo "refs: WARNING could not fetch $url @ $commit (network?)" >&2
@@ -30,3 +30,49 @@ clone_at() {
 
 clone_at https://github.com/iminashi/Rocksmith2014.NET "$REFS/Rocksmith2014.NET" "$RSNET_COMMIT"
 clone_at https://github.com/0x0L/rocksmith "$REFS/rocksmith" "$PYROCKSMITH_COMMIT"
+
+# --- S-005a: fixture extraction (git show keeps bytes exact; no checkout
+# conversion). Logical names and purposes live in MANIFEST.md / PATHS.md.
+extract_fixtures() {
+    local repo="$REFS/Rocksmith2014.NET"
+    local dest="$ROOT/tests/fixtures/rsnet"
+    mkdir -p "$dest"
+    local files=(
+        tests/Rocksmith2014.Conversion.Tests/instrumental.xml
+        tests/Rocksmith2014.Conversion.Tests/instrumental.sng
+        tests/Rocksmith2014.DLCProject.Tests/instrumental.xml
+        tests/Rocksmith2014.DLCProject.Tests/instrumental_capo.xml
+        tests/Rocksmith2014.SNG.Tests/packed_pc.sng
+        tests/Rocksmith2014.SNG.Tests/packed_mac.sng
+        tests/Rocksmith2014.SNG.Tests/unpacked.sng
+        tests/Rocksmith2014.PSARC.Tests/test_p.psarc
+        tests/Rocksmith2014.PSARC.Tests/partially_compressed_test_p.psarc
+        tests/Rocksmith2014.IntegrationTests/psarc/test_p.psarc
+        tests/Rocksmith2014.IntegrationTests/project/arr_lead_RS2.xml
+        tests/Rocksmith2014.IntegrationTests/project/arr_bass_RS2.xml
+        tests/Rocksmith2014.IntegrationTests/project/BWV0573.wem
+        tests/Rocksmith2014.IntegrationTests/project/BWV0573_preview.wem
+        tests/Rocksmith2014.IntegrationTests/project/cover.png
+        tests/Rocksmith2014.Audio.Tests/BWV0573_wave.wav
+        tests/Rocksmith2014.Audio.Tests/BWV0573_wwise.wem
+        tests/Rocksmith2014.Audio.Tests/BWV0573_vorbis.ogg
+        tests/Rocksmith2014.Audio.Tests/BWV0573_flac.flac
+        tests/Rocksmith2014.DLCProject.Tests/test.bnk
+        tests/Rocksmith2014.DLCProject.Tests/test.xblock
+    )
+    local f
+    for f in "${files[@]}"; do
+        mkdir -p "$dest/$(dirname "$f")"
+        git -C "$repo" show "$RSNET_COMMIT:$f" > "$dest/$f"
+    done
+    git -C "$repo" show "$RSNET_COMMIT:LICENSE" > "$dest/LICENSE-Rocksmith2014.NET"
+    echo "fixtures: ${#files[@]} files extracted to $dest"
+    (cd "$dest" && sha256sum -c MANIFEST.sha256) || {
+        echo "fixtures: MANIFEST check FAILED" >&2
+        return 1
+    }
+}
+
+if [ "${SKIP_FIXTURES:-0}" != "1" ]; then
+    extract_fixtures
+fi

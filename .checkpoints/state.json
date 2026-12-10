@@ -51,9 +51,9 @@
       "notes": "pyproject, per-OS hashed locks (dry-run verified combined on py3.11), CI ci.yml, fetch_refs/fetch_assets, assets.json hashes, NOTICE, _backend.py, check_no_dotnet.py, write_build_info, .gitignore/.gitattributes; dev/bench locks compiled from standalone .in inputs (conflict recorded in ENVIRONMENT.md per D-027 item 2); env.json backends completed after CI run; CI import matrix green on all three OS (linux/win=tensorflow, mac=coreml); results/env.json recorded"
     },
     "S-005": {
-      "status": "pending",
-      "notes": "new: oracle generation (dev-only .NET)",
-      "date": "2026-12-04"
+      "status": "in_progress",
+      "date": "2026-12-11",
+      "notes": "S-005a done: 21 MIT fixtures extracted+hash-verified; stub WEM (fmt chunk byte-identical, 42.48 s) + cover committed; 4 XSD-valid oracle XMLs; 3 per-case project.json inputs; F# harness (8 SNG cases, 3 package cases, fixed-point gate) + diff_runs/extract_ids; .gitignore exceptions; oracles.yml (workflow_dispatch, bootstrap_lock input, two runs >=61 s apart, volatile-set diff)"
     },
     "S-025": {
       "status": "pending",

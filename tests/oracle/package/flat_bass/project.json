@@ -1,0 +1,105 @@
+{
+  "Version": "1",
+  "DLCKey": "A2RA2RSXFLATB536BC544",
+  "ArtistName": {
+    "Value": "a2rs",
+    "SortValue": "a2rs"
+  },
+  "Title": {
+    "Value": "flat bass",
+    "SortValue": "flat"
+  },
+  "AlbumName": {
+    "Value": "a2rs oracle",
+    "SortValue": "a2rs oracle"
+  },
+  "Year": 2026,
+  "AlbumArtFile": "tests/fixtures/generated/cover_oracle.png",
+  "AudioFile": {
+    "Path": "tests/fixtures/generated/stub_42.48.wem",
+    "Volume": -0.2
+  },
+  "AudioPreviewFile": {
+    "Path": "tests/fixtures/generated/stub_42.48.wem",
+    "Volume": -0.2
+  },
+  "AudioPreviewStartTime": 10,
+  "Arrangements": [
+    {
+      "Case": "Instrumental",
+      "Fields": [
+        {
+          "XML": "tests/oracle/xml/flat_bass.xml",
+          "Name": 3,
+          "RouteMask": 4,
+          "Priority": 0,
+          "ScrollSpeed": 1.3,
+          "BassPicked": false,
+          "Tuning": [
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -2
+          ],
+          "TuningPitch": 440,
+          "BaseTone": "bass",
+          "Tones": [],
+          "MasterID": 1000004,
+          "PersistentID": "00000000-0000-0000-0000-000000000003"
+        }
+      ]
+    }
+  ],
+  "Tones": [
+    {
+      "GearList": {
+        "Amp": {
+          "Type": "Amps",
+          "KnobValues": {
+            "Bass_Amp_CH350B_15000": -1,
+            "Bass_Amp_CH350B_250": -1,
+            "Bass_Amp_CH350B_2500": 1,
+            "Bass_Amp_CH350B_30": 3,
+            "Bass_Amp_CH350B_7500": -1,
+            "Bass_Amp_CH350B_800": 1,
+            "Bass_Amp_CH350B_90": 0,
+            "Bass_Amp_CH350B_Bass": 75,
+            "Bass_Amp_CH350B_Gain": 10,
+            "Bass_Amp_CH350B_Treble": 46
+          },
+          "Key": "Bass_Amp_CH350B",
+          "Skin": "urn:image:dds:gear_bass_amp_ch350b_2",
+          "SkinIndex": 2
+        },
+        "Cabinet": {
+          "Type": "Cabinets",
+          "KnobValues": {},
+          "Key": "Bass_Cab_CH410BC_57_OffAxis",
+          "Skin": "urn:image:dds:gear_bass_cab_ch410bc_2",
+          "SkinIndex": 2
+        },
+        "PostPedal1": {
+          "Type": "Pedals",
+          "KnobValues": {
+            "Bass_Pedal_MBComp_Compress": 37,
+            "Bass_Pedal_MBComp_Filter": 240,
+            "Bass_Pedal_MBComp_Rate": 30
+          },
+          "Key": "Bass_Pedal_MBComp",
+          "Category": "30781"
+        }
+      },
+      "ToneDescriptors": [
+        "$[35756]FUZZ",
+        "$[35715]BASS"
+      ],
+      "NameSeparator": " - ",
+      "IsCustom": true,
+      "Volume": "-21.9",
+      "Key": "bass",
+      "Name": "bass"
+    }
+  ]
+}

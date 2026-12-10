@@ -25,8 +25,17 @@ tests/fixtures/rsnet/**
 !tests/fixtures/rsnet/integration_project.json
 !tests/fixtures/rsnet/LICENSE-Rocksmith2014.NET
 
-# Generated oracle / asset content (S-005; D-028 item 3)
-tests/oracle/
-tests/fixtures/generated/
+# Generated oracle / asset content (S-005; D-028 item 3).
+# Harness *outputs* (sng/, package/, ORACLE_MANIFEST.sha256, ids.json, ...)
+# stay ignored; only the committed *inputs* are un-ignored (D-029 item 3:
+# the stub WEM is committed; D-028 item 11-era records kept in sync).
+tests/oracle/**
+!tests/oracle/xml/
+!tests/oracle/xml/**
+!tests/oracle/package/
+!tests/oracle/package/**
+tests/fixtures/generated/**
+!tests/fixtures/generated/stub_42.48.wem
+!tests/fixtures/generated/cover_oracle.png
 a2rs/_vendor/res/
 a2rs/_vendor/wwise_templates/

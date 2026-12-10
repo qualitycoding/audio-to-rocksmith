@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<song version="8">
+  <title>a2rs oracle flat_capo2</title>
+  <arrangement>Lead</arrangement>
+  <part>1</part>
+  <offset>0.000</offset>
+  <centOffset>0</centOffset>
+  <songLength>40.000</songLength>
+  <startBeat>0.000</startBeat>
+  <averageTempo>120.000</averageTempo>
+  <tuning string0="0" string1="0" string2="0" string3="0" string4="0" string5="0" />
+  <capo>2</capo>
+  <artistName>a2rs</artistName>
+  <artistNameSort>a2rs</artistNameSort>
+  <albumName>a2rs oracle</albumName>
+  <albumNameSort>a2rs oracle</albumNameSort>
+  <albumYear>2026</albumYear>
+  <crowdSpeed>1</crowdSpeed>
+  <arrangementProperties represent="1" bonusArr="0" standardTuning="1" nonStandardChords="1" barreChords="1" powerChords="1" dropDPower="0" openChords="1" fingerPicking="0" pickDirection="0" doubleStops="1" palmMutes="1" harmonics="0" pinchHarmonics="0" hopo="1" tremolo="0" slides="1" unpitchedSlides="0" bends="1" tapping="0" vibrato="1" fretHandMutes="0" slapPop="0" twoFingerPicking="0" fifthsAndOctaves="0" syncopation="0" bassPick="0" sustain="1" pathLead="1" pathRhythm="0" pathBass="0" />
+  <lastConversionDateTime>1-1-26 0:00</lastConversionDateTime>
+  <phrases count="6">
+    <phrase maxDifficulty="0" name="COUNT" />
+    <phrase maxDifficulty="11" name="p1" />
+    <phrase maxDifficulty="11" name="p2" />
+    <phrase maxDifficulty="11" name="p3" />
+    <phrase maxDifficulty="11" name="p4" />
+    <phrase maxDifficulty="0" name="END" />
+  </phrases>
+  <phraseIterations count="6">
+    <phraseIteration time="0.000" phraseId="0" />
+    <phraseIteration time="2.000" phraseId="1">
+      <heroLevels count="3">
+        <heroLevel hero="1" difficulty="2" />
+        <heroLevel hero="2" difficulty="7" />
+        <heroLevel hero="3" difficulty="11" />
+      </heroLevels>
+    </phraseIteration>
+    <phraseIteration time="10.000" phraseId="2">
+      <heroLevels count="3">
+        <heroLevel hero="1" difficulty="2" />
+        <heroLevel hero="2" difficulty="7" />
+        <heroLevel hero="3" difficulty="11" />
+      </heroLevels>
+    </phraseIteration>
+    <phraseIteration time="18.000" phraseId="3">
+      <heroLevels count="3">
+        <heroLevel hero="1" difficulty="2" />
+        <heroLevel hero="2" difficulty="7" />
+        <heroLevel hero="3" difficulty="11" />
+      </heroLevels>
+    </phraseIteration>
+    <phraseIteration time="26.000" phraseId="4">
+      <heroLevels count="3">
+        <heroLevel hero="1" difficulty="2" />
+        <heroLevel hero="2" difficulty="7" />
+        <heroLevel hero="3" difficulty="11" />
+      </heroLevels>
+    </phraseIteration>
+    <phraseIteration time="34.000" phraseId="5" />
+  </phraseIterations>
+  <newLinkedDiffs count="0" />
+  <linkedDiffs count="0" />
+  <phraseProperties count="0" />
+  <chordTemplates count="1">
+    <chordTemplate chordName="G" displayName="G" fret0="3" finger0="2" fret1="2" finger1="1" fret2="0" fret3="0" fret4="0" fret5="3" finger5="3" />
+  </chordTemplates>
+  <ebeats count="81">
+    <ebeat time="0.000" measure="1" />
+    <ebeat time="0.500" />
+    <ebeat time="1.000" />
+    <ebeat time="1.500" />
+    <ebeat time="2.000" measure="2" />
+    <ebeat time="2.500" />
+    <ebeat time="3.000" />
+    <ebeat time="3.500" />
+    <ebeat time="4.000" measure="3" />
+    <ebeat time="4.500" />
+    <ebeat time="5.000" />
+    <ebeat time="5.500" />
+    <ebeat time="6.000" measure="4" />
+    <ebeat time="6.500" />
+    <ebeat time="7.000" />
+    <ebeat time="7.500" />
+    <ebeat time="8.000" measure="5" />
+    <ebeat time="8.500" />
+    <ebeat time="9.000" />
+    <ebeat time="9.500" />
+    <ebeat time="10.000" measure="6" />
+    <ebeat time="10.500" />
+    <ebeat time="11.000" />
+    <ebeat time="11.500" />
+    <ebeat time="12.000" measure="7" />
+    <ebeat time="12.500" />
+    <ebeat time="13.000" />
+    <ebeat time="13.500" />
+    <ebeat time="14.000" measure="8" />
+    <ebeat time="14.500" />
+    <ebeat time="15.000" />
+    <ebeat time="15.500" />
+    <ebeat time="16.000" measure="9" />
+    <ebeat time="16.500" />
+    <ebeat time="17.000" />
+    <ebeat time="17.500" />
+    <ebeat time="18.000" measure="10" />
+    <ebeat time="18.500" />
+    <ebeat time="19.000" />
+    <ebeat time="19.500" />
+    <ebeat time="20.000" measure="11" />
+    <ebeat time="20.500" />
+    <ebeat time="21.000" />
+    <ebeat time="21.500" />
+    <ebeat time="22.000" measure="12" />
+    <ebeat time="22.500" />
+    <ebeat time="23.000" />
+    <ebeat time="23.500" />
+    <ebeat time="24.000" measure="13" />
+    <ebeat time="24.500" />
+    <ebeat time="25.000" />
+    <ebeat time="25.500" />
+    <ebeat time="26.000" measure="14" />
+    <ebeat time="26.500" />
+    <ebeat time="27.000" />
+    <ebeat time="27.500" />
+    <ebeat time="28.000" measure="15" />
+    <ebeat time="28.500" />
+    <ebeat time="29.000" />
+    <ebeat time="29.500" />
+    <ebeat time="30.000" measure="16" />
+    <ebeat time="30.500" />
+    <ebeat time="31.000" />
+    <ebeat time="31.500" />
+    <ebeat time="32.000" measure="17" />
+    <ebeat time="32.500" />
+    <ebeat time="33.000" />
+    <ebeat time="33.500" />
+    <ebeat time="34.000" measure="18" />
+    <ebeat time="34.500" />
+    <ebeat time="35.000" />
+    <ebeat time="35.500" />
+    <ebeat time="36.000" measure="19" />
+    <ebeat time="36.500" />
+    <ebeat time="37.000" />
+    <ebeat time="37.500" />
+    <ebeat time="38.000" measure="20" />
+    <ebeat time="38.500" />
+    <ebeat time="39.000" />
+    <ebeat time="39.500" />
+    <ebeat time="40.000" measure="21" />
+  </ebeats>
+  <sections count="2">
+    <section name="riff" number="1" startTime="2.000" />
+    <section name="riff" number="2" startTime="18.000" />
+  </sections>
+  <events count="4">
+    <event time="0.000" code="dna_none" />
+    <event time="2.000" code="E3" />
+    <event time="2.000" code="dna_riff" />
+    <event time="40.000" code="E13" />
+  </events>
+  <levels count="1">
+    <level difficulty="0">
+    <notes count="7">
+      <note time="2.000" string="0" fret="3" leftHand="2" sustain="0.5" />
+      <note time="2.500" string="1" fret="2" leftHand="1" />
+      <note time="4.000" string="5" fret="3" leftHand="3" sustain="1.0" />
+      <note time="6.000" string="3" fret="0" />
+      <note time="8.000" string="2" fret="0" mute="1" />
+      <note time="26.000" string="4" fret="12" sustain="0.5" />
+      <note time="33.500" string="0" fret="3" mute="1" />
+    </notes>
+    <chords count="8">
+      <chord time="10.000" chordId="0">
+        <chordNote time="10.000" string="0" fret="3" leftHand="2" sustain="1.000" />
+        <chordNote time="10.000" string="1" fret="2" leftHand="1" sustain="1.000" />
+        <chordNote time="10.000" string="2" fret="0" sustain="1.000" />
+        <chordNote time="10.000" string="3" fret="0" sustain="1.000" />
+        <chordNote time="10.000" string="4" fret="0" sustain="1.000" />
+        <chordNote time="10.000" string="5" fret="3" leftHand="3" sustain="1.000" />
+      </chord>
+    </chords>
+    <anchors count="5">
+      <anchor time="2.000" fret="0" width="4.000" />
+      <anchor time="10.000" fret="0" width="4.000" />
+      <anchor time="18.000" fret="2" width="4.000" />
+      <anchor time="26.000" fret="10" width="4.000" />
+      <anchor time="34.000" fret="0" width="4.000" />
+    </anchors>
+    <handShapes count="1">
+      <handShape chordId="0" startTime="10.000" endTime="11.000" />
+    </handShapes>
+    </level>
+  </levels>
+  <tonebase>guitar</tonebase>
+</song>

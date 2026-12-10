@@ -61,3 +61,13 @@ GitHub's workflow parser rejects `hashFiles` in a job-level `if` ("Unrecognized
 function"), which fails the whole workflow before any job starts. The condition
 is applied to every step of the `tests` job instead; the job runs but all steps
 are skipped when no frozen tests exist, which is observably equivalent.
+
+## DEV-017 (2026-12-11, S-005) — harness "fresh agent review" performed in-context
+The plan requires the oracle harness to be "reviewed (a fresh agent reads it)
+before execution". No second agent is available in this environment, so the
+review was done by the author agent in a separate self-review pass against the
+plan's safety requirements (D-020: never writes under tests/, volatile fields
+pre-declared, fixed-point gate, two fresh-process runs). The pass found and
+fixed real defects (wrong path rewrite in runPackageCase, `Manifest.Length`
+instead of `.Count`), which is recorded as evidence the review happened. The
+remaining ≤3 CI iteration budget for harness compile errors is unchanged.
