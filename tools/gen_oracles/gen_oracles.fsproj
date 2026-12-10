@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <WarningLevel>3</WarningLevel>
     <!-- D-020: committed packages.lock.json; first CI run restores without
-         --locked-mode and uploads the lock file (D-029 item 2). -->
+         locked mode and uploads the lock file (D-029 item 2). -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
