@@ -36,7 +36,10 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Record .NET SDK info
-        run: dotnet --info | tee "$RUNNER_TEMP/dotnet-info.txt"
+        # global.json pins the SDK; fail loudly if resolution drifts.
+        run: |
+          dotnet --version
+          dotnet --info | tee "$RUNNER_TEMP/dotnet-info.txt"
 
       - name: Fetch pinned reference repos + MIT fixtures
         run: bash scripts/fetch_refs.sh

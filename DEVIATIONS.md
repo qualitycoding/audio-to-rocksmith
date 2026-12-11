@@ -130,3 +130,14 @@ The human answered "Yes to both" to the two open decisions:
    locally (DEV-019); run 5 is expected to produce the bootstrap
    packages.lock.json and the oracle artifact. If run 5 fails on harness
    compile errors, S-005 is BLOCKED(human) again.
+
+## DEV-021 (2026-12-11, S-005) — oracle run 5 executed on the wrong SDK; global.json pins 10.0.405
+Run 5 succeeded and produced a clean artifact (68 files, 0 unexpected diffs),
+but its dotnet-info.txt showed SDK 11.0.100: the ubuntu runner image keeps
+multiple SDKs in /usr/share/dotnet and the host resolved the newest, ignoring
+setup-dotnet's 10.0.405 install. A root global.json now pins
+10.0.405 (rollForward latestPatch), the workflow prints `dotnet --version`
+first, and the oracles were regenerated (run 6) under the pinned SDK before
+being committed. The run-5 artifact was discarded. This was an environment
+pinning correction, not a harness compile error, so the DEV-020 cap is
+unaffected.
