@@ -141,3 +141,13 @@ first, and the oracles were regenerated (run 6) under the pinned SDK before
 being committed. The run-5 artifact was discarded. This was an environment
 pinning correction, not a harness compile error, so the DEV-020 cap is
 unaffected.
+
+## DEV-022 (2026-12-11, S-005) — human: a newer SDK is acceptable if compatible
+On DEV-021 (run 5 generated on SDK 11.0.100, discarded, regenerated on
+10.0.405): the human ruled that a newer SDK is fine if it is compatible —
+i.e. if it produces identical oracle bytes. Going forward the SDK pin is
+preference, not requirement: `global.json` stays at 10.0.405 for
+reproducibility, but a future regeneration on a newer SDK needs no human
+decision provided the two-run diff and the semantic-equivalence checks still
+pass and GENERATOR.md records the actual SDK. The oracles committed from run
+6 (SDK 10.0.405) are unaffected and stand.

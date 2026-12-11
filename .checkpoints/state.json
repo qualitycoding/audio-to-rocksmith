@@ -53,7 +53,7 @@
     "S-005": {
       "status": "done",
       "date": "2026-12-11",
-      "notes": "oracles generated in CI run 48768795770 under SDK 10.0.405 (global.json, DEV-021); 68 files, 20 volatile diffs, 0 unexpected; committed to tests/oracle/ (sng oracles x8, package trees x3 with ids.json, inputs/ moved aside from package outputs, ORACLE_MANIFEST.sha256 71 entries, GENERATOR.md, volatile_fields.json); packages.lock.json committed; expected psarc_entries_{guitar,bass}.json written; sanity: fix_instrumental 12 levels, DIDX==WEM names, fixed-point enforced by harness"
+      "notes": "oracles generated in CI run 48768795770 under SDK 10.0.405 (global.json, DEV-021); 68 files, 20 volatile diffs, 0 unexpected; committed to tests/oracle/ (sng oracles x8, package trees x3 with ids.json, inputs/ moved aside from package outputs, ORACLE_MANIFEST.sha256 71 entries, GENERATOR.md, volatile_fields.json); packages.lock.json committed; expected psarc_entries_{guitar,bass}.json written; sanity: fix_instrumental 12 levels, DIDX==WEM names, fixed-point enforced by harness | DEV-022: human ruled newer SDK acceptable if byte-compatible; global.json remains for reproducibility"
     },
     "S-025": {
       "status": "pending",
