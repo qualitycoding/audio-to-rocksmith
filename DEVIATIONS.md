@@ -210,3 +210,35 @@ U_guitar = 0.8944, U_bass = 0.7889) are accepted as-is. No renderer change, no
 S14 re-run. The freeze proceeds on the committed fixture bytes; S-003 is
 unblocked and completes with the freeze recorded below (freeze.hash in
 .checkpoints/state.json).
+
+## DEV-025 (2026-12-12, S-013) — S-013 BLOCKED(human): frozen T-017 ramp truth contradicts the ramp fixtures
+The S-013 implementation is D-006 strategy D (beat_track hop 256 → onset snap
+±40 ms → gap fill → end extrapolation). On the exact frozen fixtures it passes
+click_120, riff_120, riff_97_offset and all T-018 cases, and it reproduces the
+S10 strategy-D result against the actual generated ramp beat times
+(`research/spikes/S10-beat-track/result_s013_t017.json`):
+- ramp_118_122 actual fixture beats: max error 8.096 ms, 60/60 within 20 ms.
+- ramp_115_125 actual fixture beats: max error 8.707 ms, 60/60 within 20 ms.
+
+The two frozen T-017 ramp cases nevertheless fail because
+`tests/fixtures/make_fixtures.py::beat_grids()` reconstructs both ramp truths as
+constant 120 BPM grids (`first_beat = 0.0`). The same audio was rendered from
+`_ramp_beats(118→122)` and `_ramp_beats(115→125)`; measured against the frozen
+constant-lattice truth, the D-006 grid has max errors 138.639 ms and 255.374 ms.
+No audio-tracking estimator can be within 20 ms of both the actual drifting
+onsets and the frozen constant lattice; spike S10 already showed a global
+constant-tempo fit fails at ±2 % drift (C-031), and S-013's on-failure rule
+forbids falling back to one.
+
+Root BLOCKED.md is retired (DEV-014/D-028 item 25), so this entry is the
+BLOCKED(human) record. Options for the human:
+1. Authorize a minimal frozen-set repair of `make_fixtures.beat_grids()` so the
+   two ramp entries carry their actual `_ramp_beats(...)` times (or an
+   equivalent exact representation), then re-freeze per R8 and re-run T-017.
+2. Amend S-013's done-when/evidence to verify ramps against actual beat times
+   via an S10-metric spike (leaving the two frozen ramp cases red as a recorded
+   contract defect).
+3. Any other ruling.
+
+While blocked, `a2rs/beats.py` is committed as D-006-conformant work-in-progress;
+the steady fixtures, T-018 and the freeze remain green/intact.
