@@ -116,3 +116,17 @@ assert), so local validation pre-bakes cover_oracle{64,128,256}.dds via the
 new tests/fixtures/make_cover_dds.py (git-ignored, local-only; CI exercises
 the pinned Magick path). The full two-run diff passes locally: 68 files, 22
 volatile diffs, zero unexpected.
+
+## DEV-020 (2026-12-11, S-005) — human authorised volatile-set extension and run 5
+The human answered "Yes to both" to the two open decisions:
+1. The chord-ID assignment order variance (ConvertInstrumental.fs:173
+   `Array.Parallel.map` race on the shared ChordNotes accumulator) is added
+   to the pre-declared volatile set, gated by the semantic-equivalence check
+   in diff_runs.py (sorted chord-note tables equal AND all notes equal after
+   ChordId remapping). The volatile list was not extended silently; this
+   entry is the human authorisation required by D-020.
+2. The harness compile-error CI cap is raised from 4 to 5 (precedent
+   DEV-018). Run 4's failure was on compile errors since fixed and validated
+   locally (DEV-019); run 5 is expected to produce the bootstrap
+   packages.lock.json and the oracle artifact. If run 5 fails on harness
+   compile errors, S-005 is BLOCKED(human) again.
