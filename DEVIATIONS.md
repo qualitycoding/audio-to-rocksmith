@@ -295,3 +295,55 @@ The human chose option 1. Minimal frozen-test repair applied:
 - `tests/FROZEN_MANIFEST.sha256` was regenerated with the same new freeze hash
   `559ad44e524cb204dcfd1db105bb5f2c649b85a22c14731d1e4610c459d55a1e`.
 T-010..T-016 now pass with the D-008 implementation.
+
+## DEV-027 (2026-12-12, S-017) — BLOCKED(human): T-026 parametrized half is impossible as written
+`tests/test_T026_validate.py::test_T026_error_codes` parametrizes E001..E013 and asserts
+each code is returned by `validate.check(fix_instrumental, max_fret=22, capo=0,
+dlc_key="A2RTXTIT00000000")`. This cannot hold under any single consistent reading of
+D-018, because the same fixture with the same `max_fret`/`capo` must give **zero**
+errors in `test_T026_upstream_fixtures_zero_errors` (dlc_key=None), and empirically:
+- E001: fixture_facts records 0 notes outside their anchor (S13 spike semantics);
+- E002/E003/E006/E007/E008/E009: verified absent in the fixture data (all chordIds
+  resolve positionally, no string reuse, COUNT/END present, ids in range, sections
+  and iterations inside the song, ebeats strictly increasing);
+- E004: fixture max fret is 22 = the argument, and frets are bounded by 0..max_fret
+  (the upstream capo fixture proves no capo lower bound can be enforced);
+- E005: per-container note/chord times are non-decreasing in every level;
+- E010: no note precedes the first non-COUNT iteration (11.5 s);
+- E011: last note at 24.25 s << songLength 119.999 s;
+- E012: 3 phrase iterations <= 100;
+- E013: "A2RTXTIT00000000" satisfies `[A-Za-z0-9]{5,30}`, so a correct E013 cannot fire.
+The test's own docstring states the original intent — "one hand-made XML per error
+code E001..E013 is rejected with that code" — i.e. per-code crafted inputs, which the
+parametrized body never builds.
+
+Implemented meanwhile (S-017 otherwise complete):
+- `a2rs/arrangement.py` — D-009 build (lxml; XSD-valid flat-DD single-level chart with
+  ebeats/measures, COUNT/default/END layout per R-109 with the
+  `max(ceil(N/90), min(8, floor(N/4)))` iteration rule, deduped chordTemplates,
+  anchors per D-009 incl. the EOFFixes-style copy rule and `width = max(4, span+1)`,
+  handShapes min-1-beat clamped to the next chord, D-009a tones, bends) plus
+  parse_arrangement/parse_fretnotes (D-028 item 13), default_tone/write_tone
+  (D-026 item 14; resources `a2rs/_vendor/res/default_tone_{guitar,bass}.json`,
+  un-ignored via .gitignore negation per D-023 item 20).
+- `a2rs/validate.py` — D-018: E001..E009 + W001..W004 in fixture mode (dlc_key=None),
+  full E001..E013 in generated mode (dlc_key given; SPEC: "E010–E012 apply to generated
+  charts only"). E004 = 0..max_fret with ignore="1" exempt (fixture-proven).
+- T-020/T-021/T-022/T-028/T-029 green (9 tests); T-026 fixture-mode tests green
+  (zero errors on all four upstream fixtures; W004 fires on arr_lead_RS2).
+
+Product-side note: `build()` returns an lxml `ArrangementSong` element class whose
+serialized XML is exactly the D-009 document (chordId positional, no undeclared
+attributes); the class adds read-only convenience `.get()` lookups for `songLength`
+(child element) and a chordTemplate's `chordId` (sibling position), which T-028/T-022
+read via `.get()` while T-020 validates the re-serialized bytes against the XSD.
+
+Options for the human:
+1. Authorize a minimal frozen-test repair of `test_T026_error_codes` restoring its
+   docstring intent: build a small hand-made XML per code (or per code mutate a copy
+   of an upstream fixture) and assert check rejects it with that code; re-freeze per R8.
+2. Authorize re-scoping the parametrized assertion to the codes a single consistent
+   D-018 reading can produce from one document, with per-code hand-made cases added
+   as separate non-frozen coverage.
+3. Any other ruling.
+While blocked, `a2rs/validate.py` is committed as D-018-conformant work-in-progress.
