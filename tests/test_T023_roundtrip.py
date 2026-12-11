@@ -29,11 +29,15 @@ def test_T023_roundtrip(tmp_path: Path, instrument: str):
     assert rc == 0
     slug = wav.stem.replace("_", " ")
     notes = json.loads((tmp_path / "work" / slug.replace(" ", "_") / "notes.json").read_text())
-    ref = [(n["onset"], n["midi"]) for n in make_fixtures.t023_notes(instrument)]
-    est = [(n["onset"], n["midi"]) for n in notes["fretted"]]
+    import numpy as np
+    ref = make_fixtures.t023_notes(instrument)
+    est = notes["fretted"]
+    ref_iv = np.array([[n["onset"], n["offset"]] for n in ref])
+    est_iv = np.array([[n["onset"], n["offset"]] for n in est])
+    ref_hz = np.array([440.0 * 2.0 ** ((n["midi"] - 69) / 12.0) for n in ref])
+    est_hz = np.array([440.0 * 2.0 ** ((n["midi"] - 69) / 12.0) for n in est])
     matches = mir_eval.transcription.match_notes(
-        [r[0] for r in ref], [r[1] for r in ref],
-        [e[0] for e in est], [e[1] for e in est],
+        ref_iv, ref_hz, est_iv, est_hz,
         onset_tolerance=0.05, pitch_tolerance=50, offset_ratio=None,
     )
     f1 = len(matches) / len(ref)  # lower bound: precision component checked via recall of known set

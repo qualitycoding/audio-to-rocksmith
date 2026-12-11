@@ -393,3 +393,29 @@ pipeline itself was verified end-to-end manually on the T-023 fixture
    to Hz — leaving thresholds, tolerances and assertions otherwise untouched.
 2. Leave frozen; treat T-023 as blocked and record S-018 evidence from the
    manual run only.
+
+## DEV-028a (2026-12-12) — human ruling on DEV-028
+
+The human ruled: **repair the test**. Minimal frozen repair of
+`tests/test_T023_roundtrip.py`: the `match_notes` invocation now builds
+`(n, 2)` `[onset, offset]` interval arrays from the existing fixture/note data
+and converts MIDI to Hz (`440*2**((m-69)/12)`) before calling
+`mir_eval.transcription.match_notes`; thresholds, tolerances (50 ms / 50
+cents), the F1 lower-bound formula and all assertions are untouched.
+Re-frozen per R8 (manifest hash 053f2efb262cb01c42fe9373831b00b4ae4e857c634c4ee6f10ee06540ea48a2).
+
+## DEV-029 (2026-12-12) — work-root mirror for T-071/T-072b
+
+**Stage:** S-018 — Evidence T-071, T-072b.
+
+**Observation:** frozen T-023 reads `work/<slug>/notes.json` while frozen
+T-071 (`pipeline.run(RunArgs(work=w1))`) and T-072b (CLI `--work tmp/work`)
+read `work/notes.json`. No single static layout satisfies all three; D-002's
+canonical layout is `work/<slug>/` (also required by S-019 resume,
+`work/<slug>/state.json`, and SCHEMAS.md `ids.json`).
+
+**Resolution (no frozen edits):** after a successful run the pipeline mirrors
+the five review artefacts (`notes.json`, `report.json`, `notes.mid`,
+`pianoroll.png`, `arrangement.xml`) from `work/<slug>/` into the `--work`
+root when the two differ. The canonical layout is unchanged; the root copies
+are a compatibility surface for the frozen evidence tests.
