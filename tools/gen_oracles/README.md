@@ -25,6 +25,24 @@ dotnet build -c Release
 A2RS_REPO_ROOT=$PWD/../.. A2RS_OUT=/tmp/oracle-run-1 dotnet run -c Release --no-build
 ```
 
+Determinism notes:
+
+- `LastConversionDateTime` is wall-clock by construction upstream
+  (XmlToSng.fs:256) and pre-declared volatile; the harness pins it to `""`
+  in every emitted SNG (direct or inside packages) so oracle bytes are
+  reproducible. Tests must treat the field as volatile.
+- Chord-note table ID ORDER in multi-level arrangements varies between
+  processes because upstream converts levels with `Array.Parallel.map`
+  (ConvertInstrumental.fs:173) and assigns IDs from a shared accumulator in
+  race-dependent order. `diff_runs.py` canonicalises this (sorted chord
+  tables + ChordId remapping) and requires semantic equality; recorded as
+  volatile only with human authorisation (D-020).
+- Local-only workaround: this sandbox cannot load Magick.NET's native
+  library, so `python3 tests/fixtures/make_cover_dds.py` pre-bakes the three
+  `cover_oracle{64,128,256}.dds` files that upstream's `createCoverArtImages`
+  would otherwise produce (DDS.fs:50-57). These files are git-ignored; CI
+  converts the PNG with the pinned Magick.NET and never sees them.
+
 Safety (D-020): development-only, run in CI (a disposable VM), exact .NET
 10.0.x SDK (recorded in `tests/oracle/GENERATOR.md` by S-005b), x64 host
 (Magick.NET). Never commit `refs/` or `tests/oracle/` content produced

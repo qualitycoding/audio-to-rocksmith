@@ -20,10 +20,10 @@
   <lastConversionDateTime>1-1-26 0:00</lastConversionDateTime>
   <phrases count="6">
     <phrase maxDifficulty="0" name="COUNT" />
-    <phrase maxDifficulty="11" name="p1" />
-    <phrase maxDifficulty="11" name="p2" />
-    <phrase maxDifficulty="11" name="p3" />
-    <phrase maxDifficulty="11" name="p4" />
+    <phrase maxDifficulty="0" name="p1" />
+    <phrase maxDifficulty="0" name="p2" />
+    <phrase maxDifficulty="0" name="p3" />
+    <phrase maxDifficulty="0" name="p4" />
     <phrase maxDifficulty="0" name="END" />
   </phrases>
   <phraseIterations count="6">

@@ -80,3 +80,39 @@ in oracles.yml, which applies to the whole restore graph including the
 referenced upstream projects). The cap for harness compile-error iterations
 is 4 for this step. If run 4 still fails on harness compile errors, S-005 is
 BLOCKED(human) again and any further run needs a new human decision.
+
+## DEV-019 (2026-12-11, S-005) — local end-to-end validation of the harness (no CI runs spent)
+The sandbox has a .NET 8 SDK (no net10), so the harness was compile-verified
+locally by temporarily retargeting the disposable, git-ignored refs/ clone to
+net8.0 (nothing committed; CI stays authoritative on net10.0.0xx). The local
+run found and fixed four real defects before any further CI run was spent:
+1. `Program.fs` used `LevelCountGeneration` without `open Rocksmith2014.DD`,
+   `.Count` on arrays, and awaited a Task-returning `DLCProject.load` as Async.
+2. `PSARC.ExtractFiles` returns a hot `backgroundTask`; the harness dropped it
+   unawaited, so extraction raced psarc disposal and silently lost a
+   run-dependent subset of files (17 manifest entries, 13-16 on disk). Now
+   awaited.
+3. The generated oracle XMLs declared `maxDifficulty="11"` with a single
+   `<level>`; the real toolchain (ShowLightGenerator) indexes
+   `Levels[phrase.MaxDifficulty]` and crashes. Fixed to `maxDifficulty="0"`
+   (heroLevels stay as iteration metadata).
+4. `diff_runs.py` did not implement the pre-declared volatility of WEM entry
+   names (`fileID = abs(hash name)`, string hash randomised per process);
+   added per-directory count+content comparison with names ignored.
+
+Findings about the PINNED UPSTREAM (not defects in our inputs), both recorded
+in the pre-declared volatile handling and awaiting the human's authorisation
+per D-020 (never extend the volatile list silently):
+- `LastConversionDateTime` is `DateTime.Now` upstream (XmlToSng.fs:256). The
+  harness pins it to "" in all emitted SNGs; tests must treat it as volatile.
+- Multi-level arrangements get chord-note table IDs in race-dependent order
+  (`Array.Parallel.map convertLevel`, ConvertInstrumental.fs:173).
+  `diff_runs.py` canonicalises (sorted chord tables + ChordId remap) and
+  requires semantic equality; verified locally on fix_instrumental and
+  fix_instrumental_capo (sorted tables equal, notes equal modulo ChordId).
+
+Also: the sandbox cannot load Magick.NET's native library (ld.so relocation
+assert), so local validation pre-bakes cover_oracle{64,128,256}.dds via the
+new tests/fixtures/make_cover_dds.py (git-ignored, local-only; CI exercises
+the pinned Magick path). The full two-run diff passes locally: 68 files, 22
+volatile diffs, zero unexpected.

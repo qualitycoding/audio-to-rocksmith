@@ -23,6 +23,7 @@ open System
 open System.IO
 open Rocksmith2014.Common
 open Rocksmith2014.Conversion
+open Rocksmith2014.DD
 open Rocksmith2014.DLCProject
 open Rocksmith2014.DLCProject.PackageBuilder
 open Rocksmith2014.PSARC
@@ -72,17 +73,24 @@ let buildConfig saveDebug =
       IdResetConfig = None
       ProgressReporter = None }
 
+/// LastConversionDateTime is wall-clock by construction (XmlToSng.fs:256)
+/// and pre-declared volatile (D-020). Pin it to a fixed sentinel so every
+/// oracle byte is deterministic; tests must treat the field as volatile.
+let blankTimestamp (sng: SNG) =
+    { sng with
+        MetaData = { sng.MetaData with LastConversionDateTime = "" } }
+
 let runSngCases () =
     let dir = Path.Combine(outRoot, "sng")
     Directory.CreateDirectory dir |> ignore
     for name, rel in sngCases do
         let xmlPath = inRepo rel
         let xml = InstrumentalArrangement.Load xmlPath
-        let sng = ConvertInstrumental.xmlToSng xml
+        let sng = ConvertInstrumental.xmlToSng xml |> blankTimestamp
         File.WriteAllText(Path.Combine(dir, name + ".txt"), sprintf "%A" sng)
         (SNG.savePackedFile (Path.Combine(dir, name + ".sng")) PC sng)
         |> Async.RunSynchronously
-        printfn "sng: %s (%d beats, %d levels)" name sng.Beats.Count sng.Levels.Count
+        printfn "sng: %s (%d beats, %d levels)" name sng.Beats.Length sng.Levels.Length
 
 /// Load → Save → Load → Save normalisation (D-020: compared after parsing).
 let canonicalSave (xml: InstrumentalArrangement) =
@@ -116,7 +124,9 @@ let runPackageCase (name: string) =
     let projPath = Path.Combine(caseTemp, "project.json")
     File.WriteAllText(projPath, projText)
 
-    let project = DLCProject.load projPath |> Async.RunSynchronously
+    // DLCProject.load returns Task<_> (backgroundTask), unlike buildPackages
+    // which returns Async<_>.
+    let project = DLCProject.load projPath |> Async.AwaitTask |> Async.RunSynchronously
 
     let outDir = Path.Combine(caseTemp, "out")
     Directory.CreateDirectory outDir |> ignore
@@ -141,8 +151,22 @@ let runPackageCase (name: string) =
     if Directory.Exists dest then Directory.Delete(dest, true)
     Directory.CreateDirectory dest |> ignore
     use psarc = PSARC.OpenFile psarcPath
+    let entryCount = psarc.Manifest.Length
+    // ExtractFiles returns a hot backgroundTask; it MUST be awaited —
+    // otherwise extraction races the disposal of the psarc stream and
+    // silently drops a run-dependent subset of files.
     psarc.ExtractFiles dest
-    printfn "package: %s (%d entries)" name psarc.Manifest.Length
+    |> Async.AwaitTask
+    |> Async.RunSynchronously
+
+    // The package's own SNGs carry the same wall-clock field; blank it in
+    // place so the extracted oracle tree is deterministic.
+    for sngPath in Directory.EnumerateFiles(dest, "*.sng", SearchOption.AllDirectories) do
+        let sng = SNG.readPackedFile sngPath PC |> Async.RunSynchronously
+        (SNG.savePackedFile sngPath PC (blankTimestamp sng))
+        |> Async.RunSynchronously
+
+    printfn "package: %s (%d entries)" name entryCount
 
 [<EntryPoint>]
 let main _ =

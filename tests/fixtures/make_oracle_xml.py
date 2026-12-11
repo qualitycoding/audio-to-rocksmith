@@ -83,7 +83,11 @@ def header(case: str, arrangement: str, part: int, tuning: list[int], capo: int,
 def phrases_block() -> list[str]:
     lines = ['  <phrases count="%d">' % len(PHRASES)]
     for name, _ in PHRASES:
-        md = 0 if name in ("COUNT", "END") else 11
+        # Single-level flat cases: maxDifficulty must index into <levels>,
+        # so it is 0 for every phrase (the real toolchain's ShowLightGenerator
+        # reads Levels[phrase.MaxDifficulty]; heroLevels below are iteration
+        # metadata and may name difficulties the level set does not contain).
+        md = 0
         lines.append(f'    <phrase maxDifficulty="{md}" name="{name}" />')
     lines.append("  </phrases>")
     return lines

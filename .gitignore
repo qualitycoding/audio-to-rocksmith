@@ -39,3 +39,7 @@ tests/fixtures/generated/**
 !tests/fixtures/generated/cover_oracle.png
 a2rs/_vendor/res/
 a2rs/_vendor/wwise_templates/
+
+# .NET build artifacts (local/CI)
+[Bb]in/
+[Oo]bj/
