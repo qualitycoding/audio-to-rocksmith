@@ -363,3 +363,33 @@ E010–E013 run in generated mode (dlc_key given), matching "E010–E012 apply t
 generated charts only". `tests/FROZEN_MANIFEST.sha256` regenerated (173 files);
 new freeze hash `c5e22b4d41751f32fb5611cae14878df89df4abd0af107639ac5d2f311051096`.
 All 15 T-026 tests pass with the D-018 implementation.
+
+## DEV-028 (2026-12-12) — blocked-human
+
+**Stage:** S-018 (pipeline integration) — Evidence T-023 (frozen round-trip).
+
+**Observation:** `tests/test_T023_roundtrip.py` invokes
+`mir_eval.transcription.match_notes(ref_onsets_1d, ref_midis, est_onsets_1d, est_midis, ...)`.
+Under the pinned `mir_eval==0.8.2`, `match_notes` requires `(n, 2)` onset/offset
+interval arrays: `np.subtract.outer(ref_intervals[:, 0], ...)` raises
+`TypeError: list indices must be integers or slices, not tuple`
+(transcription.py:426) before any scoring happens.
+
+Additionally the test passes raw MIDI note numbers as "Hz" pitches. mir_eval
+converts pitches to cents via `1200*log2(f/440)+6900`; one MIDI semitone then
+corresponds to ~0.38 cents, far inside the nominal 50-cent `pitch_tolerance`,
+i.e. the tolerance is silently meaningless even after a shape fix. Note offsets
+exist in both `make_fixtures.t023_notes()` and `notes.json` (`offset` key), so
+building proper `(n, 2)` interval arrays and MIDI→Hz conversion
+(`440*2**((m-69)/12)`) is available without touching fixtures.
+
+**Impact:** T-023 cannot execute at all under the pinned dependency; the S-018
+pipeline itself was verified end-to-end manually on the T-023 fixture
+(77 events, correct grid, rc 0) and T-027 passes 3/3.
+
+**Options for the human (minimal frozen repair, re-freeze per R8):**
+1. Authorise a minimal frozen-test repair of T-023's `match_notes` invocation —
+   build `(n, 2)` `[onset, offset]` arrays from existing data and convert MIDI
+   to Hz — leaving thresholds, tolerances and assertions otherwise untouched.
+2. Leave frozen; treat T-023 as blocked and record S-018 evidence from the
+   manual run only.
