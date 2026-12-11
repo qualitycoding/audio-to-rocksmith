@@ -84,6 +84,11 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "a2rs/chords.py implements D-009b/D-028 item19/D-029 item8: strum look-ahead first (longest >=3 onset run, gaps <=40ms, span <=strum_max, strictly monotone pitch), max_notes cap with overflow new group; otherwise inclusive 30ms chaining to previous cluster onset (window+1e-9) capped by span and max_notes. Done-when green: T-019 (4 tests). Freeze intact."
+    },
+    "S-016": {
+      "status": "blocked-human",
+      "date": "2026-12-12",
+      "notes": "a2rs/fretmap.py implements D-008 (capo candidates {open at tuning+capo, fretted > capo}, MAX_SPAN, exact <=8-note candidate search, deterministic state order, path-carried-centroid DP, highest-note drops; overspread input groups normalised to singletons). T-010/T-011/T-012/T-014/T-015/T-016 green (7 tests), freeze intact. T-013 blocked: frozen test's fixed six pitches have zero distinct-string candidate assignments before solve is compared (DEV-026 BLOCKED(human))."
     }
   },
   "freeze": {

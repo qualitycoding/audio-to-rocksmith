@@ -242,3 +242,36 @@ BLOCKED(human) record. Options for the human:
 
 While blocked, `a2rs/beats.py` is committed as D-006-conformant work-in-progress;
 the steady fixtures, T-018 and the freeze remain green/intact.
+
+## DEV-026 (2026-12-12, S-016) — S-016 BLOCKED(human): frozen T-013 has an empty exhaustive candidate space
+`a2rs/fretmap.py` now implements D-008 (candidate generation with capo fret
+semantics, span cap, exact <=8-note candidate search, path-carried centroid DP,
+highest-note drops). The non-defective evidence is green: T-010, T-011, T-012,
+T-014, T-015 and T-016 pass (7 tests) and the freeze is intact.
+
+Frozen T-013 still fails before it reaches the implementation assertion:
+`assert candidates` is false for its fixed pitch set
+`[40, 47, 45, 52, 59, 64]` on guitar tuning `(40,45,50,55,59,64)`. No
+assignment of those six notes to six distinct strings has every fret in
+0..22: MIDI 40 only fits string 0; MIDI 47 then must take string 1; MIDI 45
+has no remaining string (only strings 0 and 1 fit it). Thus the test's
+exhaustive candidate list is empty regardless of `fretmap.solve`. This is a
+frozen-test fixture defect, not a state-cap/optimality failure (the S-016
+state cap is already at the D-008 fallback value 10000 and the search is exact
+for <= 8-note groups).
+
+Root BLOCKED.md is retired (DEV-014/D-028 item 25), so this entry is the
+BLOCKED(human) record. Options for the human:
+1. Authorize a minimal frozen-test repair of T-013's pitch set (or candidate
+   enumerator) so the asserted candidate space is non-empty and matches the
+   D-008 cost being tested, then re-freeze per R8 and re-run T-010..T-016.
+2. Amend S-016's done-when/evidence to treat T-013 as a recorded contract
+   defect and accept T-010..T-012/T-014..T-016 plus a spike-based optimality
+   check over a feasible candidate space.
+3. Any other ruling.
+
+While blocked, `a2rs/fretmap.py` is committed as D-008-conformant
+work-in-progress with the implementation-time clarification that solve
+normalises overspread input groups (> 80 ms onset span) to singleton groups;
+`chords.group` already enforces the chord span bound, so pipeline behaviour is
+unchanged.
