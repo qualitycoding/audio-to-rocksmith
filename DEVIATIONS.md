@@ -203,3 +203,10 @@ state (0 collection errors; only T-003 + pure-helper/mechanism checks pass),
 both manifests verified. The freeze (FROZEN_MANIFEST.sha256 + freeze.yml +
 freeze.hash) is held until this gate is ruled on, because a renderer change
 under option 2 would invalidate a completed freeze.
+
+## DEV-024a (2026-12-11, S-003) — human ruling on DEV-024: accept thresholds
+The human chose option 1: the measured thresholds (guitar 0.79, bass 0.68;
+U_guitar = 0.8944, U_bass = 0.7889) are accepted as-is. No renderer change, no
+S14 re-run. The freeze proceeds on the committed fixture bytes; S-003 is
+unblocked and completes with the freeze recorded below (freeze.hash in
+.checkpoints/state.json).

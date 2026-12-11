@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# FROZEN — see tests/FROZEN_MANIFEST.sha256 — do not edit (Test Challenge Rule)
 """Generate the deterministic stub WEM used by oracle package cases (D-029 item 3).
 
 Layout: Wwise RIFF/WAVE header (2 ch, 48 kHz, u32@40 == 3 as Wwise.fs fixHeader

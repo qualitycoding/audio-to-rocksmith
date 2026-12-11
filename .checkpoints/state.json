@@ -61,13 +61,15 @@
       "date": "2026-12-04"
     },
     "S-003": {
-      "status": "blocked-human",
+      "status": "done",
       "date": "2026-12-11",
-      "notes": "fixtures+stubs+54 frozen test files+helpers+check.js(LAYER.md)+params.json committed; red run green state (0 collection errors; only T-003 + pure-helper/mechanism checks pass); S14 measured (guitar U=0.8944->0.79; bass U=0.7889->0.68); wwise_hash cross-checked vs both flat_guitar BNKs; oracle layout completed (DEV-023: to_a2rs_project.py, tones/, song_<key>.bnk paths, ids.json banks shape); both manifests verified; FREEZE HELD pending DEV-024 human gate (U_bass<0.80)"
+      "notes": "fixtures+stubs+54 frozen test files+helpers+check.js(LAYER.md)+params.json committed; red run green state (0 collection errors; only T-003 + pure-helper/mechanism checks pass); S14 measured (guitar U=0.8944->0.79; bass U=0.7889->0.68); wwise_hash cross-checked vs both flat_guitar BNKs; oracle layout completed (DEV-023: to_a2rs_project.py, tones/, song_<key>.bnk paths, ids.json banks shape); both manifests verified; FREEZE HELD pending DEV-024 human gate (U_bass<0.80) | DEV-024a: human accepted thresholds 0.79/0.68; freeze completed (FROZEN_MANIFEST.sha256, 173 files, freeze.yml)"
     }
   },
   "freeze": {
-    "hash": null
+    "hash": "2e6651f4768b0fddbd6f4b6aaa37ccc1b02b64678e596c986fd2eab0992db957",
+    "date": "2026-12-11",
+    "files": 173
   },
   "env": {
     "locks": {

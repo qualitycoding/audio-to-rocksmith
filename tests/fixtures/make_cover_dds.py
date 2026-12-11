@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# FROZEN — see tests/FROZEN_MANIFEST.sha256 — do not edit (Test Challenge Rule)
 """Bake cover_oracle{64,128,256}.dds for LOCAL harness validation only.
 
 Rocksmith2014.NET's createCoverArtImages reuses pre-converted

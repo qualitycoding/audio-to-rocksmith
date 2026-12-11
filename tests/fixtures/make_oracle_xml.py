@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# FROZEN — see tests/FROZEN_MANIFEST.sha256 — do not edit (Test Challenge Rule)
 """Generate the four hand-built oracle arrangement XMLs (D-020 cases, seed 0).
 
 Cases:

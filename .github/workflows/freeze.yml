@@ -1,0 +1,31 @@
+# Freeze guard (D-029 item 6): the frozen test set, the oracle manifest and the
+# rsnet fixture manifest are hashed; any edit to a frozen file fails this job.
+# Frozen = git-tracked files under tests/ except tests/SPEC.md and
+# tests/FROZEN_MANIFEST.sha256, plus tools/crosscheck/check.js.
+name: freeze
+
+on:
+  push:
+    branches: [impl/main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frozen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch pinned refs (fixtures under tests/fixtures/rsnet)
+        run: bash scripts/fetch_refs.sh
+
+      - name: Verify frozen test set
+        run: sha256sum -c tests/FROZEN_MANIFEST.sha256
+
+      - name: Verify rsnet fixture manifest
+        run: cd tests/fixtures/rsnet && sha256sum -c MANIFEST.sha256
+
+      - name: Verify oracle manifest
+        run: cd tests/oracle && sha256sum -c ORACLE_MANIFEST.sha256
