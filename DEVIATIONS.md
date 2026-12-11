@@ -460,3 +460,20 @@ and all 10 SNG round-trips pass).
    style; add the `tmp_path` fixture) and re-parse that file. No other change.
 2. Leave frozen; record S-020 evidence from the manual repack run (6/7 green)
    and mark T-065 partially blocked.
+
+## DEV-031a (2026-12-12) — human ruling on DEV-031
+
+The human ruled: **repair the test**. Minimal frozen repair of
+`test_T065_psarc_repack`: the repack target is now `tmp_path / "repack.psarc"`
+(the function gains the `tmp_path` fixture) instead of `/dev/null`, so the
+re-parse reads real bytes. No other change. T-065 now 7/7 green. Re-frozen per
+R8 (manifest hash 18a864d9d2d409f7bd6141e3baffd6612657790e86765d187753f6dec166cd95).
+
+**Root cause (why these repairs keep being needed):** the frozen tests were
+authored as a specification artifact but never executed green against any
+implementation before freezing (CI run 48768795770 generated oracles only).
+Latent defects therefore survived into the manifest: an empirically impossible
+T-026 oracle matrix (DEV-027), a mir_eval API misuse in T-023 (DEV-028), a
+work-layout contradiction between T-023 and T-071/T-072b (DEV-029), and the
+`/dev/null` re-read in T-065 (DEV-031). See memory
+`convention/a2rs-frozen-test-lessons.md`.

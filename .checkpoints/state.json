@@ -106,13 +106,13 @@
       "notes": "a2rs/state.py; resume/auto-resume (events_raw.json replay), --resume-from xml -> regen + notes.mid, defusedxml parse_arrangement, 0700 work dirs; T-024 (2), T-051, T-052, T-053b green; DEV-030 notes"
     },
     "S-020": {
-      "status": "in-progress",
+      "status": "done",
       "date": "2026-12-12",
-      "notes": "vendor layer + facades done; 6/7 T-065 green; test_T065_psarc_repack blocked on /dev/null (DEV-031)"
+      "notes": "vendored crypto/psarc/sng + facades, VENDORED.md/PATCHES.md; T-065 7/7 after DEV-031a repair; freeze 18a864d9\u2026"
     }
   },
   "freeze": {
-    "hash": "053f2efb262cb01c42fe9373831b00b4ae4e857c634c4ee6f10ee06540ea48a2",
+    "hash": "18a864d9d2d409f7bd6141e3baffd6612657790e86765d187753f6dec166cd95",
     "date": "2026-12-12",
     "files": 173
   },

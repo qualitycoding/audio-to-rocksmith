@@ -36,13 +36,13 @@ def test_T065_oracle_sngs_roundtrip():
         assert Song.build(song) == f.read_bytes(), f.name
 
 
-def test_T065_psarc_repack():
+def test_T065_psarc_repack(tmp_path: Path):
     from a2rs._vendor.rocksmith.psarc import PSARC
 
     src = paths.resolve("psarc_test_p")
     arc = PSARC(str(src))
     names = arc.file_names()
-    out = Path("/dev/null")
+    out = tmp_path / "repack.psarc"  # DEV-031a: /dev/null discards; reparse needs real bytes
     arc.repack(str(out))
     arc2 = PSARC(str(out))
     assert set(arc2.file_names()) == set(names)
