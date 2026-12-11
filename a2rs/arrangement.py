@@ -333,7 +333,11 @@ def build(
 
 def parse_arrangement(xml: Path) -> ParsedXml:
     """D-028 item 13: chart time, grid.lead_in = 0.0."""
-    root = ET.parse(Path(xml)).getroot()
+    # defusedxml: user-edited XML is an untrusted input seam (T-053b); DTDs and
+    # entities are rejected before any expansion.
+    from defusedxml import ElementTree as DefusedET
+
+    root = DefusedET.parse(Path(xml)).getroot()
     beats = tuple(float(e.get("time")) for e in root.findall("ebeats/ebeat"))
     downbeats = tuple(
         i for i, e in enumerate(root.findall("ebeats/ebeat")) if e.get("measure") is not None

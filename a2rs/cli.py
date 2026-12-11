@@ -35,7 +35,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
     def add_build(bp: argparse.ArgumentParser) -> None:
         bp.add_argument("stem")
-        bp.add_argument("--instrument", choices=["guitar", "bass"], required=True)
+        # not required: `--resume-from xml` re-emits from the XML alone (T-024)
+        bp.add_argument("--instrument", choices=["guitar", "bass"], default=None)
         bp.add_argument("--tuning", default="E")
         bp.add_argument("--capo", type=int, default=0)
         bp.add_argument("--max-fret", type=int, default=22)
@@ -97,7 +98,8 @@ def main(argv: list[str] | None = None) -> int:
             if ns.get(k):
                 ns[k] = _P(ns[k])
         run_args = RunArgs(
-            stem=_P(ns.pop("stem")), instrument=ns.pop("instrument"),
+            stem=_P(ns.pop("stem")),
+            instrument=ns.pop("instrument") or "guitar",
             tuning=ns.pop("tuning"), capo=ns.pop("capo"), max_fret=ns.pop("max_fret"),
             bpm=ns.pop("bpm"), first_beat=ns.pop("first_beat"),
             time_signature=(num, den),

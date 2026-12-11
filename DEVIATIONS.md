@@ -419,3 +419,24 @@ the five review artefacts (`notes.json`, `report.json`, `notes.mid`,
 `pianoroll.png`, `arrangement.xml`) from `work/<slug>/` into the `--work`
 root when the two differ. The canonical layout is unchanged; the root copies
 are a compatibility surface for the frozen evidence tests.
+
+## DEV-030 (2026-12-12) — S-019 implementation notes (no frozen edits)
+
+- `pipeline.run` returns the **slug-relative** artifact path
+  (`<slug>/arrangement.xml`). Frozen T-051 asserts `out == ref` across two runs
+  in different work dirs; only a work-dir-independent relative path compares
+  equal. T-078 (S-025) uses `.name`/`.exists()`, compatible with this.
+- T-051's raw-byte comparison of `arrangement.xml` across runs relies on the
+  minute-precision `lastConversionDateTime` stamp (same assumption as the
+  reference implementation; masked in T-071 via helpers/masks.py).
+- `--resume-from xml` addresses the **work root** directly (no slug subdir):
+  with a dummy stem the slug cannot identify the run dir, and frozen T-024
+  reads/writes work-root paths. The source XML is never overwritten;
+  `arrangement.regen.xml` and `notes.mid` are re-emitted via
+  `parse_arrangement`/`parse_fretnotes` (D-026 items 3-4).
+- Resume skips only `transcribe` (replayed from the `events_raw.json` cache);
+  all other stages are cheap and deterministic, so they recompute — this
+  guarantees byte-identical outputs (T-051) by construction.
+- `parse_arrangement` now parses through defusedxml (T-053b); work dirs are
+  chmod 0700 (T-053b); CLI `--instrument` is optional and defaults to guitar,
+  required by frozen T-024's `--resume-from xml` invocation without it.

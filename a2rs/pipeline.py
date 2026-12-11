@@ -21,6 +21,7 @@ from typing import Callable, Literal
 
 from . import arrangement, audio, beats, chords, clean, fretmap, meta, validate
 from .errors import InputError, NoNotesError, QualityError, RangeError, ValidationError
+from .io import atomic_write as io_atomic_write
 from .params import load as load_params
 from .provenance import collect as provenance_collect
 from .types import BeatGrid, FretNote, FretResult, LeadIn, Meta, NoteEvent
@@ -295,18 +296,47 @@ def _wem_duration(path: Path) -> float:
     raise InputError(f"cannot read duration from WEM header: {path}")
 
 
+def _ensure_private(d: Path) -> None:
+    d.mkdir(parents=True, exist_ok=True)
+    import os
+
+    os.chmod(d, 0o700)  # T-053b: work dirs are private
+
+
+def _resume_from_xml(args: RunArgs, work_root: Path) -> Path:
+    """D-026 items 3-4: re-emit `arrangement.regen.xml` + `notes.mid` from the
+    (possibly user-edited) `arrangement.xml`; the source XML is never touched."""
+    xml_path = work_root / "arrangement.xml"
+    if not xml_path.exists():
+        raise InputError(f"--resume-from xml: {xml_path} not found")
+    parsed = arrangement.parse_arrangement(xml_path)  # defusedxml (T-053b)
+    artist = args.artist or "Unknown"
+    title = args.title or "regen"
+    m = Meta(artist=artist, title=title, album=args.album or "a2rs",
+             year=args.year if args.year is not None else time.gmtime().tm_year,
+             dlc_key=meta.dlc_key(artist, title, "", override=args.dlc_key),
+             art=args.art, preview_start=args.preview_start or 0.0,
+             arrangement_name="Bass" if args.instrument == "bass" else "Lead")
+    regen = arrangement.build(parsed.groups, parsed.grid, parsed.tuning, parsed.capo,
+                              m, parsed.song_length, max_fret=args.max_fret)
+    regen_path = work_root / "arrangement.regen.xml"
+    from lxml import etree as _et
+
+    io_atomic_write(regen_path,
+                    _et.tostring(regen, xml_declaration=True, encoding="utf-8"))
+    fns = arrangement.parse_fretnotes(xml_path)
+    _write_notes_mid(work_root / "notes.mid", sorted(fns, key=lambda f: f.event.onset),
+                     parsed.grid, 33 if args.instrument == "bass" else 25)
+
+
 def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
-    """Whole build (D-002); pre-S-025 stops after validate (D-025 item 2)."""
+    """Whole build (D-002); pre-S-025 stops after validate (D-025 item 2).
+
+    Returns the slug-relative artifact path so that two runs in different work
+    dirs compare equal (T-051: `out == ref`).
+    """
     hook = fault_hook or (lambda s: None)
     stage_times: list[dict[str, object]] = []
-
-    def stage(name: str, fn: Callable[[], object]) -> object:
-        hook(f"{name}:start")
-        t0 = time.perf_counter()
-        out = fn()
-        stage_times.append({"name": name, "seconds": round(time.perf_counter() - t0, 6)})
-        hook(f"{name}:done")
-        return out
 
     if args.events_json and args.resume_from:
         raise InputError("--events-json and --resume-from are mutually exclusive")
@@ -315,8 +345,19 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
 
     slug = _slug(args)
     work_root = Path(args.work) if args.work else Path("work")
+
+    if args.resume_from == "xml":
+        # `--resume-from xml` addresses the work root directly: the slug cannot
+        # be derived from a dummy stem, and T-024 reads/writes work-root paths.
+        _ensure_private(work_root)
+        _resume_from_xml(args, work_root)
+        return Path(slug) / "arrangement.regen.xml"
+    if args.resume_from not in (None, "transcribe"):
+        raise InputError(f"--resume-from must be transcribe or xml, got {args.resume_from!r}")
+
     run_dir = work_root / slug
-    run_dir.mkdir(parents=True, exist_ok=True)
+    _ensure_private(work_root)
+    _ensure_private(run_dir)
 
     params = load_params(args.instrument)
     prov_cli = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
@@ -346,6 +387,73 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
         audio_duration = len(y) / sr
         audio_sha = hashlib.sha256(Path(args.stem).read_bytes()).hexdigest()
 
+    # --- resume state (D-013; T-051 auto-resume, D-024 item 18 hashes) ---
+    from . import state as state_mod
+
+    if args.events_json:
+        audio_sha = hashlib.sha256(Path(args.events_json).read_bytes()).hexdigest()
+    elif Path(args.stem).exists():
+        audio_sha = hashlib.sha256(Path(args.stem).read_bytes()).hexdigest()
+    else:
+        audio_sha = ""
+    inst_params = params.__dict__ if hasattr(params, "__dict__") else dict(params)
+    p_sha = state_mod.params_sha256(args, inst_params)
+    prior = state_mod.load(run_dir / "state.json") or state_mod.load(work_root / "state.json")
+    skipped: set[str] = set()
+    if args.resume_from == "transcribe":
+        # forced re-run from transcribe; mismatching audio hash is an error
+        if prior and prior.get("audio_sha256") not in (None, "", audio_sha):
+            raise InputError("--resume-from transcribe: audio hash mismatch with existing state")
+        skipped = {"load"}
+    elif prior:
+        if prior.get("audio_sha256") not in (None, "", audio_sha):
+            print("a2rs: warning: audio hash changed, re-running all stages")
+        elif prior.get("params_sha256") not in (None, "", p_sha):
+            print("a2rs: warning: params changed, re-running all stages")
+        else:
+            skipped = set(prior.get("stages_done") or [])
+
+    cur_state = state_mod.new(audio_sha, p_sha)
+    cur_state["stages_done"] = [s for s in ((prior or {}).get("stages_done") or [])
+                                if s in skipped]
+
+    def _write_state(stage_name: str) -> None:
+        if stage_name not in cur_state["stages_done"]:
+            cur_state["stages_done"].append(stage_name)
+        cur_state["stage"] = stage_name
+        cur_state["utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        state_mod.write(run_dir / "state.json", cur_state)
+        if run_dir != work_root:
+            state_mod.write(work_root / "state.json", cur_state)
+
+    def stage(name: str, fn: Callable[[], object]) -> object:
+        # Stages without a replay cache are recomputed even when marked done:
+        # they are cheap and deterministic; only `transcribe` (TF inference)
+        # replays from its `events_raw.json` cache.
+        if name in skipped:
+            replay = _REPLAY.get(name)
+            if replay is not None:
+                return replay()
+        hook(f"{name}:start")
+        t0 = time.perf_counter()
+        out = fn()
+        stage_times.append({"name": name, "seconds": round(time.perf_counter() - t0, 6)})
+        _write_state(name)
+        hook(f"{name}:done")
+        return out
+
+    def _replay_transcribe() -> list[NoteEvent]:
+        cache = run_dir / "events_raw.json"
+        if cache.exists():
+            doc = json.loads(cache.read_text())
+            return [NoteEvent(onset=float(e["onset"]), offset=float(e["offset"]),
+                              midi=int(e["midi"]), velocity=float(e["velocity"]),
+                              bend_cents=tuple(e.get("bend_cents") or ()))
+                    for e in doc["events"]]
+        return _transcribe()  # cache lost: recompute
+
+    _REPLAY: dict[str, Callable[[], object]] = {"transcribe": _replay_transcribe}
+
     stage("load", _load)
     mode: Literal["wwise", "wem"] = "wem" if args.audio_wem else "wwise"
 
@@ -363,6 +471,14 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
                   args.capo, params, run_dir)
 
     raw_events: list[NoteEvent] = stage("transcribe", _transcribe)  # type: ignore[assignment]
+    # cache for resume (D-002 layout `events_raw.json`; times = original audio)
+    io_atomic_write(
+        run_dir / "events_raw.json",
+        (json.dumps({"schema_version": 1, "events": [
+            {"onset": e.onset, "offset": e.offset, "midi": e.midi,
+             "velocity": e.velocity, "bend_cents": list(e.bend_cents)}
+            for e in raw_events]}, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+    )
 
     # --- clean ---
     clean_result = stage(
@@ -548,7 +664,7 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
             if src.exists():
                 shutil.copy2(src, work_root / name)
 
-    return xml_path
+    return Path(slug) / "arrangement.xml"
 
 
 def params_path() -> str:
