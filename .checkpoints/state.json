@@ -91,13 +91,13 @@
       "notes": "a2rs/fretmap.py implements D-008 (capo candidates {open at tuning+capo, fretted > capo}, MAX_SPAN, exact <=8-note candidate search, deterministic state order, path-carried-centroid DP, highest-note drops; overspread input groups normalised to singletons). DEV-026a human authorized frozen T-013 pitch repair (40->65) making the exhaustive candidate space non-empty. Done-when green: T-010..T-016 (8 tests). Freeze regenerated (DEV-025a/DEV-026a)."
     },
     "S-017": {
-      "status": "blocked-human",
+      "status": "done",
       "date": "2026-12-12",
-      "notes": "a2rs/arrangement.py (D-009 build on lxml: R-109 phrase layout, anchors width=max(4,span+1) with EOFFixes copy rule, chordTemplates dedup, handShapes, bends, tones; parse_arrangement/parse_fretnotes D-028; default_tone/write_tone D-026 item 14 with _vendor/res resources un-ignored) and a2rs/validate.py (D-018 E001-E009+W001-W004 fixture mode, full E001-E013 generated mode; E004=0..max_fret ignore-exempt) implemented. Green: T-020/T-021/T-022/T-028/T-029 (9) + T-026 fixture-mode (2). DEV-027: T-026 parametrized half impossible as written (fix_instrumental contains no instance of any E-code; given dlc key is valid); awaiting human ruling on minimal frozen repair per DEV-027 options."
+      "notes": "a2rs/arrangement.py (D-009 build on lxml: R-109 phrase layout, anchors width=max(4,span+1) with EOFFixes copy rule, chordTemplates dedup, handShapes, bends, tones; parse_arrangement/parse_fretnotes D-028; default_tone/write_tone D-026 item 14 with _vendor/res resources un-ignored) and a2rs/validate.py (D-018 E001-E009+W001-W004 fixture mode, full E001-E013 generated mode; E004=0..max_fret ignore-exempt) implemented. Green: T-020/T-021/T-022/T-028/T-029 (9) + T-026 fixture-mode (2). DEV-027: T-026 parametrized half impossible as written (fix_instrumental contains no instance of any E-code; given dlc key is valid); awaiting human ruling on minimal frozen repair per DEV-027 options. DEV-027a: human authorized minimal frozen repair of test_T026_error_codes restoring per-code hand-made XMLs (base clean chart + per-code mutation; E010-E013 in generated mode); re-frozen per R8 (173 files, hash c5e22b4d). All T-026 green (15 tests)."
     }
   },
   "freeze": {
-    "hash": "559ad44e524cb204dcfd1db105bb5f2c649b85a22c14731d1e4610c459d55a1e",
+    "hash": "c5e22b4d41751f32fb5611cae14878df89df4abd0af107639ac5d2f311051096",
     "date": "2026-12-12",
     "files": 173
   },

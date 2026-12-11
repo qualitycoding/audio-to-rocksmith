@@ -347,3 +347,19 @@ Options for the human:
    as separate non-frozen coverage.
 3. Any other ruling.
 While blocked, `a2rs/validate.py` is committed as D-018-conformant work-in-progress.
+
+## DEV-027a (2026-12-12, S-017) — human ruling on DEV-027: repair T-026 per-code cases
+The human chose option 1. Minimal frozen-test repair applied to
+`tests/test_T026_validate.py::test_T026_error_codes` only (the two fixture-mode
+tests are untouched): the parametrized body now builds one hand-made minimal
+chart per code from a shared clean base (COUNT/default/END phrases, one note, one
+chord, two anchors, ebeats, one section) with exactly the per-code mutation —
+E001 note outside its anchor window; E002 dangling chordId; E003 reused chord
+string; E004 fret 23 > max_fret 22; E005 non-monotone note times; E006 missing
+END phrase; E007 dangling phraseId; E008 section past songLength; E009
+non-increasing ebeats; E010 note before the first non-COUNT iteration; E011 note
+past songLength; E012 101 phrase iterations; E013 invalid dlc_key ("bad key!").
+E010–E013 run in generated mode (dlc_key given), matching "E010–E012 apply to
+generated charts only". `tests/FROZEN_MANIFEST.sha256` regenerated (173 files);
+new freeze hash `c5e22b4d41751f32fb5611cae14878df89df4abd0af107639ac5d2f311051096`.
+All 15 T-026 tests pass with the D-018 implementation.
