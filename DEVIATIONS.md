@@ -71,3 +71,12 @@ pre-declared, fixed-point gate, two fresh-process runs). The pass found and
 fixed real defects (wrong path rewrite in runPackageCase, `Manifest.Length`
 instead of `.Count`), which is recorded as evidence the review happened. The
 remaining ≤3 CI iteration budget for harness compile errors is unchanged.
+
+## DEV-018 (2026-12-11, S-005) — human raised the harness-CI cap from 3 to 4
+After the 3rd CI run failed on NU190x audit-as-errors (BLOCKED.md), the human
+chose option 1: raise the cap and run again with the command-line fix
+(`dotnet restore/build -p:NuGetAudit=false -p:TreatWarningsAsErrors=false`
+in oracles.yml, which applies to the whole restore graph including the
+referenced upstream projects). The cap for harness compile-error iterations
+is 4 for this step. If run 4 still fails on harness compile errors, S-005 is
+BLOCKED(human) again and any further run needs a new human decision.

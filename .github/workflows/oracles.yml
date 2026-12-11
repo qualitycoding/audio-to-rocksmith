@@ -51,16 +51,20 @@ jobs:
 
       - name: Restore (bootstrap or locked-mode)
         working-directory: tools/gen_oracles
+        # -p flags apply to the whole restore graph (incl. the referenced
+        # upstream projects): the pinned Magick.NET 14.10.4 carries published
+        # advisories that the .NET 10 NuGet audit would raise as errors
+        # (NU190x). The pin is deliberate; see DEV-018.
         run: |
           if [ "${{ inputs.bootstrap_lock }}" = "true" ]; then
-            dotnet restore
+            dotnet restore -p:NuGetAudit=false -p:TreatWarningsAsErrors=false
           else
-            dotnet restore --locked-mode
+            dotnet restore --locked-mode -p:NuGetAudit=false -p:TreatWarningsAsErrors=false
           fi
 
       - name: Build harness
         working-directory: tools/gen_oracles
-        run: dotnet build -c Release --no-restore
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=false
 
       - name: Oracle run 1 (fresh process)
         run: >-
