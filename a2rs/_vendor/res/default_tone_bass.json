@@ -1,0 +1,47 @@
+{
+  "GearList": {
+    "Amp": {
+      "Key": "Bass_Amp_CH350B",
+      "KnobValues": {
+        "Bass_Amp_CH350B_15000": -1,
+        "Bass_Amp_CH350B_250": -1,
+        "Bass_Amp_CH350B_2500": 1,
+        "Bass_Amp_CH350B_30": 3,
+        "Bass_Amp_CH350B_7500": -1,
+        "Bass_Amp_CH350B_800": 1,
+        "Bass_Amp_CH350B_90": 0,
+        "Bass_Amp_CH350B_Bass": 75,
+        "Bass_Amp_CH350B_Gain": 10,
+        "Bass_Amp_CH350B_Treble": 46
+      },
+      "Skin": "urn:image:dds:gear_bass_amp_ch350b_2",
+      "SkinIndex": 2,
+      "Type": "Amps"
+    },
+    "Cabinet": {
+      "Key": "Bass_Cab_CH410BC_57_OffAxis",
+      "KnobValues": {},
+      "Skin": "urn:image:dds:gear_bass_cab_ch410bc_2",
+      "SkinIndex": 2,
+      "Type": "Cabinets"
+    },
+    "PostPedal1": {
+      "Category": "30781",
+      "Key": "Bass_Pedal_MBComp",
+      "KnobValues": {
+        "Bass_Pedal_MBComp_Compress": 37,
+        "Bass_Pedal_MBComp_Filter": 240,
+        "Bass_Pedal_MBComp_Rate": 30
+      },
+      "Type": "Pedals"
+    }
+  },
+  "IsCustom": true,
+  "Name": "bass",
+  "NameSeparator": " - ",
+  "ToneDescriptors": [
+    "$[35756]FUZZ",
+    "$[35715]BASS"
+  ],
+  "Volume": "-21.9"
+}

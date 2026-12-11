@@ -1,0 +1,54 @@
+{
+  "GearList": {
+    "Amp": {
+      "Key": "Amp_OrangeAD50",
+      "KnobValues": {
+        "Amp_OrangeAD50_Bass": 40,
+        "Amp_OrangeAD50_Gain": 60,
+        "Amp_OrangeAD50_Mid": 85,
+        "Amp_OrangeAD50_Treble": 80
+      },
+      "Type": "Amps"
+    },
+    "Cabinet": {
+      "Key": "Cab_OrangePPC212OB_Condenser_Cone",
+      "KnobValues": {},
+      "Type": "Cabinets"
+    },
+    "PostPedal1": {
+      "Category": "Reverb",
+      "Key": "Pedal_SpringReverb",
+      "KnobValues": {
+        "Pedal_SpringReverb_Depth": 50,
+        "Pedal_SpringReverb_Mix": 20,
+        "Pedal_SpringReverb_Time": 60
+      },
+      "Type": "Pedals"
+    },
+    "Rack1": {
+      "Category": "30785",
+      "Key": "Rack_StudioEQ",
+      "KnobValues": {
+        "Rack_StudioEQ_Bass": -2,
+        "Rack_StudioEQ_BassFreq": 120,
+        "Rack_StudioEQ_HiMid": 2.5,
+        "Rack_StudioEQ_HiMidFreq": 5,
+        "Rack_StudioEQ_HiMidQ": 0,
+        "Rack_StudioEQ_LoMid": -0.5,
+        "Rack_StudioEQ_LoMidFreq": 1600,
+        "Rack_StudioEQ_LoMidQ": 0,
+        "Rack_StudioEQ_Treble": 0,
+        "Rack_StudioEQ_TrebleFreq": 5.6
+      },
+      "Type": "Racks"
+    }
+  },
+  "IsCustom": true,
+  "Name": "guitar",
+  "NameSeparator": " - ",
+  "ToneDescriptors": [
+    "$[35751]MULTI-EFFECT",
+    "$[35722]DISTORTION"
+  ],
+  "Volume": "-19.8"
+}

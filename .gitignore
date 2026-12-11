@@ -49,7 +49,7 @@ tests/fixtures/generated/**
 !tests/fixtures/generated/t023_thresholds.json
 !tests/fixtures/generated/fixture_facts.json
 !tests/fixtures/generated/loudness.json
-a2rs/_vendor/res/
+a2rs/_vendor/res/*
 !a2rs/_vendor/res/default_tone_guitar.json
 !a2rs/_vendor/res/default_tone_bass.json
 a2rs/_vendor/wwise_templates/
