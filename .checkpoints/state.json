@@ -104,6 +104,11 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "a2rs/state.py; resume/auto-resume (events_raw.json replay), --resume-from xml -> regen + notes.mid, defusedxml parse_arrangement, 0700 work dirs; T-024 (2), T-051, T-052, T-053b green; DEV-030 notes"
+    },
+    "S-020": {
+      "status": "in-progress",
+      "date": "2026-12-12",
+      "notes": "vendor layer + facades done; 6/7 T-065 green; test_T065_psarc_repack blocked on /dev/null (DEV-031)"
     }
   },
   "freeze": {

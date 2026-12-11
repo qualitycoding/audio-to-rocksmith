@@ -440,3 +440,23 @@ are a compatibility surface for the frozen evidence tests.
 - `parse_arrangement` now parses through defusedxml (T-053b); work dirs are
   chmod 0700 (T-053b); CLI `--instrument` is optional and defaults to guitar,
   required by frozen T-024's `--resume-from xml` invocation without it.
+
+## DEV-031 (2026-12-12) — blocked-human: T-065 psarc repack target
+
+**Stage:** S-020 — Evidence T-065.
+
+**Observation:** frozen `test_T065_psarc_repack` repacks to `Path("/dev/null")`
+and immediately re-parses it: `arc.repack("/dev/null"); arc2 = PSARC("/dev/null")`.
+On a real filesystem `/dev/null` discards everything, so `arc2` reads zero bytes
+and parsing fails at the PSAR magic — verified directly in this sandbox
+(write then read returns `b''`). No implementation of genuine file I/O can pass
+this as written; the vendored layer itself is verified (repack to a real path
+gives identical names and byte-identical decrypted content for all 24 entries,
+and all 10 SNG round-trips pass).
+
+**Options for the human (minimal frozen repair, re-freeze per R8):**
+1. Authorise a minimal frozen-test repair of `test_T065_psarc_repack`: repack to
+   `tmp_path / "repack.psarc"` (test already takes `tmp_path`-capable fixture
+   style; add the `tmp_path` fixture) and re-parse that file. No other change.
+2. Leave frozen; record S-020 evidence from the manual repack run (6/7 green)
+   and mark T-065 partially blocked.
