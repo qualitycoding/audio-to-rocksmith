@@ -59,6 +59,11 @@
       "status": "pending",
       "notes": "new in v3.2: post-XML pipeline glue",
       "date": "2026-12-04"
+    },
+    "S-003": {
+      "status": "blocked-human",
+      "date": "2026-12-11",
+      "notes": "fixtures+stubs+54 frozen test files+helpers+check.js(LAYER.md)+params.json committed; red run green state (0 collection errors; only T-003 + pure-helper/mechanism checks pass); S14 measured (guitar U=0.8944->0.79; bass U=0.7889->0.68); wwise_hash cross-checked vs both flat_guitar BNKs; oracle layout completed (DEV-023: to_a2rs_project.py, tones/, song_<key>.bnk paths, ids.json banks shape); both manifests verified; FREEZE HELD pending DEV-024 human gate (U_bass<0.80)"
     }
   },
   "freeze": {

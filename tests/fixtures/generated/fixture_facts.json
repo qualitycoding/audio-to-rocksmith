@@ -1,0 +1,30 @@
+{
+  "arr_bass_RS2": {
+    "capo": 0,
+    "ignore_count": 0,
+    "max_fret": 22,
+    "monotone": true,
+    "notes_outside_anchor": 0
+  },
+  "arr_lead_RS2": {
+    "capo": 0,
+    "ignore_count": 0,
+    "max_fret": 22,
+    "monotone": false,
+    "notes_outside_anchor": 0
+  },
+  "fix_instrumental": {
+    "capo": 0,
+    "ignore_count": 0,
+    "max_fret": 22,
+    "monotone": false,
+    "notes_outside_anchor": 0
+  },
+  "fix_instrumental_capo": {
+    "capo": 5,
+    "ignore_count": 0,
+    "max_fret": 22,
+    "monotone": false,
+    "notes_outside_anchor": 0
+  }
+}

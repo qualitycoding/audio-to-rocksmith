@@ -151,3 +151,55 @@ reproducibility, but a future regeneration on a newer SDK needs no human
 decision provided the two-run diff and the semantic-equivalence checks still
 pass and GENERATOR.md records the actual SDK. The oracles committed from run
 6 (SDK 10.0.405) are unaffected and stand.
+
+## DEV-023 (2026-12-11, S-003) — S-005 oracle layout omission completed during S-003
+S-005 committed the per-case harness inputs at `tests/oracle/inputs/<case>/{project.json,tones/}`
+but did not place the per-case a2rs-input files that D-023 item 6 requires at
+`tests/oracle/package/<case>/`. S-003 completes the layout (no oracle bytes
+regenerated; `ORACLE_MANIFEST.sha256` unaffected — none of the added files are
+manifest entries, and the manifest itself is unchanged):
+1. `tools/gen_oracles/to_a2rs_project.py` (new) converts the harness PascalCase
+   `inputs/<case>/project.json` to `dataclasses.asdict(Project)` a2rs field
+   names with repo-root-relative string paths (D-028 item 23) and writes
+   `package/<case>/project.json`. Read by the frozen `tests/helpers/project_loader.py`.
+2. `inputs/<case>/tones/*.json` copied to `package/<case>/tones/` (D-023 item 6
+   lists tones under package/).
+3. Discovered layout facts the frozen tests now encode: BNK entries live at
+   `audio/windows/song_<key>.bnk` / `song_<key>_preview.bnk` (lowercase
+   "_preview", "song_" prefix); `ids.json` is keyed by BNK entry path
+   (`banks` -> didx/hirc by object type); manifest JSON attributes live under
+   `Entries/<persistent-id>/Attributes`; XML `songLength` is a child element,
+   not a root attribute; the HIRC type-7 parent-bus id is shared between the
+   main and preview banks (only bank/file/sound/action ids must be distinct);
+   the wwise_hash helper (`Play_<DLCKey>` FNV-1 32-bit) was cross-checked
+   against both flat_guitar oracle BNKs before the freeze (D-026 item 12,
+   "S-022 confirms" deleted) and matches. New frozen helper
+   `tests/helpers/oracle_ids.py` loads the per-case `BnkIds`; T-061/T-066/T-077
+   were corrected pre-freeze to the real layout.
+
+## DEV-024 (2026-12-11, S-003) — S-003 BLOCKED(human): T-023 bass U = 0.7889 < 0.80
+Per D-026 item 1 (S14): thresholds = min(0.90|0.85, floor(U-0.10, 0.01)) and
+**if U < 0.80 for either instrument, S-003 writes BLOCKED(human)**. Measured on
+the exact fixtures (research/spikes/S14-t023-thresholds/):
+- guitar: U = 0.8944 -> threshold 0.79
+- bass:   U = 0.7889 -> threshold 0.68  (recall 0.986, precision 0.657 —
+  basic-pitch over-segments the bass render: 108 estimated vs 72 reference
+  notes; consistent with spike S3 bass precision 0.667, so this is a
+  renderer/model interaction, not a fixture defect)
+
+`tests/fixtures/generated/t023_thresholds.json` is written in the measured form
+({guitar, bass, U_guitar, U_bass}) so the freeze can proceed unchanged under
+option 1. Root BLOCKED.md is retired (DEV-014/D-028 item 25), so the entry
+lives here. Options for the human:
+1. Accept thresholds 0.79 / 0.68 and proceed with the freeze and S-011+.
+2. Change the T-023 renderer (e.g. longer minimum note length for bass or a
+   different synth) and re-run S14 — this edits frozen-era fixture code, so
+   the freeze must wait and, per R8, `tests/fixtures/make_fixtures.py` changes
+   require re-freezing after the re-run.
+3. Any other ruling.
+While blocked, S-003 is committed as work-in-progress: fixtures, stubs, all 54
+frozen test files + helpers, check.js + LAYER.md, params.json, red run green
+state (0 collection errors; only T-003 + pure-helper/mechanism checks pass),
+both manifests verified. The freeze (FROZEN_MANIFEST.sha256 + freeze.yml +
+freeze.hash) is held until this gate is ruled on, because a renderer change
+under option 2 would invalidate a completed freeze.

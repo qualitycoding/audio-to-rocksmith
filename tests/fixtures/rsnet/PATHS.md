@@ -23,3 +23,4 @@
 | `bwv0573_flac` | `tests/Rocksmith2014.Audio.Tests/BWV0573_flac.flac` |
 | `test_bnk` | `tests/Rocksmith2014.DLCProject.Tests/test.bnk` |
 | `test_xblock` | `tests/Rocksmith2014.DLCProject.Tests/test.xblock` |
+| `integration_project` | `integration_project.json` |

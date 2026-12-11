@@ -45,6 +45,10 @@ tests/oracle/**
 tests/fixtures/generated/**
 !tests/fixtures/generated/stub_42.48.wem
 !tests/fixtures/generated/cover_oracle.png
+!tests/fixtures/generated/events_raw.json
+!tests/fixtures/generated/t023_thresholds.json
+!tests/fixtures/generated/fixture_facts.json
+!tests/fixtures/generated/loudness.json
 a2rs/_vendor/res/
 a2rs/_vendor/wwise_templates/
 

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "guitar": {
+    "onset_threshold": 0.5,
+    "frame_threshold": 0.3,
+    "minimum_note_length_ms": 58
+  },
+  "bass": {
+    "onset_threshold": 0.5,
+    "frame_threshold": 0.3,
+    "minimum_note_length_ms": 80
+  },
+  "tuning_log": []
+}
