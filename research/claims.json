@@ -407,6 +407,16 @@
    "source": "independent reviewer measurement (R-205)",
    "evidence": "to be committed as research/spikes/S13-bwv0573 (S-005 action 6)",
    "notes": "DEV-003 rule: stays single-source until the script and output are committed."
+  },
+  {
+   "id": "C-042",
+   "claim": "basic-pitch 0.4.0 note-event pitch bends are in units of 1/3 semitone (contour bins), so a2rs NoteEvent.bend_cents = bin * 100/3 cents; bends without multiple_pitch_bends are None.",
+   "kind": "software",
+   "load_bearing": true,
+   "confidence": "verified",
+   "source": "basic_pitch 0.4.0 source: note_creation.py get_pitch_bends L206-212 (\"this is in units of 1/3 semitones\")",
+   "evidence": "a2rs/transcribe.py (bin->cents conversion)",
+   "notes": "Recorded by S-012 action 1."
   }
  ]
 }

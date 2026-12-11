@@ -1,0 +1,150 @@
+{
+ "python": "3.11.2",
+ "seed": 0,
+ "octave_rule": "D-007: drop E if F=E-12 covers >=70% of F and E weaker",
+ "guitar": {
+  "raw_f1": 0.96,
+  "raw_est_notes": 13,
+  "ghost_candidates": [
+   {
+    "e_midi": 52,
+    "f_midi": 40,
+    "e_vel": 0.4517,
+    "f_vel": 0.7726,
+    "overlap_frac_of_f": 0.956,
+    "suppressed": true
+   },
+   {
+    "e_midi": 52,
+    "f_midi": 40,
+    "e_vel": 0.4517,
+    "f_vel": 0.7335,
+    "overlap_frac_of_f": -8.2762,
+    "suppressed": false
+   },
+   {
+    "e_midi": 57,
+    "f_midi": 45,
+    "e_vel": 0.8351,
+    "f_vel": 0.7439,
+    "overlap_frac_of_f": -5.1693,
+    "suppressed": false
+   },
+   {
+    "e_midi": 52,
+    "f_midi": 40,
+    "e_vel": 0.7577,
+    "f_vel": 0.7726,
+    "overlap_frac_of_f": -0.4847,
+    "suppressed": false
+   },
+   {
+    "e_midi": 52,
+    "f_midi": 40,
+    "e_vel": 0.7577,
+    "f_vel": 0.7335,
+    "overlap_frac_of_f": -5.9489,
+    "suppressed": false
+   },
+   {
+    "e_midi": 64,
+    "f_midi": 52,
+    "e_vel": 0.6809,
+    "f_vel": 0.4517,
+    "overlap_frac_of_f": -0.9323,
+    "suppressed": false
+   },
+   {
+    "e_midi": 64,
+    "f_midi": 52,
+    "e_vel": 0.6809,
+    "f_vel": 0.7577,
+    "overlap_frac_of_f": 0.119,
+    "suppressed": false
+   },
+   {
+    "e_midi": 59,
+    "f_midi": 47,
+    "e_vel": 0.7186,
+    "f_vel": 0.7905,
+    "overlap_frac_of_f": -1.4679,
+    "suppressed": false
+   },
+   {
+    "e_midi": 67,
+    "f_midi": 55,
+    "e_vel": 0.3813,
+    "f_vel": 0.8182,
+    "overlap_frac_of_f": 0.881,
+    "suppressed": true
+   }
+  ],
+  "seconds": 1.67
+ },
+ "bass": {
+  "raw_f1": 0.8,
+  "suppressed_f1": 0.8421,
+  "f1_delta": 0.0421,
+  "raw_est_notes": 12,
+  "suppressed_est_notes": 11,
+  "ghost_candidates": [
+   {
+    "e_midi": 57,
+    "f_midi": 45,
+    "e_vel": 0.4362,
+    "f_vel": 0.73,
+    "overlap_frac_of_f": 0.8815,
+    "suppressed": true
+   },
+   {
+    "e_midi": 45,
+    "f_midi": 33,
+    "e_vel": 0.73,
+    "f_vel": 0.7364,
+    "overlap_frac_of_f": -5.0723,
+    "suppressed": false
+   },
+   {
+    "e_midi": 40,
+    "f_midi": 28,
+    "e_vel": 0.7656,
+    "f_vel": 0.6564,
+    "overlap_frac_of_f": -5.1978,
+    "suppressed": false
+   },
+   {
+    "e_midi": 55,
+    "f_midi": 43,
+    "e_vel": 0.3331,
+    "f_vel": 0.8042,
+    "overlap_frac_of_f": 0.2927,
+    "suppressed": false
+   },
+   {
+    "e_midi": 43,
+    "f_midi": 31,
+    "e_vel": 0.8042,
+    "f_vel": 0.6732,
+    "overlap_frac_of_f": -0.1003,
+    "suppressed": false
+   },
+   {
+    "e_midi": 50,
+    "f_midi": 38,
+    "e_vel": 0.3602,
+    "f_vel": 0.7498,
+    "overlap_frac_of_f": 0.3333,
+    "suppressed": false
+   },
+   {
+    "e_midi": 40,
+    "f_midi": 28,
+    "e_vel": 0.4079,
+    "f_vel": 0.6564,
+    "overlap_frac_of_f": 0.6341,
+    "suppressed": false
+   }
+  ],
+  "seconds": 0.67
+ }
+}
