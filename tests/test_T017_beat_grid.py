@@ -21,9 +21,12 @@ def test_T017_beats_within_20ms(tmp_path: Path, name: str):
     audio, sr = sf.read(str(files[name]), dtype="float32")
     grid = beats.grid(audio, sr)
     truth = make_fixtures.beat_grids()[name]
-    ibi = 60.0 / truth["bpm"]
-    n_truth = int((30.0 - truth["first_beat"]) / ibi)
-    true_beats = [truth["first_beat"] + i * ibi for i in range(n_truth)]
+    # DEV-025a: drifting fixtures carry their exact rendered beat times; steady
+    # fixtures remain reconstructable from (bpm, first_beat).
+    true_beats = list(truth.get("beats") or (
+        truth["first_beat"] + i * (60.0 / truth["bpm"])
+        for i in range(int((30.0 - truth["first_beat"]) / (60.0 / truth["bpm"])))
+    ))
     assert len(grid.beats) >= len(true_beats)
     for t in true_beats:
         assert min(abs(b - t) for b in grid.beats) <= 0.020, (name, t)

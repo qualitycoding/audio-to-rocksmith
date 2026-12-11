@@ -275,3 +275,23 @@ work-in-progress with the implementation-time clarification that solve
 normalises overspread input groups (> 80 ms onset span) to singleton groups;
 `chords.group` already enforces the chord span bound, so pipeline behaviour is
 unchanged.
+
+## DEV-025a (2026-12-12, S-013) — human ruling on DEV-025: repair frozen ramp truth
+The human chose option 1. Minimal frozen-set repair applied:
+- `tests/fixtures/make_fixtures.py::beat_grids()` now carries the exact rendered
+  ramp beat lists for `ramp_118_122` and `ramp_115_125` via a new `"beats"`
+  field; the steady fixtures remain `(bpm, first_beat)`-reconstructable.
+- The consuming frozen assertion in `tests/test_T017_beat_grid.py` now prefers
+  an exact `"beats"` list when present; the steady path is unchanged.
+- `tests/FROZEN_MANIFEST.sha256` was regenerated (173 files); new freeze hash
+  `559ad44e524cb204dcfd1db105bb5f2c649b85a22c14731d1e4610c459d55a1e`.
+T-017/T-018 now pass with the D-006 strategy-D implementation.
+
+## DEV-026a (2026-12-12, S-016) — human ruling on DEV-026: repair T-013 pitch set
+The human chose option 1. Minimal frozen-test repair applied:
+- `tests/test_T013_fretmap_optimal.py` changes only the pitch set, from
+  `[40, 47, 45, 52, 59, 64]` to `[65, 47, 45, 52, 59, 64]`, making the frozen
+  exhaustive six-string bijection candidate space non-empty (8 assignments).
+- `tests/FROZEN_MANIFEST.sha256` was regenerated with the same new freeze hash
+  `559ad44e524cb204dcfd1db105bb5f2c649b85a22c14731d1e4610c459d55a1e`.
+T-010..T-016 now pass with the D-008 implementation.

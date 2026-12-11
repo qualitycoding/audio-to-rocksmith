@@ -29,7 +29,9 @@ def _state_cost(group, assignment, weights):
 
 def test_T013_optimal_against_exhaustive():
     # 6-note sequence over 6 strings: every bijection is a candidate.
-    notes = [_n(m, i * 0.5) for i, m in enumerate([40, 47, 45, 52, 59, 64])]
+    # DEV-026a: repaired from [40, ...] so the frozen exhaustive candidate
+    # space is non-empty (40 made the six-note bijection space provably empty).
+    notes = [_n(m, i * 0.5) for i, m in enumerate([65, 47, 45, 52, 59, 64])]
     result = fretmap.solve([notes], GUITAR, 22)
 
     candidates = []

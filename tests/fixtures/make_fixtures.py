@@ -162,8 +162,9 @@ def beat_grids() -> dict[str, dict]:
         "click_120": {"bpm": 120.0, "first_beat": 0.0},
         "riff_120": {"bpm": 120.0, "first_beat": 0.0},
         "riff_97_offset": {"bpm": 97.0, "first_beat": 0.35},
-        "ramp_118_122": {"bpm": 120.0, "first_beat": 0.0},
-        "ramp_115_125": {"bpm": 120.0, "first_beat": 0.0},
+        # DEV-025a: ramps must use the exact times their audio was rendered from.
+        "ramp_118_122": {"bpm": 120.0, "first_beat": 0.0, "beats": _ramp_beats(118.0, 122.0, 0.0, 30.0)},
+        "ramp_115_125": {"bpm": 120.0, "first_beat": 0.0, "beats": _ramp_beats(115.0, 125.0, 0.0, 30.0)},
     }
 
 
