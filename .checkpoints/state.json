@@ -79,6 +79,11 @@
       "status": "blocked-human",
       "date": "2026-12-12",
       "notes": "a2rs/beats.py implements D-006 strategy D (22.05kHz mono, beat_track hop256, onset snap ±40ms ties earlier, gap fill >1.5x median IBI, local-IBI end extrapolation, x/8 InputError, <8 beats BeatGridError, --bpm constant grid no detection/snapping/backward extension, 5-beat-median unsteady flag). T-018 and steady T-017 fixtures pass; ramp audio matches actual _ramp_beats within 8.1/8.7ms max but frozen T-017 reconstructs ramps as constant 120 BPM grids (max errors 138.6/255.4ms). DEV-025 BLOCKED(human); evidence research/spikes/S10-beat-track/result_s013_t017.json; freeze intact."
+    },
+    "S-014": {
+      "status": "done",
+      "date": "2026-12-12",
+      "notes": "a2rs/chords.py implements D-009b/D-028 item19/D-029 item8: strum look-ahead first (longest >=3 onset run, gaps <=40ms, span <=strum_max, strictly monotone pitch), max_notes cap with overflow new group; otherwise inclusive 30ms chaining to previous cluster onset (window+1e-9) capped by span and max_notes. Done-when green: T-019 (4 tests). Freeze intact."
     }
   },
   "freeze": {
