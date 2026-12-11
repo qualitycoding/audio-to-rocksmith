@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "FSharp.Core": {
+        "type": "Direct",
+        "requested": "[10.1.405, )",
+        "resolved": "10.1.405",
+        "contentHash": "uHt1YdyTdtPKtcD/OWkaxqRsG4RMOfWWxiCQjJ/VkkkJXHns5T5S/N7vBbz7F9Bsvv54ZJEVPaMLToIAomaocg=="
+      },
+      "FSharp.SystemTextJson": {
+        "type": "Transitive",
+        "resolved": "1.4.36",
+        "contentHash": "1xLk0SBF1nedD74B77rcArjD2d+DeZwbNI7BVCAyKwIBERo1VoX8Mf4AtX0OV2L3ZeM/XS1b6BuhXCyoh0KBnw==",
+        "dependencies": {
+          "FSharp.Core": "4.7.0"
+        }
+      },
+      "Magick.NET-Q8-x64": {
+        "type": "Transitive",
+        "resolved": "14.10.4",
+        "contentHash": "9C5+XBG4Si5pgwaVCCOatyrqClohxhuNCWEYQISqfhqdpi6gWeHI/ZcAg1YjduRzZPxPnkZUbZCw7Qn5/KQu7w==",
+        "dependencies": {
+          "Magick.NET.Core": "14.10.4"
+        }
+      },
+      "Magick.NET.Core": {
+        "type": "Transitive",
+        "resolved": "14.10.4",
+        "contentHash": "2OvmKkpHoe3f8LlhngRSrRb2f4uB2AAc5MNT0aDW97SMdpkpWYnKG1zaeCaU0dmBp4FaZ0/FawhcalaOOlgbng=="
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.5",
+        "contentHash": "nCBmCx0Xemlu65ZiWMcXbvfvtznKxf4/YYKF9R28QkqdI9lTikedGqzJ28/xmdGGsxUnsP5/3TQGpiPwVjK0dA==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.5"
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Embedded": {
+        "type": "Transitive",
+        "resolved": "10.0.5",
+        "contentHash": "DQzkbLFNfwmjxErAnWyZTTyBd4cMo6vmGteM4Ayedhk5Pccm2VuKoeKcOZjJG1T+dYK6lMCNk2L7Ftl7dLhgqg==",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.5"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.5",
+        "contentHash": "/HUHJ0tw/LQvD0DZrz50eQy/3z7PfX7WWEaXnjKTV9/TNdcgFlNTZGo49QhS7PTmhDqMyHRMqAXSBxLh0vso4g=="
+      },
+      "Microsoft.IO.RecyclableMemoryStream": {
+        "type": "Transitive",
+        "resolved": "3.0.1",
+        "contentHash": "s/s20YTVY9r9TPfTrN5g8zPF1YhwxyqO6PxUkrYTGI2B+OGPe9AdajWZrLhFqXIvqIW23fnUE4+ztrUWNU1+9g=="
+      },
+      "Microsoft.ML": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "MFzWjiYVHts3XKzyyVBINhvaLkUBy7KOLRowdyXmu1UUYGYQYYUdgAPNV8cHsLeikbzXLt05ehRiweGzF/3alQ==",
+        "dependencies": {
+          "Microsoft.ML.CpuMath": "4.0.0",
+          "Microsoft.ML.DataView": "4.0.0",
+          "Newtonsoft.Json": "13.0.3",
+          "System.CodeDom": "8.0.0"
+        }
+      },
+      "Microsoft.ML.CpuMath": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "hIIguq5lO309euKyF0ZiMmpBX5pGvz/0Tpj6aAIiqfRMz/yOVn3JoiPdpjPkRI+1Zkih0fWwu0eTjEkjuDI+6A==",
+        "dependencies": {
+          "System.Numerics.Tensors": "8.0.0"
+        }
+      },
+      "Microsoft.ML.DataView": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "qFLqB+uv+DQvm3xsKeQ83sjw/0Hh9LxZkCDnHOC2lc869yLBXHEtggf+7GccRXYNoB/PnaveRVuWQk3s3uuZKw=="
+      },
+      "Microsoft.ML.FastTree": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "iHyVrNaNWF4LbRCCoGd2v3gOUp/xZV6Ld0ozZz/YAGb7xgbVxc82bTkHbmfvWYR4TFMNBoqsAjH61h5cBXoM6Q==",
+        "dependencies": {
+          "Microsoft.ML": "4.0.0"
+        }
+      },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "System.CodeDom": {
+        "type": "Transitive",
+        "resolved": "8.0.0",
+        "contentHash": "WTlRjL6KWIMr/pAaq3rYqh0TJlzpouaQ/W1eelssHgtlwHAH25jXTkUphTYx9HaIIf7XA6qs/0+YhtLEQRkJ+Q=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "8.0.0",
+        "contentHash": "fhODzTe9ON9IzmRfyVeA6L8yXOciMtpq1YufkRVBliggcVKZE+XDxqIn46+yF4PWR6wNPuDpXtPpuY86VcKxUA=="
+      },
+      "rocksmith2014.common": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "FSharp.SystemTextJson": "[1.4.36, )",
+          "Microsoft.IO.RecyclableMemoryStream": "[3.0.1, )",
+          "Newtonsoft.Json": "[13.0.4, )",
+          "Rocksmith2014.FSharpExtensions": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.conversion": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Microsoft.Extensions.FileProviders.Embedded": "[10.0.5, )",
+          "Rocksmith2014.Common": "[1.0.0, )",
+          "Rocksmith2014.SNG": "[1.0.0, )",
+          "Rocksmith2014.XML": "[1.1.1, )",
+          "Rocksmith2014.XML.Extension": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.dd": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Rocksmith2014.DD.Model": "[1.0.0, )",
+          "Rocksmith2014.FSharpExtensions": "[1.0.0, )",
+          "Rocksmith2014.XML": "[1.1.1, )",
+          "Rocksmith2014.XML.Extension": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.dd.model": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.ML": "[4.0.0, )",
+          "Microsoft.ML.FastTree": "[4.0.0, )"
+        }
+      },
+      "rocksmith2014.dlcproject": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "FSharp.SystemTextJson": "[1.4.36, )",
+          "Magick.NET-Q8-x64": "[14.10.4, )",
+          "Rocksmith2014.Conversion": "[1.0.0, )",
+          "Rocksmith2014.DD": "[1.0.0, )",
+          "Rocksmith2014.PSARC": "[1.0.0, )",
+          "Rocksmith2014.SNG": "[1.0.0, )",
+          "Rocksmith2014.XML": "[1.1.1, )",
+          "Rocksmith2014.XML.Processing": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.fsharpextensions": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )"
+        }
+      },
+      "rocksmith2014.psarc": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Rocksmith2014.Common": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.sng": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Rocksmith2014.Common": "[1.0.0, )"
+        }
+      },
+      "rocksmith2014.xml": {
+        "type": "Project"
+      },
+      "rocksmith2014.xml.extension": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Rocksmith2014.XML": "[1.1.1, )"
+        }
+      },
+      "rocksmith2014.xml.processing": {
+        "type": "Project",
+        "dependencies": {
+          "FSharp.Core": "[10.1.201, )",
+          "Rocksmith2014.FSharpExtensions": "[1.0.0, )",
+          "Rocksmith2014.XML": "[1.1.1, )"
+        }
+      }
+    }
+  }
+}

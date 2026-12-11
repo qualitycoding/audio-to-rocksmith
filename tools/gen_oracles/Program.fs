@@ -117,7 +117,7 @@ let runPackageCase (name: string) =
     // them against the project file's directory, so rewrite to absolute paths
     // in the temp copy.
     let projText =
-        File.ReadAllText(inRepo (sprintf "tests/oracle/package/%s/project.json" name))
+        File.ReadAllText(inRepo (sprintf "tests/oracle/inputs/%s/project.json" name))
             .Replace("tests/fixtures/generated/", repoRoot + "/tests/fixtures/generated/")
             .Replace("tests/oracle/xml/", caseTemp + "/")
             .Replace("tests/fixtures/rsnet/", repoRoot + "/tests/fixtures/rsnet/")

@@ -1,0 +1,33 @@
+{
+  "pre_declared": [
+    "LastConversionDateTime (XmlToSng.fs:256, AttributesCreation.fs:411)",
+    "random bank/sound/bus/action/persistent/master IDs (SoundBank.fs:289-291)",
+    "WEM fileID = abs(hash name) (SoundBank.fs:290)",
+    "showlight fog notes (ShowLightGenerator.fs:49-76)",
+    "aggregate-graph UUID/LLID (GraphItem.fs:23-24,38)",
+    "line endings (compared after parsing)"
+  ],
+  "observed_in_two_run_diff": [
+    "package/flat_bass/audio/windows/: wem fileID names differ across runs (pre-declared volatile)",
+    "package/flat_capo2/audio/windows/: wem fileID names differ across runs (pre-declared volatile)",
+    "package/flat_guitar/audio/windows/: wem fileID names differ across runs (pre-declared volatile)",
+    "sng/fix_instrumental.txt: chord ID assignment order (ConvertInstrumental.fs:173 Array.Parallel.map race; semantic equality verified)",
+    "package/flat_bass/a2ra2rsxflatb536bc544_aggregategraph.nt: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_bass/audio/windows/song_a2ra2rsxflatb536bc544.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_bass/audio/windows/song_a2ra2rsxflatb536bc544_preview.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_bass/manifests/songs_dlc_a2ra2rsxflatb536bc544/a2ra2rsxflatb536bc544_bass.json: LastConversionDateTime/line-endings (pre-declared)",
+    "package/flat_bass/songs/arr/a2ra2rsxflatb536bc544_showlights.xml: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_capo2/a2ra2rsxflatc536bc544_aggregategraph.nt: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_capo2/audio/windows/song_a2ra2rsxflatc536bc544.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_capo2/audio/windows/song_a2ra2rsxflatc536bc544_preview.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_capo2/manifests/songs_dlc_a2ra2rsxflatc536bc544/a2ra2rsxflatc536bc544_lead.json: LastConversionDateTime/line-endings (pre-declared)",
+    "package/flat_capo2/songs/arr/a2ra2rsxflatc536bc544_showlights.xml: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_guitar/a2ra2rsxflatg536bc544_aggregategraph.nt: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_guitar/audio/windows/song_a2ra2rsxflatg536bc544.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_guitar/audio/windows/song_a2ra2rsxflatg536bc544_preview.bnk: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "package/flat_guitar/manifests/songs_dlc_a2ra2rsxflatg536bc544/a2ra2rsxflatg536bc544_lead.json: LastConversionDateTime/line-endings (pre-declared)",
+    "package/flat_guitar/songs/arr/a2ra2rsxflatg536bc544_showlights.xml: pre-declared volatile (random IDs / graph UUID / fog notes)",
+    "sng/fix_instrumental.sng: chord ID assignment order (same case as canonicalised dump)"
+  ],
+  "unexpected": []
+}

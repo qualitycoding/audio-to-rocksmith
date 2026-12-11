@@ -1,0 +1,1008 @@
+{ Beats =
+   [|{ Time = 0.0f
+       Measure = 1s
+       Beat = 0s
+       PhraseIteration = 0
+       Mask = FirstBeatOfMeasure }; { Time = 0.5f
+                                      Measure = 1s
+                                      Beat = 1s
+                                      PhraseIteration = 0
+                                      Mask = None }; { Time = 1.0f
+                                                       Measure = 1s
+                                                       Beat = 2s
+                                                       PhraseIteration = 0
+                                                       Mask = None };
+     { Time = 1.5f
+       Measure = 1s
+       Beat = 3s
+       PhraseIteration = 0
+       Mask = None }; { Time = 2.0f
+                        Measure = 2s
+                        Beat = 0s
+                        PhraseIteration = 0
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 2.5f
+       Measure = 2s
+       Beat = 1s
+       PhraseIteration = 1
+       Mask = None }; { Time = 3.0f
+                        Measure = 2s
+                        Beat = 2s
+                        PhraseIteration = 1
+                        Mask = None }; { Time = 3.5f
+                                         Measure = 2s
+                                         Beat = 3s
+                                         PhraseIteration = 1
+                                         Mask = None };
+     { Time = 4.0f
+       Measure = 3s
+       Beat = 0s
+       PhraseIteration = 1
+       Mask = FirstBeatOfMeasure }; { Time = 4.5f
+                                      Measure = 3s
+                                      Beat = 1s
+                                      PhraseIteration = 1
+                                      Mask = None }; { Time = 5.0f
+                                                       Measure = 3s
+                                                       Beat = 2s
+                                                       PhraseIteration = 1
+                                                       Mask = None };
+     { Time = 5.5f
+       Measure = 3s
+       Beat = 3s
+       PhraseIteration = 1
+       Mask = None }; { Time = 6.0f
+                        Measure = 4s
+                        Beat = 0s
+                        PhraseIteration = 1
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 6.5f
+       Measure = 4s
+       Beat = 1s
+       PhraseIteration = 1
+       Mask = None }; { Time = 7.0f
+                        Measure = 4s
+                        Beat = 2s
+                        PhraseIteration = 1
+                        Mask = None }; { Time = 7.5f
+                                         Measure = 4s
+                                         Beat = 3s
+                                         PhraseIteration = 1
+                                         Mask = None };
+     { Time = 8.0f
+       Measure = 5s
+       Beat = 0s
+       PhraseIteration = 1
+       Mask = FirstBeatOfMeasure }; { Time = 8.5f
+                                      Measure = 5s
+                                      Beat = 1s
+                                      PhraseIteration = 1
+                                      Mask = None }; { Time = 9.0f
+                                                       Measure = 5s
+                                                       Beat = 2s
+                                                       PhraseIteration = 1
+                                                       Mask = None };
+     { Time = 9.5f
+       Measure = 5s
+       Beat = 3s
+       PhraseIteration = 1
+       Mask = None }; { Time = 10.0f
+                        Measure = 6s
+                        Beat = 0s
+                        PhraseIteration = 1
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 10.5f
+       Measure = 6s
+       Beat = 1s
+       PhraseIteration = 2
+       Mask = None }; { Time = 11.0f
+                        Measure = 6s
+                        Beat = 2s
+                        PhraseIteration = 2
+                        Mask = None }; { Time = 11.5f
+                                         Measure = 6s
+                                         Beat = 3s
+                                         PhraseIteration = 2
+                                         Mask = None };
+     { Time = 12.0f
+       Measure = 7s
+       Beat = 0s
+       PhraseIteration = 2
+       Mask = FirstBeatOfMeasure }; { Time = 12.5f
+                                      Measure = 7s
+                                      Beat = 1s
+                                      PhraseIteration = 2
+                                      Mask = None }; { Time = 13.0f
+                                                       Measure = 7s
+                                                       Beat = 2s
+                                                       PhraseIteration = 2
+                                                       Mask = None };
+     { Time = 13.5f
+       Measure = 7s
+       Beat = 3s
+       PhraseIteration = 2
+       Mask = None }; { Time = 14.0f
+                        Measure = 8s
+                        Beat = 0s
+                        PhraseIteration = 2
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 14.5f
+       Measure = 8s
+       Beat = 1s
+       PhraseIteration = 2
+       Mask = None }; { Time = 15.0f
+                        Measure = 8s
+                        Beat = 2s
+                        PhraseIteration = 2
+                        Mask = None }; { Time = 15.5f
+                                         Measure = 8s
+                                         Beat = 3s
+                                         PhraseIteration = 2
+                                         Mask = None };
+     { Time = 16.0f
+       Measure = 9s
+       Beat = 0s
+       PhraseIteration = 2
+       Mask = FirstBeatOfMeasure }; { Time = 16.5f
+                                      Measure = 9s
+                                      Beat = 1s
+                                      PhraseIteration = 2
+                                      Mask = None }; { Time = 17.0f
+                                                       Measure = 9s
+                                                       Beat = 2s
+                                                       PhraseIteration = 2
+                                                       Mask = None };
+     { Time = 17.5f
+       Measure = 9s
+       Beat = 3s
+       PhraseIteration = 2
+       Mask = None }; { Time = 18.0f
+                        Measure = 10s
+                        Beat = 0s
+                        PhraseIteration = 2
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 18.5f
+       Measure = 10s
+       Beat = 1s
+       PhraseIteration = 3
+       Mask = None }; { Time = 19.0f
+                        Measure = 10s
+                        Beat = 2s
+                        PhraseIteration = 3
+                        Mask = None }; { Time = 19.5f
+                                         Measure = 10s
+                                         Beat = 3s
+                                         PhraseIteration = 3
+                                         Mask = None };
+     { Time = 20.0f
+       Measure = 11s
+       Beat = 0s
+       PhraseIteration = 3
+       Mask = FirstBeatOfMeasure }; { Time = 20.5f
+                                      Measure = 11s
+                                      Beat = 1s
+                                      PhraseIteration = 3
+                                      Mask = None }; { Time = 21.0f
+                                                       Measure = 11s
+                                                       Beat = 2s
+                                                       PhraseIteration = 3
+                                                       Mask = None };
+     { Time = 21.5f
+       Measure = 11s
+       Beat = 3s
+       PhraseIteration = 3
+       Mask = None }; { Time = 22.0f
+                        Measure = 12s
+                        Beat = 0s
+                        PhraseIteration = 3
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 22.5f
+       Measure = 12s
+       Beat = 1s
+       PhraseIteration = 3
+       Mask = None }; { Time = 23.0f
+                        Measure = 12s
+                        Beat = 2s
+                        PhraseIteration = 3
+                        Mask = None }; { Time = 23.5f
+                                         Measure = 12s
+                                         Beat = 3s
+                                         PhraseIteration = 3
+                                         Mask = None };
+     { Time = 24.0f
+       Measure = 13s
+       Beat = 0s
+       PhraseIteration = 3
+       Mask = FirstBeatOfMeasure }; { Time = 24.5f
+                                      Measure = 13s
+                                      Beat = 1s
+                                      PhraseIteration = 3
+                                      Mask = None }; { Time = 25.0f
+                                                       Measure = 13s
+                                                       Beat = 2s
+                                                       PhraseIteration = 3
+                                                       Mask = None };
+     { Time = 25.5f
+       Measure = 13s
+       Beat = 3s
+       PhraseIteration = 3
+       Mask = None }; { Time = 26.0f
+                        Measure = 14s
+                        Beat = 0s
+                        PhraseIteration = 3
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 26.5f
+       Measure = 14s
+       Beat = 1s
+       PhraseIteration = 4
+       Mask = None }; { Time = 27.0f
+                        Measure = 14s
+                        Beat = 2s
+                        PhraseIteration = 4
+                        Mask = None }; { Time = 27.5f
+                                         Measure = 14s
+                                         Beat = 3s
+                                         PhraseIteration = 4
+                                         Mask = None };
+     { Time = 28.0f
+       Measure = 15s
+       Beat = 0s
+       PhraseIteration = 4
+       Mask = FirstBeatOfMeasure }; { Time = 28.5f
+                                      Measure = 15s
+                                      Beat = 1s
+                                      PhraseIteration = 4
+                                      Mask = None }; { Time = 29.0f
+                                                       Measure = 15s
+                                                       Beat = 2s
+                                                       PhraseIteration = 4
+                                                       Mask = None };
+     { Time = 29.5f
+       Measure = 15s
+       Beat = 3s
+       PhraseIteration = 4
+       Mask = None }; { Time = 30.0f
+                        Measure = 16s
+                        Beat = 0s
+                        PhraseIteration = 4
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 30.5f
+       Measure = 16s
+       Beat = 1s
+       PhraseIteration = 4
+       Mask = None }; { Time = 31.0f
+                        Measure = 16s
+                        Beat = 2s
+                        PhraseIteration = 4
+                        Mask = None }; { Time = 31.5f
+                                         Measure = 16s
+                                         Beat = 3s
+                                         PhraseIteration = 4
+                                         Mask = None };
+     { Time = 32.0f
+       Measure = 17s
+       Beat = 0s
+       PhraseIteration = 4
+       Mask = FirstBeatOfMeasure }; { Time = 32.5f
+                                      Measure = 17s
+                                      Beat = 1s
+                                      PhraseIteration = 4
+                                      Mask = None }; { Time = 33.0f
+                                                       Measure = 17s
+                                                       Beat = 2s
+                                                       PhraseIteration = 4
+                                                       Mask = None };
+     { Time = 33.5f
+       Measure = 17s
+       Beat = 3s
+       PhraseIteration = 4
+       Mask = None }; { Time = 34.0f
+                        Measure = 18s
+                        Beat = 0s
+                        PhraseIteration = 4
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 34.5f
+       Measure = 18s
+       Beat = 1s
+       PhraseIteration = 5
+       Mask = None }; { Time = 35.0f
+                        Measure = 18s
+                        Beat = 2s
+                        PhraseIteration = 5
+                        Mask = None }; { Time = 35.5f
+                                         Measure = 18s
+                                         Beat = 3s
+                                         PhraseIteration = 5
+                                         Mask = None };
+     { Time = 36.0f
+       Measure = 19s
+       Beat = 0s
+       PhraseIteration = 5
+       Mask = FirstBeatOfMeasure }; { Time = 36.5f
+                                      Measure = 19s
+                                      Beat = 1s
+                                      PhraseIteration = 5
+                                      Mask = None }; { Time = 37.0f
+                                                       Measure = 19s
+                                                       Beat = 2s
+                                                       PhraseIteration = 5
+                                                       Mask = None };
+     { Time = 37.5f
+       Measure = 19s
+       Beat = 3s
+       PhraseIteration = 5
+       Mask = None }; { Time = 38.0f
+                        Measure = 20s
+                        Beat = 0s
+                        PhraseIteration = 5
+                        Mask = FirstBeatOfMeasure, EvenMeasure };
+     { Time = 38.5f
+       Measure = 20s
+       Beat = 1s
+       PhraseIteration = 5
+       Mask = None }; { Time = 39.0f
+                        Measure = 20s
+                        Beat = 2s
+                        PhraseIteration = 5
+                        Mask = None }; { Time = 39.5f
+                                         Measure = 20s
+                                         Beat = 3s
+                                         PhraseIteration = 5
+                                         Mask = None };
+     { Time = 40.0f
+       Measure = 21s
+       Beat = 0s
+       PhraseIteration = 5
+       Mask = FirstBeatOfMeasure }|]
+  Phrases =
+   [|{ Solo = 0y
+       Disparity = 0y
+       Ignore = 0y
+       MaxDifficulty = 0
+       IterationCount = 1
+       Name = "COUNT" }; { Solo = 0y
+                           Disparity = 0y
+                           Ignore = 0y
+                           MaxDifficulty = 0
+                           IterationCount = 1
+                           Name = "p1" }; { Solo = 0y
+                                            Disparity = 0y
+                                            Ignore = 0y
+                                            MaxDifficulty = 0
+                                            IterationCount = 1
+                                            Name = "p2" }; { Solo = 0y
+                                                             Disparity = 0y
+                                                             Ignore = 0y
+                                                             MaxDifficulty = 0
+                                                             IterationCount = 1
+                                                             Name = "p3" };
+     { Solo = 0y
+       Disparity = 0y
+       Ignore = 0y
+       MaxDifficulty = 0
+       IterationCount = 1
+       Name = "p4" }; { Solo = 0y
+                        Disparity = 0y
+                        Ignore = 0y
+                        MaxDifficulty = 0
+                        IterationCount = 1
+                        Name = "END" }|]
+  Chords = [|{ Mask = None
+               Frets = [|3y; 2y; 0y; 0y; 0y; 3y|]
+               Fingers = [|2y; 1y; -1y; -1y; -1y; 3y|]
+               Notes = [|43; 47; 52; 57; 61; 67|]
+               Name = "G" }|]
+  ChordNotes =
+   [|{ Mask =
+        [|Sustain; Sustain; Open, Sustain; Open, Sustain; Open, Sustain; Sustain|]
+       BendData =
+        [|{ BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 };
+          { BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 };
+          { BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 };
+          { BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 };
+          { BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 };
+          { BendValues =
+             [|{ Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }; { Time = 0.0f
+                                                   Step = 0.0f };
+               { Time = 0.0f
+                 Step = 0.0f }; { Time = 0.0f
+                                  Step = 0.0f }|]
+            UsedCount = 0 }|]
+       SlideTo = [|-1y; -1y; -1y; -1y; -1y; -1y|]
+       SlideUnpitchTo = [|-1y; -1y; -1y; -1y; -1y; -1y|]
+       Vibrato = [|0s; 0s; 0s; 0s; 0s; 0s|] }|]
+  Vocals = [||]
+  SymbolsHeaders = [||]
+  SymbolsTextures = [||]
+  SymbolDefinitions = [||]
+  PhraseIterations =
+   [|{ PhraseId = 0
+       StartTime = 0.0f
+       EndTime = 2.0f
+       Difficulty = [|0; 0; 0|] }; { PhraseId = 1
+                                     StartTime = 2.0f
+                                     EndTime = 10.0f
+                                     Difficulty = [|2; 7; 11|] };
+     { PhraseId = 2
+       StartTime = 10.0f
+       EndTime = 18.0f
+       Difficulty = [|2; 7; 11|] }; { PhraseId = 3
+                                      StartTime = 18.0f
+                                      EndTime = 26.0f
+                                      Difficulty = [|2; 7; 11|] };
+     { PhraseId = 4
+       StartTime = 26.0f
+       EndTime = 34.0f
+       Difficulty = [|2; 7; 11|] }; { PhraseId = 5
+                                      StartTime = 34.0f
+                                      EndTime = 40.0f
+                                      Difficulty = [|0; 0; 0|] }|]
+  PhraseExtraInfo = [||]
+  NewLinkedDifficulties = [||]
+  Actions = [||]
+  Events =
+   [|{ Time = 0.0f
+       Name = "dna_none" }; { Time = 2.0f
+                              Name = "E3" }; { Time = 2.0f
+                                               Name = "dna_riff" };
+     { Time = 40.0f
+       Name = "E13" }|]
+  Tones = [||]
+  DNAs = [|{ Time = 0.0f
+             DnaId = 0 }; { Time = 2.0f
+                            DnaId = 2 }|]
+  Sections =
+   [|{ Name = "riff"
+       Number = 1
+       StartTime = 2.0f
+       EndTime = 18.0f
+       StartPhraseIterationId = 1
+       EndPhraseIterationId = 2
+       StringMask =
+        [|63y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y;
+          0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y;
+          0y|] };
+     { Name = "riff"
+       Number = 2
+       StartTime = 18.0f
+       EndTime = 40.0f
+       StartPhraseIterationId = 3
+       EndPhraseIterationId = 5
+       StringMask =
+        [|17y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y;
+          0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y; 0y;
+          0y|] }|]
+  Levels =
+   [|{ Difficulty = 0
+       Anchors =
+        [|{ StartTime = 2.0f
+            EndTime = 10.0f
+            FirstNoteTime = 2.0f
+            LastNoteTime = 8.0f
+            FretId = 0y
+            Width = 4
+            PhraseIterationId = 1 }; { StartTime = 10.0f
+                                       EndTime = 18.0f
+                                       FirstNoteTime = 10.0f
+                                       LastNoteTime = 11.0f
+                                       FretId = 0y
+                                       Width = 4
+                                       PhraseIterationId = 2 };
+          { StartTime = 18.0f
+            EndTime = 26.0f
+            FirstNoteTime = 3.402823466e+38f
+            LastNoteTime = 1.175494351e-38f
+            FretId = 2y
+            Width = 4
+            PhraseIterationId = 3 }; { StartTime = 26.0f
+                                       EndTime = 34.0f
+                                       FirstNoteTime = 26.0f
+                                       LastNoteTime = 33.5f
+                                       FretId = 10y
+                                       Width = 4
+                                       PhraseIterationId = 4 };
+          { StartTime = 34.0f
+            EndTime = 34.0f
+            FirstNoteTime = 3.402823466e+38f
+            LastNoteTime = 1.175494351e-38f
+            FretId = 0y
+            Width = 4
+            PhraseIterationId = 5 }|]
+       AnchorExtensions = [||]
+       HandShapes = [|{ ChordId = 0
+                        StartTime = 10.0f
+                        EndTime = 11.0f
+                        FirstNoteTime = 10.0f
+                        LastNoteTime = -1.0f }|]
+       Arpeggios = [||]
+       Notes =
+        [|{ Mask = Sustain, LeftHand, Single
+            Flags = 1u
+            Hash = 3403017433u
+            Time = 2.0f
+            StringIndex = 0y
+            Fret = 3y
+            AnchorFret = 0y
+            AnchorWidth = 4y
+            ChordId = -1
+            ChordNotesId = -1
+            PhraseId = 1
+            PhraseIterationId = 1
+            FingerPrintId = [|-1s; -1s|]
+            NextIterNote = 1s
+            PrevIterNote = -1s
+            ParentPrevNote = -1s
+            SlideTo = -1y
+            SlideUnpitchTo = -1y
+            LeftHand = 2y
+            Tap = -1y
+            PickDirection = 0y
+            Slap = -1y
+            Pluck = -1y
+            Vibrato = 0s
+            Sustain = 0.5f
+            MaxBend = 0.0f
+            BendData = [||] }; { Mask = LeftHand, Single
+                                 Flags = 0u
+                                 Hash = 332901732u
+                                 Time = 2.5f
+                                 StringIndex = 1y
+                                 Fret = 2y
+                                 AnchorFret = 0y
+                                 AnchorWidth = 4y
+                                 ChordId = -1
+                                 ChordNotesId = -1
+                                 PhraseId = 1
+                                 PhraseIterationId = 1
+                                 FingerPrintId = [|-1s; -1s|]
+                                 NextIterNote = 2s
+                                 PrevIterNote = 0s
+                                 ParentPrevNote = -1s
+                                 SlideTo = -1y
+                                 SlideUnpitchTo = -1y
+                                 LeftHand = 1y
+                                 Tap = -1y
+                                 PickDirection = 0y
+                                 Slap = -1y
+                                 Pluck = -1y
+                                 Vibrato = 0s
+                                 Sustain = 0.0f
+                                 MaxBend = 0.0f
+                                 BendData = [||] };
+          { Mask = Sustain, LeftHand, Single
+            Flags = 0u
+            Hash = 2106414705u
+            Time = 4.0f
+            StringIndex = 5y
+            Fret = 3y
+            AnchorFret = 0y
+            AnchorWidth = 4y
+            ChordId = -1
+            ChordNotesId = -1
+            PhraseId = 1
+            PhraseIterationId = 1
+            FingerPrintId = [|-1s; -1s|]
+            NextIterNote = 3s
+            PrevIterNote = 1s
+            ParentPrevNote = -1s
+            SlideTo = -1y
+            SlideUnpitchTo = -1y
+            LeftHand = 3y
+            Tap = -1y
+            PickDirection = 0y
+            Slap = -1y
+            Pluck = -1y
+            Vibrato = 0s
+            Sustain = 1.0f
+            MaxBend = 0.0f
+            BendData = [||] }; { Mask = Open, Single
+                                 Flags = 0u
+                                 Hash = 2539866914u
+                                 Time = 6.0f
+                                 StringIndex = 3y
+                                 Fret = 0y
+                                 AnchorFret = 0y
+                                 AnchorWidth = 4y
+                                 ChordId = -1
+                                 ChordNotesId = -1
+                                 PhraseId = 1
+                                 PhraseIterationId = 1
+                                 FingerPrintId = [|-1s; -1s|]
+                                 NextIterNote = 4s
+                                 PrevIterNote = 2s
+                                 ParentPrevNote = -1s
+                                 SlideTo = -1y
+                                 SlideUnpitchTo = -1y
+                                 LeftHand = -1y
+                                 Tap = -1y
+                                 PickDirection = 0y
+                                 Slap = -1y
+                                 Pluck = -1y
+                                 Vibrato = 0s
+                                 Sustain = 0.0f
+                                 MaxBend = 0.0f
+                                 BendData = [||] };
+          { Mask = Open, Mute, Single
+            Flags = 0u
+            Hash = 2505917472u
+            Time = 8.0f
+            StringIndex = 2y
+            Fret = 0y
+            AnchorFret = 0y
+            AnchorWidth = 4y
+            ChordId = -1
+            ChordNotesId = -1
+            PhraseId = 1
+            PhraseIterationId = 1
+            FingerPrintId = [|-1s; -1s|]
+            NextIterNote = -1s
+            PrevIterNote = 3s
+            ParentPrevNote = -1s
+            SlideTo = -1y
+            SlideUnpitchTo = -1y
+            LeftHand = -1y
+            Tap = -1y
+            PickDirection = 0y
+            Slap = -1y
+            Pluck = -1y
+            Vibrato = 0s
+            Sustain = 0.0f
+            MaxBend = 0.0f
+            BendData = [||] }; { Mask = Chord, Sustain, ChordNotes, ChordPanel
+                                 Flags = 0u
+                                 Hash = 1877723245u
+                                 Time = 10.0f
+                                 StringIndex = -1y
+                                 Fret = -1y
+                                 AnchorFret = 0y
+                                 AnchorWidth = 4y
+                                 ChordId = 0
+                                 ChordNotesId = 0
+                                 PhraseId = 2
+                                 PhraseIterationId = 2
+                                 FingerPrintId = [|0s; -1s|]
+                                 NextIterNote = -1s
+                                 PrevIterNote = -1s
+                                 ParentPrevNote = -1s
+                                 SlideTo = -1y
+                                 SlideUnpitchTo = -1y
+                                 LeftHand = -1y
+                                 Tap = -1y
+                                 PickDirection = -1y
+                                 Slap = -1y
+                                 Pluck = -1y
+                                 Vibrato = 0s
+                                 Sustain = 1.0f
+                                 MaxBend = 0.0f
+                                 BendData = [||] };
+          { Mask = Sustain, Single
+            Flags = 1u
+            Hash = 360803678u
+            Time = 26.0f
+            StringIndex = 4y
+            Fret = 12y
+            AnchorFret = 10y
+            AnchorWidth = 4y
+            ChordId = -1
+            ChordNotesId = -1
+            PhraseId = 4
+            PhraseIterationId = 4
+            FingerPrintId = [|-1s; -1s|]
+            NextIterNote = 7s
+            PrevIterNote = -1s
+            ParentPrevNote = -1s
+            SlideTo = -1y
+            SlideUnpitchTo = -1y
+            LeftHand = -1y
+            Tap = -1y
+            PickDirection = 0y
+            Slap = -1y
+            Pluck = -1y
+            Vibrato = 0s
+            Sustain = 0.5f
+            MaxBend = 0.0f
+            BendData = [||] }; { Mask = Mute, Single
+                                 Flags = 0u
+                                 Hash = 3490215036u
+                                 Time = 33.5f
+                                 StringIndex = 0y
+                                 Fret = 3y
+                                 AnchorFret = 10y
+                                 AnchorWidth = 4y
+                                 ChordId = -1
+                                 ChordNotesId = -1
+                                 PhraseId = 4
+                                 PhraseIterationId = 4
+                                 FingerPrintId = [|-1s; -1s|]
+                                 NextIterNote = -1s
+                                 PrevIterNote = 6s
+                                 ParentPrevNote = -1s
+                                 SlideTo = -1y
+                                 SlideUnpitchTo = -1y
+                                 LeftHand = -1y
+                                 Tap = -1y
+                                 PickDirection = 0y
+                                 Slap = -1y
+                                 Pluck = -1y
+                                 Vibrato = 0s
+                                 Sustain = 0.0f
+                                 MaxBend = 0.0f
+                                 BendData = [||] }|]
+       AverageNotesPerIteration = [|0.0f; 5.0f; 1.0f; 0.0f; 2.0f; 0.0f|]
+       NotesInPhraseIterationsExclIgnored = [|0; 5; 1; 0; 2; 0|]
+       NotesInPhraseIterationsAll = [|0; 5; 1; 0; 2; 0|] }|]
+  MetaData = { MaxScore = 100000.0
+               MaxNotesAndChords = 0.0
+               MaxNotesAndChordsReal = 0.0
+               PointsPerNote = 100000.0
+               FirstBeatLength = 0.5f
+               StartTime = 0.0f
+               CapoFretId = 2y
+               LastConversionDateTime = ""
+               Part = 1s
+               SongLength = 40.0f
+               Tuning = [|0s; 0s; 0s; 0s; 0s; 0s|]
+               FirstNoteTime = 2.0f
+               MaxDifficulty = 0 }
+  NoteCounts = { Easy = 0
+                 Medium = 0
+                 Hard = 0
+                 Ignored = 0 } }

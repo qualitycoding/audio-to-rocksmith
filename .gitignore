@@ -34,6 +34,14 @@ tests/oracle/**
 !tests/oracle/xml/**
 !tests/oracle/package/
 !tests/oracle/package/**
+!tests/oracle/inputs/
+!tests/oracle/inputs/**
+!tests/oracle/sng/
+!tests/oracle/sng/**
+!tests/oracle/ORACLE_MANIFEST.sha256
+!tests/oracle/volatile_fields.json
+!tests/oracle/GENERATOR.md
+!tests/oracle/LICENSE-Rocksmith2014.NET
 tests/fixtures/generated/**
 !tests/fixtures/generated/stub_42.48.wem
 !tests/fixtures/generated/cover_oracle.png

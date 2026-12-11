@@ -1,0 +1,51 @@
+{
+  "Entries": {
+    "00000000000000000000000000000003": {
+      "Attributes": {
+        "AlbumArt": "urn:image:dds:album_a2ra2rsxflatb536bc544",
+        "AlbumName": "a2rs oracle",
+        "AlbumNameSort": "a2rs oracle",
+        "ArrangementName": "Bass",
+        "ArtistName": "a2rs",
+        "ArtistNameSort": "a2rs",
+        "CentOffset": 0,
+        "DLC": true,
+        "DLCKey": "A2RA2RSXFLATB536BC544",
+        "DNA_Chords": 0,
+        "DNA_Riffs": 38,
+        "DNA_Solo": 0,
+        "EasyMastery": 0,
+        "LeaderboardChallengeRating": 0,
+        "ManifestUrn": "urn:database:json-db:a2ra2rsxflatb536bc544_bass",
+        "MasterID_RDV": 1000004,
+        "MediumMastery": 0,
+        "NotesEasy": 0,
+        "NotesHard": 0,
+        "NotesMedium": 0,
+        "PersistentID": "00000000000000000000000000000003",
+        "Representative": 1,
+        "RouteMask": 4,
+        "Shipping": true,
+        "SKU": "RS2",
+        "SongDiffEasy": 0,
+        "SongDiffHard": 0,
+        "SongDifficulty": 0,
+        "SongDiffMed": 0,
+        "SongKey": "A2RA2RSXFLATB536BC544",
+        "SongLength": 40,
+        "SongName": "flat bass",
+        "SongNameSort": "flat",
+        "SongYear": 2026,
+        "Tuning": {
+          "string0": -2,
+          "string1": -2,
+          "string2": -2,
+          "string3": -2,
+          "string4": -2,
+          "string5": -2
+        }
+      }
+    }
+  },
+  "InsertRoot": "Static.Songs.Headers"
+}

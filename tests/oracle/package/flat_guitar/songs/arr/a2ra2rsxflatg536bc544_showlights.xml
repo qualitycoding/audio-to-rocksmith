@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<showlights count="17">
+  <showlight time="2.000" note="35" />
+  <showlight time="2.000" note="57" />
+  <showlight time="2.500" note="52" />
+  <showlight time="4.000" note="55" />
+  <showlight time="4.500" note="57" />
+  <showlight time="5.000" note="59" />
+  <showlight time="7.000" note="52" />
+  <showlight time="8.500" note="48" />
+  <showlight time="10.000" note="52" />
+  <showlight time="18.000" note="57" />
+  <showlight time="22.000" note="50" />
+  <showlight time="24.000" note="67" />
+  <showlight time="26.500" note="55" />
+  <showlight time="30.000" note="57" />
+  <showlight time="33.500" note="52" />
+  <showlight time="35.000" note="66" />
+  <showlight time="40.000" note="35" />
+</showlights>

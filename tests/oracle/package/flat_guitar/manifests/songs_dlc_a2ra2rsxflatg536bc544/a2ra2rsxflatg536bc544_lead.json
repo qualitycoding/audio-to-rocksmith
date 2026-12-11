@@ -1,0 +1,388 @@
+{
+  "Entries": {
+    "00000000000000000000000000000000": {
+      "Attributes": {
+        "AlbumArt": "urn:image:dds:album_a2ra2rsxflatg536bc544",
+        "AlbumName": "a2rs oracle",
+        "AlbumNameSort": "a2rs oracle",
+        "ArrangementName": "Lead",
+        "ArrangementProperties": {
+          "represent": 1,
+          "bonusArr": 0,
+          "standardTuning": 1,
+          "nonStandardChords": 1,
+          "barreChords": 1,
+          "powerChords": 1,
+          "dropDPower": 0,
+          "openChords": 1,
+          "fingerPicking": 0,
+          "pickDirection": 0,
+          "doubleStops": 1,
+          "palmMutes": 1,
+          "harmonics": 0,
+          "pinchHarmonics": 0,
+          "hopo": 1,
+          "tremolo": 0,
+          "slides": 1,
+          "unpitchedSlides": 0,
+          "bends": 1,
+          "tapping": 0,
+          "vibrato": 1,
+          "fretHandMutes": 0,
+          "slapPop": 0,
+          "twoFingerPicking": 0,
+          "fifthsAndOctaves": 0,
+          "syncopation": 0,
+          "bassPick": 0,
+          "sustain": 1,
+          "pathLead": 1,
+          "pathRhythm": 0,
+          "pathBass": 0,
+          "routeMask": 1
+        },
+        "ArrangementSort": 0,
+        "ArrangementType": 0,
+        "ArtistName": "a2rs",
+        "ArtistNameSort": "a2rs",
+        "BlockAsset": "urn:emergent-world:a2ra2rsxflatg536bc544",
+        "CentOffset": 0,
+        "Chords": {
+          "0": {
+            "2": [
+              0
+            ],
+            "3": [
+              1,
+              2
+            ]
+          }
+        },
+        "ChordTemplates": [
+          {
+            "ChordId": 0,
+            "ChordName": "E",
+            "Fingers": [
+              -1,
+              2,
+              3,
+              1,
+              -1,
+              -1
+            ],
+            "Frets": [
+              0,
+              2,
+              2,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "ChordId": 1,
+            "ChordName": "A5",
+            "Fingers": [
+              -1,
+              -1,
+              1,
+              1,
+              -1,
+              -1
+            ],
+            "Frets": [
+              -1,
+              0,
+              2,
+              2,
+              -1,
+              -1
+            ]
+          },
+          {
+            "ChordId": 2,
+            "ChordName": "D",
+            "Fingers": [
+              -1,
+              -1,
+              -1,
+              1,
+              2,
+              3
+            ],
+            "Frets": [
+              -1,
+              -1,
+              0,
+              2,
+              3,
+              2
+            ]
+          }
+        ],
+        "DLC": true,
+        "DLCKey": "A2RA2RSXFLATG536BC544",
+        "DNA_Chords": 0,
+        "DNA_Riffs": 38,
+        "DNA_Solo": 0,
+        "DynamicVisualDensity": [
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3
+        ],
+        "EasyMastery": 0,
+        "FullName": "A2RA2RSXFLATG536BC544_Lead",
+        "LastConversionDateTime": "12-11-26 11:00",
+        "LeaderboardChallengeRating": 0,
+        "ManifestUrn": "urn:database:json-db:a2ra2rsxflatg536bc544_lead",
+        "MasterID_PS3": -1,
+        "MasterID_RDV": 1000001,
+        "MasterID_XBox360": -1,
+        "MaxPhraseDifficulty": 0,
+        "MediumMastery": 0,
+        "NotesEasy": 0,
+        "NotesHard": 0,
+        "NotesMedium": 0,
+        "PersistentID": "00000000000000000000000000000000",
+        "PhraseIterations": [
+          {
+            "PhraseIndex": 0,
+            "MaxDifficulty": 0,
+            "Name": "COUNT",
+            "StartTime": 0,
+            "EndTime": 2
+          },
+          {
+            "PhraseIndex": 1,
+            "MaxDifficulty": 0,
+            "Name": "p1",
+            "StartTime": 2,
+            "EndTime": 10
+          },
+          {
+            "PhraseIndex": 2,
+            "MaxDifficulty": 0,
+            "Name": "p2",
+            "StartTime": 10,
+            "EndTime": 18
+          },
+          {
+            "PhraseIndex": 3,
+            "MaxDifficulty": 0,
+            "Name": "p3",
+            "StartTime": 18,
+            "EndTime": 26
+          },
+          {
+            "PhraseIndex": 4,
+            "MaxDifficulty": 0,
+            "Name": "p4",
+            "StartTime": 26,
+            "EndTime": 34
+          },
+          {
+            "PhraseIndex": 5,
+            "MaxDifficulty": 0,
+            "Name": "END",
+            "StartTime": 34,
+            "EndTime": 40
+          }
+        ],
+        "Phrases": [
+          {
+            "MaxDifficulty": 0,
+            "Name": "COUNT",
+            "IterationCount": 1
+          },
+          {
+            "MaxDifficulty": 0,
+            "Name": "p1",
+            "IterationCount": 1
+          },
+          {
+            "MaxDifficulty": 0,
+            "Name": "p2",
+            "IterationCount": 1
+          },
+          {
+            "MaxDifficulty": 0,
+            "Name": "p3",
+            "IterationCount": 1
+          },
+          {
+            "MaxDifficulty": 0,
+            "Name": "p4",
+            "IterationCount": 1
+          },
+          {
+            "MaxDifficulty": 0,
+            "Name": "END",
+            "IterationCount": 1
+          }
+        ],
+        "PreviewBankPath": "song_a2ra2rsxflatg536bc544_preview.bnk",
+        "RelativeDifficulty": 0,
+        "Score_MaxNotes": 0,
+        "Score_PNV": 100000,
+        "Sections": [
+          {
+            "Name": "riff",
+            "UIName": "$[34298] Riff [1]",
+            "Number": 1,
+            "StartTime": 2,
+            "EndTime": 18,
+            "StartPhraseIterationIndex": 1,
+            "EndPhraseIterationIndex": 2,
+            "IsSolo": false
+          },
+          {
+            "Name": "riff",
+            "UIName": "$[34298] Riff [1]",
+            "Number": 2,
+            "StartTime": 18,
+            "EndTime": 40,
+            "StartPhraseIterationIndex": 3,
+            "EndPhraseIterationIndex": 5,
+            "IsSolo": false
+          }
+        ],
+        "Shipping": true,
+        "ShowlightsXML": "urn:application:xml:a2ra2rsxflatg536bc544_showlights",
+        "SKU": "RS2",
+        "SongAsset": "urn:application:musicgame-song:a2ra2rsxflatg536bc544_lead",
+        "SongAverageTempo": 120,
+        "SongBank": "song_a2ra2rsxflatg536bc544.bnk",
+        "SongDiffEasy": 0,
+        "SongDiffHard": 0,
+        "SongDifficulty": 0,
+        "SongDiffMed": 0,
+        "SongEvent": "Play_A2RA2RSXFLATG536BC544",
+        "SongKey": "A2RA2RSXFLATG536BC544",
+        "SongLength": 40,
+        "SongName": "flat guitar",
+        "SongNameSort": "flat",
+        "SongOffset": -0,
+        "SongPartition": 1,
+        "SongXml": "urn:application:xml:a2ra2rsxflatg536bc544_lead",
+        "SongYear": 2026,
+        "TargetScore": 100000,
+        "Techniques": {
+          "0": {
+            "0": [
+              7
+            ],
+            "1": [
+              0,
+              1,
+              3,
+              4,
+              6,
+              7,
+              9,
+              11,
+              13,
+              16
+            ],
+            "2": [
+              0
+            ],
+            "4": [
+              13,
+              38
+            ]
+          }
+        },
+        "Tone_A": "",
+        "Tone_B": "",
+        "Tone_Base": "guitar",
+        "Tone_C": "",
+        "Tone_D": "",
+        "Tone_Multiplayer": "",
+        "Tones": [
+          {
+            "GearList": {
+              "Rack1": {
+                "Type": "Racks",
+                "KnobValues": {
+                  "Rack_StudioEQ_Bass": -2,
+                  "Rack_StudioEQ_BassFreq": 120,
+                  "Rack_StudioEQ_HiMid": 2.5,
+                  "Rack_StudioEQ_HiMidFreq": 5,
+                  "Rack_StudioEQ_HiMidQ": 0,
+                  "Rack_StudioEQ_LoMid": -0.5,
+                  "Rack_StudioEQ_LoMidFreq": 1600,
+                  "Rack_StudioEQ_LoMidQ": 0,
+                  "Rack_StudioEQ_Treble": 0,
+                  "Rack_StudioEQ_TrebleFreq": 5.6
+                },
+                "Key": "Rack_StudioEQ",
+                "Category": "30785"
+              },
+              "Amp": {
+                "Type": "Amps",
+                "KnobValues": {
+                  "Amp_OrangeAD50_Bass": 40,
+                  "Amp_OrangeAD50_Gain": 60,
+                  "Amp_OrangeAD50_Mid": 85,
+                  "Amp_OrangeAD50_Treble": 80
+                },
+                "Key": "Amp_OrangeAD50"
+              },
+              "Cabinet": {
+                "Type": "Cabinets",
+                "KnobValues": {},
+                "Key": "Cab_OrangePPC212OB_Condenser_Cone"
+              },
+              "PostPedal1": {
+                "Type": "Pedals",
+                "KnobValues": {
+                  "Pedal_SpringReverb_Depth": 50,
+                  "Pedal_SpringReverb_Mix": 20,
+                  "Pedal_SpringReverb_Time": 60
+                },
+                "Key": "Pedal_SpringReverb",
+                "Category": "Reverb"
+              }
+            },
+            "ToneDescriptors": [
+              "$[35751]MULTI-EFFECT",
+              "$[35722]DISTORTION"
+            ],
+            "NameSeparator": " - ",
+            "IsCustom": true,
+            "Volume": "-19.800",
+            "Key": "guitar",
+            "Name": "guitar"
+          }
+        ],
+        "Tuning": {
+          "string0": 0,
+          "string1": 0,
+          "string2": 0,
+          "string3": 0,
+          "string4": 0,
+          "string5": 0
+        }
+      }
+    }
+  },
+  "ModelName": "RSEnumerable_Song",
+  "IterationVersion": 2,
+  "InsertRoot": "Static.Songs.Entries"
+}

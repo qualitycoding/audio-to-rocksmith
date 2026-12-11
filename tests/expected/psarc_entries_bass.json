@@ -1,0 +1,24 @@
+{
+  "case": "flat_bass",
+  "dlc_key": "A2RA2RSXFLATB536BC544",
+  "entries": [
+    "a2ra2rsxflatb536bc544_aggregategraph.nt",
+    "appid.appid",
+    "audio/windows/1317607406.wem",
+    "audio/windows/186413131.wem",
+    "audio/windows/song_a2ra2rsxflatb536bc544.bnk",
+    "audio/windows/song_a2ra2rsxflatb536bc544_preview.bnk",
+    "flatmodels/rs/rsenumerable_root.flat",
+    "flatmodels/rs/rsenumerable_song.flat",
+    "gamexblocks/nsongs/a2ra2rsxflatb536bc544.xblock",
+    "gfxassets/album_art/album_a2ra2rsxflatb536bc544_128.dds",
+    "gfxassets/album_art/album_a2ra2rsxflatb536bc544_256.dds",
+    "gfxassets/album_art/album_a2ra2rsxflatb536bc544_64.dds",
+    "manifests/songs_dlc_a2ra2rsxflatb536bc544/a2ra2rsxflatb536bc544_bass.json",
+    "manifests/songs_dlc_a2ra2rsxflatb536bc544/songs_dlc_a2ra2rsxflatb536bc544.hsan",
+    "songs/arr/a2ra2rsxflatb536bc544_showlights.xml",
+    "songs/bin/generic/a2ra2rsxflatb536bc544_bass.sng",
+    "toolkit.version"
+  ],
+  "count": 17
+}
