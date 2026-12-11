@@ -64,6 +64,11 @@
       "status": "done",
       "date": "2026-12-11",
       "notes": "fixtures+stubs+54 frozen test files+helpers+check.js(LAYER.md)+params.json committed; red run green state (0 collection errors; only T-003 + pure-helper/mechanism checks pass); S14 measured (guitar U=0.8944->0.79; bass U=0.7889->0.68); wwise_hash cross-checked vs both flat_guitar BNKs; oracle layout completed (DEV-023: to_a2rs_project.py, tones/, song_<key>.bnk paths, ids.json banks shape); both manifests verified; FREEZE HELD pending DEV-024 human gate (U_bass<0.80) | DEV-024a: human accepted thresholds 0.79/0.68; freeze completed (FROZEN_MANIFEST.sha256, 173 files, freeze.yml)"
+    },
+    "S-011": {
+      "status": "done",
+      "date": "2026-12-11",
+      "notes": "audio.load (magic-byte validation, mono mean, silence/length/decoding rejects); meta.sanitise+dlc_key (D-010a NFKD fold, E013 override); io.atomic_write (T-052 temp+replace); provenance.collect (D-014, unknown/unvendored sentinels); cli shell (D-011 argv rewrite alias, thread env vars before TF, A2RSError->exit codes, A2RS_FAULT hook). Done-when green: T-001,T-002,T-003,T-053a,T-072a (19 tests). Freeze intact."
     }
   },
   "freeze": {
