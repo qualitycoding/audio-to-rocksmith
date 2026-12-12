@@ -32,6 +32,10 @@ MASKED_FIELDS = {
 # Aggregate-graph placeholders keyed by (canonical, name) — applied as a transform.
 _FOG_NOTE = re.compile(r'<showlight[^>]*fog="[^"]*"[^>]*/?>')
 _LINE_ENDINGS = re.compile(rb"\r\n?")
+# Aggregate-graph volatile identifiers (consistent with MASKED_FIELDS UUID/LLID;
+# DEV-034b): <urn:uuid:...> subjects in tag/attribute text and llid attributes.
+_GRAPH_UUID = re.compile(r"urn:uuid:[0-9a-fA-F-]{36}")
+_GRAPH_LLID = re.compile(r'(aweb/1\.0/llid>\s*")[0-9a-fA-F-]{36}(")')
 
 # Manifest fields typed float32 in Attributes.fs (D-023 item 7); compared after a
 # float32 round-trip.
@@ -83,4 +87,6 @@ def mask_xml_bytes(data: bytes) -> bytes:
     """Normalise line endings and mask volatile XML attributes."""
     text = _LINE_ENDINGS.sub(b"\n", data).decode("utf-8", errors="replace")
     text = re.sub(r'(lastConversionDateTime=")[^"]*(")', r"\1<X>\2", text)
+    text = _GRAPH_UUID.sub("urn:uuid:<UUID>", text)
+    text = _GRAPH_LLID.sub(r'\1<LLID>\2', text)
     return _FOG_NOTE.sub("<showlight fog=\"<fog>\"/>", text).encode("utf-8")

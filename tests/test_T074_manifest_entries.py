@@ -25,9 +25,11 @@ def _load(case: str, rel: str):
 @pytest.mark.parametrize("case", CASES)
 def test_T074_manifest_matches(case: str):
     project = project_loader.load_project(case)
-    got = create(project, project.arrangements[0])
+    arrangement = project.arrangements[0]
+    got = create(project, arrangement)
     key = project.meta.dlc_key.lower()
-    oracle = json.loads(_load(case, f"manifests/songs_dlc_{key}/{key}_lead.json"))
+    suffix = "bass" if arrangement.route_mask == 4 else "lead"
+    oracle = json.loads(_load(case, f"manifests/songs_dlc_{key}/{key}_{suffix}.json"))
     got_t = json.loads(masks.mask_json_text(json.dumps(got)))
     ora_t = json.loads(masks.mask_json_text(json.dumps(oracle)))
     assert got_t == ora_t

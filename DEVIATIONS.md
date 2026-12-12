@@ -555,7 +555,7 @@ Re-frozen per R8 (see `.checkpoints/state.json` for the new manifest hash).
 
 ## DEV-033 (2026-12-12, S-022) — T-066 exact: frozen helper injects the wrong parent-bus id
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-033a (2026-12-12, human-authorised).**
 
 `tests/helpers/oracle_ids.py` (frozen) builds `BankIds.parent_bus_id` from
 `ids.json` `hirc["7"][0]` — the HIRC type-7 **actor-mixer object id**
@@ -572,18 +572,16 @@ This is a pre-declared volatile field ("random bank/sound/bus/action ids",
 `tests/oracle/volatile_fields.json`), but T-066 compares byte-for-byte without
 masking, so the test as frozen cannot pass under any correct implementation.
 
-**Proposed minimal frozen repair (awaiting human ruling):** in
-`tests/helpers/oracle_ids.py`, read the sound object's internal parent bus id
-from the oracle BNK bytes (HIRC type-2 object, body offset 19, 4-byte LE) and
-inject it as `parent_bus_id`; `bnk.write` places `ids.parent_bus_id` at that
-field and keeps the type-7 actor-mixer id at its constant 650605636 (matching
-`SoundBank.fs:147-209`). One-line semantic change in one helper; the
-fresh-ids case already passes (output differs from the oracle exactly at the
-id bytes).
+**Ruled repair — DEV-033a (human-authorised 2026-12-12):** applied as proposed:
+`tests/helpers/oracle_ids.py` now reads the sound object's internal parent bus
+id from the oracle BNK bytes (HIRC type-2 object, body offset 19, 4-byte LE)
+via `_sound_parent_bus_id()` and injects it as `parent_bus_id`; the type-7
+actor-mixer id stays at its constant 650605636 (matching `SoundBank.fs:147-209`).
+Re-frozen per R8; T-066 7/7 green for all three cases, both banks.
 
 ## DEV-034 (2026-12-12, S-022) — T-074: two pre-freeze test defects
 
-**Status: BLOCKED(human) — proposed minimal frozen repairs below.**
+**Status: RESOLVED — DEV-034a (2026-12-12, human-authorised).**
 
 1. **Bass manifest oracle filename.** `test_T074_manifest_matches` reads
    `{key}_lead.json` for all three cases, but the flat_bass oracle tree
@@ -591,9 +589,10 @@ id bytes).
    the manifest entry name follows the arrangement name). The frozen test
    therefore raises `FileNotFoundError` before any comparison. The a2rs
    `manifest.create` output matches the bass oracle entry exactly when the
-   correct file is loaded (verified manually). **Proposed repair:** derive the
-   oracle filename from the arrangement (`_bass.json` for `route_mask == 4`),
-   or parametrise the case list with the entry name recorded at freeze time.
+   correct file is loaded (verified manually). **Ruled repair — DEV-034a
+   (human-authorised 2026-12-12):** applied: `test_T074_manifest_matches`
+   derives the oracle filename from the arrangement (`_bass.json` for
+   `route_mask == 4`, else `_lead.json`).
 2. **Aggregate-graph UUID/LLID not masked.** `MASKED_FIELDS` in the frozen
    `tests/helpers/masks.py` declares `UUID`/`LLID` volatile, and
    `tests/oracle/volatile_fields.json` pre-declares "aggregate-graph UUID/LLID
@@ -601,8 +600,10 @@ id bytes).
    assertion) only masks `lastConversionDateTime` and showlight fog notes.
    `graph.create` output is otherwise line-for-line identical to the oracle
    for all three cases (verified by masking UUID/LLID manually).
-   **Proposed repair:** extend `mask_xml_bytes` to replace
-   `<urn:uuid:...>` subjects and `llid` values with placeholders, consistent
+   **Ruled repair — DEV-034a (human-authorised 2026-12-12):** applied:
+   `mask_xml_bytes` now replaces `<urn:uuid:...>` subjects
+   (`_GRAPH_UUID`) and the `llid` quoted values (`_GRAPH_LLID`, the
+   `aweb/1.0/llid> "<uuid>"` object literal) with placeholders, consistent
    with the existing mask list.
 
 Both repairs are one-helper changes; no oracle bytes are regenerated and the

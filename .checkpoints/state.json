@@ -118,11 +118,11 @@
     "S-022": {
       "status": "done",
       "date": "2026-12-12",
-      "notes": "Ported a2rs/package: bnk (byte-exact vs oracle except 4 pre-declared-volatile internal parent-bus bytes; DEV-033), xblock+c14n shim, manifest+hsan (match oracles exactly for guitar/bass/capo incl. Chords/Techniques maps, Tone DTO, DNA times, difficulties), graph (matches modulo pre-declared UUID/LLID; DEV-034), showlights (matches modulo random fog notes), volume/appid/toolkit/ids, dds (ImageMagick DXT1 + placeholder), build (full package tree + packed SNG writer), _vendor/res rsenumerable flats + LICENSE. T-069 2/2, T-073 3/3, T-075a green; T-066 fresh-ids green; T-074 manifest green for flat_guitar/flat_capo2, hsan/appid/toolkit all green. Suite: 122 passed / 28 failed, all failures mapped to DEV-033/DEV-034 (awaiting human ruling) or later stages (S-023 Wwise, S-024 verify, S-025 glue, T-040/T-070)."
+      "notes": "Ported a2rs/package: bnk, xblock+c14n shim, manifest+hsan, graph, showlights, volume/appid/toolkit/ids, dds, build, _vendor/res rsenumerable flats. DEV-033a/DEV-034a human-authorised frozen repairs applied (oracle_ids reads internal parent-bus id from oracle BNK sound body; T-074 bass oracle filename from route_mask; masks mask_xml_bytes masks graph UUID/LLID), re-frozen per R8. T-066 7/7, T-074 6/6 green. Suite: 132 passed / 18 failed, all failures mapped to later stages (S-023 Wwise T-050/T-076, S-024 verify T-053c/T-054/T-060-T-062/T-068, S-025 glue T-025/T-075b/T-078, T-040 blocked benchmark, T-070 perf)."
     }
   },
   "freeze": {
-    "hash": "571dc6ad5aadc10c250a0a584263b4cf55d21be2cfbbe32bc80fed8dc24655b5",
+    "hash": "3cdf21c4d5d112b015a51d51d22b3069c8d9805340cf2b8fa749e0ca2822be49",
     "date": "2026-12-12",
     "files": 173
   },
