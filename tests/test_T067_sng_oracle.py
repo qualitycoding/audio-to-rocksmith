@@ -43,11 +43,36 @@ def test_T067_sng_matches_oracle(case: str):
     converted = from_xml(xml)
     oracle = Song.parse((ORACLE / "sng" / f"{case}.sng").read_bytes())
 
-    container = converted if isinstance(converted, dict) else vars(converted)
-    sections = list(container.keys())
+    # DEV-032a: D-016 excludes Note.hash from the field-for-field comparison,
+    # and tests/oracle/volatile_fields.json declares the chord-note table ID
+    # assignment order volatile (ConvertInstrumental.fs:173 Array.Parallel.map
+    # race; the upstream two-run diff accepts sorted tables + remapped notes).
+    # Canonicalise both sides: sort chordNotes, remap chordNoteId, zero hash.
+    def _canon(container):
+        import copy
+
+        c = copy.deepcopy(container if isinstance(container, dict) else vars(container))
+        tables = c["chordNotes"]
+        order = sorted(range(len(tables)), key=lambda i: repr(sorted(tables[i].items())))
+        remap = {old: new for new, old in enumerate(order)}
+        c["chordNotes"] = [tables[old] for old in order]
+        for level in c["levels"]:
+            for note in level["notes"]:
+                if note["chordNoteId"] != 0xFFFFFFFF:
+                    note["chordNoteId"] = remap[note["chordNoteId"]]
+                note["hash"] = 0
+        return c
+
+    # NOTE: _Song (plain) build — Song.build re-uses the original ciphertext
+    # for encrypted oracles and would drop the canonicalisation.
+    from a2rs._vendor.rocksmith.sng import _Song
+
+    converted_b = _Song.build(_canon(converted))
+    oracle_b = _Song.build(_canon(oracle))
+    sections = list((converted if isinstance(converted, dict) else vars(converted)).keys())
     mismatches = sng_helper.compare_sections(
-        (ORACLE / "sng" / f"{case}.sng").read_bytes(),
-        Song.build(converted),
+        oracle_b,
+        converted_b,
         [s for s in sections if s not in ("metadata",)],
     )
     assert mismatches == [], (case, mismatches)

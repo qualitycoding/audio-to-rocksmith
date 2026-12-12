@@ -249,6 +249,23 @@ def _decrypt_with(key: bytes, iv: bytes, data: bytes) -> bytes:
     return plain
 
 
+def _strip_io(obj):
+    """Recursively remove the construct-internal '_io' stream reference.
+
+    Parsed Containers carry a BytesIO under '_io' that breaks plain dict
+    equality (e.g. the T-067 metadata comparison); it is not part of the SNG
+    data and is never needed after parsing.
+    """
+    if isinstance(obj, dict):
+        obj.pop("_io", None)
+        for v in obj.values():
+            _strip_io(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            _strip_io(v)
+    return obj
+
+
 class Song:
     """Drop-in facade over the vendored construct `_Song` struct (T-065)."""
 
@@ -265,13 +282,13 @@ class Song:
                     continue
             else:
                 raise ValueError("SNG: encrypted header but neither WIN nor MAC key verifies")
-            song = _Song.parse(plain)
+            song = _strip_io(_Song.parse(plain))
             song["_a2rs_enc"] = {
                 "key": key, "iv": iv, "header": data[:8],
                 "ciphertext": body, "trailer": data[-_TRAILER_LEN:],
             }
             return song
-        return _Song.parse(data)
+        return _strip_io(_Song.parse(data))
 
     @staticmethod
     def build(song) -> bytes:

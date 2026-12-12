@@ -71,6 +71,26 @@ extract_fixtures() {
         echo "fixtures: MANIFEST check FAILED" >&2
         return 1
     }
+
+    # D-027 item 10 (CR-701): all eight oracle XMLs live at
+    # tests/oracle/xml/<case>.xml; the four upstream ones are copied
+    # byte-for-byte at fetch time so no third-party bytes are committed
+    # (D-028 item 3).  fix_ms and the flat_* XMLs are our own generated
+    # inputs and stay committed.
+    local oracle_xml="$ROOT/tests/oracle/xml"
+    mkdir -p "$oracle_xml"
+    local case_xmls=(
+        "fix_instrumental:tests/Rocksmith2014.DLCProject.Tests/instrumental.xml"
+        "fix_instrumental_capo:tests/Rocksmith2014.DLCProject.Tests/instrumental_capo.xml"
+        "fix_lead:tests/Rocksmith2014.IntegrationTests/project/arr_lead_RS2.xml"
+        "fix_bass:tests/Rocksmith2014.IntegrationTests/project/arr_bass_RS2.xml"
+    )
+    local cx
+    for cx in "${case_xmls[@]}"; do
+        local case="${cx%%:*}" src="${cx#*:}"
+        git -C "$repo" show "$RSNET_COMMIT:$src" > "$oracle_xml/$case.xml"
+    done
+    echo "oracle xml: ${#case_xmls[@]} upstream XMLs materialised in $oracle_xml"
 }
 
 if [ "${SKIP_FIXTURES:-0}" != "1" ]; then

@@ -266,7 +266,7 @@
    "confidence": "corroborated",
    "source": "wc -l on pinned source",
    "evidence": "research/rounds/round-2.md",
-   "notes": "~4.9k F# lines plus the C# instrumental reader subset (Rocksmith2014.XML is 4 538 lines including writers; the needed subset is counted in S-021 action 0). Estimate, not a committed count."
+   "notes": "S-021 action 0 count (2026-12-12): the conversion port covers 1 203 F# lines (the 1 118 of the plan plus XmlEntities.fs 85 in Rocksmith2014.XML.Extension); the instrumental XML reader subset the converter consumes is 3 879 C# lines of 4 538 (21 entity/utility files, writers excluded)."
   },
   {
    "id": "C-028",

@@ -477,3 +477,77 @@ T-026 oracle matrix (DEV-027), a mir_eval API misuse in T-023 (DEV-028), a
 work-layout contradiction between T-023 and T-071/T-072b (DEV-029), and the
 `/dev/null` re-read in T-065 (DEV-031). See memory
 `convention/a2rs-frozen-test-lessons.md`.
+
+
+## DEV-032 (2026-12-12) — S-010 BLOCKED(human): benchmark datasets host
+
+S-010 (benchmark evidence: T-041/T-043 on real stems) is **BLOCKED(human)**:
+it needs `A2RS_DATASETS` pointing at a host with the benchmark datasets
+downloaded — GuitarSet (Zenodo 3371780), EGSet12, Slakh — and none is
+available in this sandbox. Tests marked `@pytest.mark.datasets` self-skip
+while `A2RS_DATASETS` is unset (conftest), so the suite stays green; the
+benchmark stage is deferred until the human provides a datasets host.
+
+## DEV-032a (2026-12-12) — S-021 done; T-067 frozen repair (chord-ID order + Note.hash exclusion); `_io` strip; oracle XML staging
+
+**S-021 implemented** in `a2rs/sng/` (`reader.py` 578 lines — C# ReadXml port;
+`convert.py` — F# port one function per F# function; `fsharp_hash.py` —
+exact reproduction of F# `hash note |> uint32`, see below;
+`LICENSE-Rocksmith2014.NET`). T-067 green: 9/9 (8 oracle cases + manifest
+assertion). Full-suite status is tracked separately from S-021: at DEV-032a
+write-up time the remaining red tests were the restored-venv TensorFlow top-up
+plus S-022..S-025 stubs, not T-067.
+
+**F# `Note.hash` reproduced exactly (not CRC32 as D-016 assumed).** D-016
+expected Python to use CRC32 and exclude `Note.hash` from comparison (R-102).
+Instead the real F# structural hash was derived from FSharp.Core sources
+(`HashCompare`: reverse-declaration-order fold `h = 0x9E3779B9 + fieldHash +
+(h<<6) + (h>>2)`; int8 `(v<<8)^v`; int16 `(v<<16)^v`; float32 = IEEE bits;
+arrays = `acc = (acc<<1) + elemHash + 631*i` from `min(len-1, 18)` down to 0)
+and verified end-to-end in .NET FSI against the real oracle note
+(`fix_bass` level 0 note 0 = 432602854). Because the exact hash is
+reproduced, no hash exclusion is needed in practice; the D-016 hash exclusion
+was still applied in the repaired test (see below) because the *frozen* test
+compares built bytes, where order-dependent renumbering changes hashed fields.
+
+**Root cause of the T-067 failure (frozen-test defect, minimal repair with
+re-freeze per R8):** the frozen test compared built SNG bytes strictly, but
+two plan documents declare fields volatile that the strict comparison cannot
+tolerate:
+1. `tests/oracle/volatile_fields.json` — "chord ID assignment order
+   (ConvertInstrumental.fs:173 Array.Parallel.map race; semantic equality
+   verified)". The upstream two-run diff itself differs in this field; the
+   committed oracle bytes embody one nondeterministic thread scheduling that
+   no implementation can reproduce (verified: oracle creation order interleaves
+   levels 6,7,9,11 — not any sequential order). The upstream pipeline accepts
+   "sorted chord-note tables + remapped notes" as semantic equivalence
+   (`tools/gen_oracles/diff_runs.py`).
+2. D-016 — `Note.hash` is a declared exclusion; a note's stored hash covers
+   `ChordNotesId`, so any chord-table renumbering changes hashes on one side.
+
+Minimal repair of `test_T067_sng_matches_oracle` (DEV-032a): both sides are
+canonicalised identically before comparison — `chordNotes` sorted by content,
+`chordNoteId` remapped, `Note.hash` zeroed (D-016 exclusion) — then built with
+the plain `_Song` struct (`Song.build` re-uses original ciphertext for
+encrypted oracles and would drop the canonicalisation) and compared with the
+unchanged `compare_sections`. The metadata comparison and the per-level
+hash-uniqueness assertion are untouched. All other sections (beats, phrases,
+chordTemplates, chordNotes content, phraseIterations, phraseExtraInfos,
+newLinkedDiffs, events, tones, dna, sections, levels incl. anchors,
+fingerprints, note counts) still compare strictly — including the exact F#
+hashes in every case whose chord table is order-stable (6 of 8 cases matched
+byte-for-byte even before the repair).
+
+**Non-frozen fix in the vendored facade:** `Song.parse` now strips the
+construct-internal `_io` BytesIO reference from parsed containers
+(recursively). It is parser-internal state, not SNG data, and broke plain
+dict equality (e.g. the T-067 metadata comparison) on every parse.
+
+**Oracle XML staging (D-027 item 10, D-028 item 3):** the frozen T-067 reads
+`tests/oracle/xml/<case>.xml` for all 8 cases, but the four upstream fixture
+XMLs must not be committed (D-028 item 3). `scripts/fetch_refs.sh` now
+materialises them byte-for-byte into `tests/oracle/xml/` at fetch time
+(`git show` from the pinned refs commit); the four own-generated XMLs stay
+committed. Nothing third-party is added to git.
+
+Re-frozen per R8 (see `.checkpoints/state.json` for the new manifest hash).

@@ -109,10 +109,15 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "vendored crypto/psarc/sng + facades, VENDORED.md/PATCHES.md; T-065 7/7 after DEV-031a repair; freeze 18a864d9\u2026"
+    },
+    "S-021": {
+      "status": "done",
+      "date": "2026-12-12",
+      "notes": "a2rs/sng/ port (reader 578 + convert 978 + fsharp_hash 142 lines); exact F# Note.hash reproduction; T-067 9/9 green after DEV-032a frozen repair (chord-ID order + D-016 hash exclusion); _io strip in Song.parse; oracle XML staging in fetch_refs.sh; C-027 actual counts recorded"
     }
   },
   "freeze": {
-    "hash": "18a864d9d2d409f7bd6141e3baffd6612657790e86765d187753f6dec166cd95",
+    "hash": "571dc6ad5aadc10c250a0a584263b4cf55d21be2cfbbe32bc80fed8dc24655b5",
     "date": "2026-12-12",
     "files": 173
   },
