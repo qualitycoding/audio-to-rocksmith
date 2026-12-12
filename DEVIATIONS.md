@@ -719,3 +719,45 @@ TF-pinned keras/protobuf and setuptools waivers, each justified by severity and
 the local-CLI threat model in SECURITY.md. Pillow Image/ImageDraw smoke test,
 `scripts/audit_waivers.py`, and T-054 green with the virtual environment on
 `PATH` (16 ignored advisories, none un-waived).
+
+## DEV-039 (2026-12-13, S-025) — T-025: frozen WEM duration helper contradicts the recorded stub layout
+
+**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+
+The build now succeeds, `verify_run(psarc, work/arrangement.xml).ok` is true, and
+T-078 plus T-075b are green. Only the final assertion in frozen
+`tests/test_T025_package_smoke.py` fails: its `_wem_seconds` helper calculates
+`data_size / (sample_rate * block_align)` but reads the two-byte **channel count**
+at `fmt+10` as `block_align`. For the committed stub this is
+`72000 / (48000 * 2) = 0.75`, not 42.48. The helper's own comment identifies the
+recorded sample-count approach, and `tests/fixtures/make_stub_wem.py` records
+2,039,020 samples at 48 kHz; the u32 at file offset `0x2C` (`fmt` payload +24)
+therefore gives 42.479583…, rounded to the fixture name's 42.48 s. The data
+chunk is deliberately only 72,000 dummy bytes and cannot encode the duration.
+Production `_wem_duration` now follows that recorded sample-count layout.
+
+**Proposed minimal frozen repair (awaiting human ruling):** change only the
+return calculation in the test helper to read
+`struct.unpack_from("<I", data, fmt + 32)[0] / sample_rate` and assert it with
+`pytest.approx(42.48, abs=0.001)` (or compare `round(..., 2) == 42.48`). No
+product or fixture bytes need changing. Do not re-freeze until authorised.
+
+## DEV-040 (2026-12-13, S-032) — T-070: frozen stub generator ignores its duration argument
+
+**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+
+`tests/test_T070_perf.py::_stub240` invokes
+`make_stub_wem.py 240 <tmp>/stub_240.wem`, matching the generator's documented
+`duration_s` interface. The frozen generator instead treats `sys.argv[1]` as the
+output path, ignores `sys.argv[2]`, always emits 42.48 s, and leaves the requested
+`stub_240.wem` absent. Its own output confirms this: `wrote 240 … 42.48 s`.
+The pipeline's first phase now mirrors `events_raw.json` to the work root as
+T-070 requires; the second phase then reaches this fixture contradiction.
+
+**Proposed minimal frozen repair (awaiting human ruling):** in the generator's
+`main`, parse `duration_s = float(sys.argv[1])` and `out = Path(sys.argv[2])`
+when two arguments are supplied, preserve the existing no-argument default,
+build the normal stub, and overwrite the sample-count u32 at `0x2C` with
+`round(duration_s * SAMPLE_RATE)` before writing. This uses the generator's own
+recorded duration oracle and does not alter the committed 42.48 s stub. Do not
+re-freeze until authorised.

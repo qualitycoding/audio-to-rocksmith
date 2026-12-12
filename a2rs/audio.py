@@ -19,8 +19,12 @@ _MAX_SECONDS = 20 * 60
 _MAGIC = (b"RIFF", b"fLaC", b"OggS")
 
 
-def load(path: Path) -> tuple[np.ndarray, int]:
-    """(path) -> (mono float32 audio, original sample rate); raises InputError (D-002)."""
+def load(path: Path, *, allow_silence: bool = False) -> tuple[np.ndarray, int]:
+    """(path) -> (mono float32 audio, original sample rate); raises InputError (D-002).
+
+    Event-replay packaging may intentionally pair a silent timing stem with a
+    pre-rendered WEM; transcription keeps the normal silence rejection.
+    """
     path = Path(path)
     try:
         head = path.open("rb").read(4)
@@ -39,6 +43,6 @@ def load(path: Path) -> tuple[np.ndarray, int]:
     if data.shape[0] / sr > _MAX_SECONDS:
         raise InputError(f"audio longer than 20 min: {path}")
     mono = data.mean(axis=1)
-    if float(np.abs(mono).max()) < 1e-6:
+    if not allow_silence and float(np.abs(mono).max()) < 1e-6:
         raise InputError(f"silent audio: {path}")
     return mono.astype(np.float32), int(sr)

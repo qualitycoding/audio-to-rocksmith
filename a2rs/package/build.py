@@ -56,12 +56,22 @@ def build(project: Project, out_dir: Path, ids: BnkIds | None = None) -> Path:
     # appid + toolkit version
     put("appid.appid", appid.create().encode("ascii"))
     put("toolkit.version", toolkit.create(project).encode("ascii"))
-    # flatmodels
+    # flatmodels (development checkouts may use the materialised vendor cache;
+    # installed builds and explicit A2RS_ASSET_DIR resolve through assets.path).
+    import os
+
+    from a2rs import assets
+
     res = Path(__file__).resolve().parent.parent / "_vendor" / "res"
-    put("flatmodels/rs/rsenumerable_root.flat",
-        (res / "rsenumerable_root.flat").read_bytes())
-    put("flatmodels/rs/rsenumerable_song.flat",
-        (res / "rsenumerable_song.flat").read_bytes())
+
+    def runtime_asset(name: str) -> bytes:
+        local = res / name
+        if not os.environ.get("A2RS_ASSET_DIR") and local.is_file():
+            return local.read_bytes()
+        return assets.path(name).read_bytes()
+
+    put("flatmodels/rs/rsenumerable_root.flat", runtime_asset("rsenumerable_root.flat"))
+    put("flatmodels/rs/rsenumerable_song.flat", runtime_asset("rsenumerable_song.flat"))
 
     # audio
     put(f"audio/windows/song_{key}.bnk", bnk_write(project, bank_ids, "main"))

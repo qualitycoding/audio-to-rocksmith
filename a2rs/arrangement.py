@@ -202,7 +202,7 @@ def build(
     # --- phrases / phraseIterations ---
     phrases = _el(song, "phrases", count="3")
     _el(phrases, "phrase", maxDifficulty="0", name="COUNT")
-    _el(phrases, "phrase", maxDifficulty="9", name="default")
+    _el(phrases, "phrase", maxDifficulty="0", name="default")
     _el(phrases, "phrase", maxDifficulty="0", name="END")
     iters = _el(song, "phraseIterations", count=str(2 + len(default_times)))
     _el(iters, "phraseIteration", time=_t(beats[0] if beats else 0.0), phraseId="0")
@@ -243,7 +243,7 @@ def build(
     bar_starts = [d for d in downbeats]
     if bar_starts:
         start_bar = max((i for i, d in enumerate(bar_starts) if d <= first_onset + 1e-9), default=0)
-        end_bar = min((i for i, d in enumerate(bar_starts) if d < end_time - 1e-9), default=len(bar_starts) - 1)
+        end_bar = max((i for i, d in enumerate(bar_starts) if d < end_time - 1e-9), default=len(bar_starts) - 1)
         sections: list[tuple[str, float]] = []
         i = start_bar
         while i <= end_bar:

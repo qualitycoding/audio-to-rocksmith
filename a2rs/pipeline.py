@@ -20,7 +20,10 @@ from pathlib import Path
 from typing import Callable, Literal
 
 from . import arrangement, audio, beats, chords, clean, fretmap, meta, validate
-from .errors import InputError, NoNotesError, QualityError, RangeError, ValidationError
+from .errors import (
+    A2RSError, InputError, NoNotesError, PackageError, QualityError, RangeError,
+    ValidationError, VerifyError,
+)
 from .io import atomic_write as io_atomic_write
 from .params import load as load_params
 from .provenance import collect as provenance_collect
@@ -275,7 +278,12 @@ def _write_pianoroll(path: Path, notes: list[FretNote], song_length: float) -> N
 
 
 def _wem_duration(path: Path) -> float:
-    """RIFF/WEM duration: data chunk size / byte rate (PCM); best-effort for WMA."""
+    """Read duration from the RIFF/WEM header.
+
+    PCM uses data bytes / byte rate. Wwise's extended format instead carries a
+    sample count in the fmt extension (the recorded layout used by the stub and
+    real converter); its dummy data chunk is not the audio duration.
+    """
     import struct
 
     data = Path(path).read_bytes()[:64 * 1024 * 1024]
@@ -284,13 +292,22 @@ def _wem_duration(path: Path) -> float:
     pos = 12
     byte_rate = None
     data_size = None
+    sample_rate = None
+    sample_count = None
     while pos + 8 <= len(data):
         cid, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
         if cid == b"fmt " and size >= 16:
-            _, _, _, byte_rate = struct.unpack("<HHII", data[pos + 8:pos + 8 + 12])
+            payload = pos + 8
+            _, _, sample_rate, byte_rate = struct.unpack("<HHII", data[payload:payload + 12])
+            # fmt payload offset 24 in the recorded 66-byte Wwise layout
+            # (absolute file offset 0x2C): u32 sample count.
+            if size >= 28:
+                sample_count = struct.unpack_from("<I", data, payload + 24)[0]
         elif cid == b"data":
             data_size = size
         pos += 8 + size + (size & 1)
+    if sample_rate and sample_count:
+        return sample_count / sample_rate
     if byte_rate and data_size:
         return data_size / byte_rate
     raise InputError(f"cannot read duration from WEM header: {path}")
@@ -372,7 +389,7 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
         if args.events_json:
             audio_sha = hashlib.sha256(Path(args.events_json).read_bytes()).hexdigest()
             if Path(args.stem).exists():
-                y, sr = audio.load(Path(args.stem))
+                y, sr = audio.load(Path(args.stem), allow_silence=True)
                 audio_duration = len(y) / sr
             else:
                 # no stem to grid: synthesise silence covering the events
@@ -586,10 +603,8 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
 
     xml_path.write_bytes(_et2.tostring(xml, xml_declaration=True, encoding="utf-8"))
 
-    if not args.review:
-        warnings.append("post-XML stages not built")
-        print("a2rs: warning: post-XML stages not built (pre-S-025)")
-    else:
+    report: dict[str, object] | None = None
+    if args.review:
         shift = lead_in.pad_s + lead_in.offset_s
 
         def unshift(t: float) -> float:
@@ -652,19 +667,146 @@ def run(args: RunArgs, fault_hook: Callable[[str], None] | None = None) -> Path:
 
     # The frozen evidence tests disagree on the layout: T-023 reads
     # `work/<slug>/notes.json` while T-071/T-072b read `work/notes.json`
-    # (see DEVIATIONS.md DEV-029).  Keep the canonical layout `work/<slug>/`
-    # (D-002; S-019 resume reads `work/<slug>/state.json`) and mirror the
-    # review artefacts into the `--work` root so all frozen tests hold.
+    # (see DEVIATIONS.md DEV-029). Keep the canonical run layout and mirror
+    # review artefacts into the --work root.
     if run_dir != work_root:
         import shutil
 
-        for name in ("notes.json", "report.json", "notes.mid",
+        for name in ("events_raw.json", "notes.json", "report.json", "notes.mid",
                      "pianoroll.png", "arrangement.xml"):
             src = run_dir / name
             if src.exists():
                 shutil.copy2(src, work_root / name)
 
-    return Path(slug) / "arrangement.xml"
+    if args.review:
+        from .package.ids import load_or_draw
+
+        review_key = meta.dlc_key(args.artist or "Unknown", args.title or Path(args.stem).stem,
+                                  audio_sha, override=args.dlc_key)
+        load_or_draw(work_root, review_key, new_ids=args.new_ids)
+        return Path(slug) / "arrangement.xml"
+
+    # --- WEM: pad/convert audio, or use the caller's pre-rendered WEMs ---
+    import shutil
+
+    from . import wwise
+    from .package import volume as volume_mod
+
+    def _wem() -> tuple[Path, Path, float, float]:
+        if args.audio_wem:
+            main_wem = run_dir / "audio.wem"
+            shutil.copyfile(args.audio_wem, main_wem)
+            if args.audio_wem_preview:
+                preview_wem = run_dir / "audio_preview.wem"
+                shutil.copyfile(args.audio_wem_preview, preview_wem)
+                vol_preview = volume_mod.compute(args.stem)
+            else:
+                preview_wem = main_wem
+                warnings.append("no preview WEM supplied; reusing main WEM")
+            vol_main = volume_mod.compute(args.stem)
+            return main_wem, preview_wem, vol_main, vol_preview if args.audio_wem_preview else vol_main
+
+        import numpy as np
+        import soundfile as sf
+
+        padded = run_dir / "audio_padded.wav"
+        pad_frames = int(round(lead_in.pad_s * sr))
+        sf.write(str(padded), np.concatenate((np.zeros(pad_frames, dtype=np.float32), y)), sr)
+        main_wem = run_dir / "audio.wem"
+        wwise.convert(padded, main_wem, timeout_s=args.wwise_timeout)
+        preview_start = args.preview_start if args.preview_start is not None else song_length * 0.25
+        preview_wav = run_dir / "audio_preview.wav"
+        wwise.preview_excerpt(padded, preview_start, preview_wav)
+        preview_wem = run_dir / "audio_preview.wem"
+        wwise.convert(preview_wav, preview_wem, timeout_s=args.wwise_timeout)
+        return main_wem, preview_wem, volume_mod.compute(padded), volume_mod.compute(preview_wav)
+
+    main_wem, preview_wem, vol_main, vol_preview = stage("wem", _wem)  # type: ignore[misc]
+
+    # --- package ---
+    artist = args.artist or "Unknown"
+    title = args.title or Path(args.stem).stem
+    key = meta.dlc_key(artist, title, audio_sha, override=args.dlc_key)
+
+    def _package() -> Path:
+        from .package import build as package_build
+        from .package.ids import load_or_draw
+        from .types import ArrangementInput, Project
+
+        bank_ids, persistent_id, master_id = load_or_draw(work_root, key, new_ids=args.new_ids)
+        tone = run_dir / "tone.json"
+        arrangement.write_tone(tone, arrangement.default_tone(args.instrument, key))
+        package_meta = Meta(
+            artist=artist, title=title, album=args.album or "a2rs",
+            year=args.year if args.year is not None else time.gmtime().tm_year,
+            dlc_key=key, art=args.art,
+            preview_start=args.preview_start if args.preview_start is not None else song_length * 0.25,
+            arrangement_name="Bass" if args.instrument == "bass" else "Lead",
+        )
+        project = Project(
+            meta=package_meta,
+            arrangements=[ArrangementInput(
+                xml=xml_path, tone=tone, persistent_id=persistent_id, master_id=master_id,
+                route_mask=4 if args.instrument == "bass" else 1,
+            )],
+            wem_main=main_wem, wem_preview=preview_wem,
+            volume_main=vol_main, volume_preview=vol_preview,
+        )
+        out_root = Path(args.out)
+        out_root.mkdir(parents=True, exist_ok=True)
+        staging = out_root / f".{key.lower()}-package.tmp"
+        shutil.rmtree(staging, ignore_errors=True)
+        try:
+            staged_psarc = package_build.build(project, staging, ids=bank_ids)
+            final_psarc = out_root / staged_psarc.name
+            io_atomic_write(final_psarc, staged_psarc.read_bytes())
+        except A2RSError:
+            raise
+        except Exception as exc:
+            raise PackageError(f"package build failed: {exc}") from exc
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+        return final_psarc
+
+    psarc: Path = stage("package", _package)  # type: ignore[assignment]
+
+    if report is None:
+        report = {
+            "schema_version": 1,
+            "provenance": provenance_collect({**prov_cli, "params_path": params_path()}),
+            "warnings": warnings,
+            "stages": stage_times,
+        }
+
+    def _write_final_report(verify_ok: bool, checks: list[dict[str, object]] | None = None) -> None:
+        assert report is not None
+        report["package"] = {
+            "path": str(psarc), "verify_ok": verify_ok,
+            "checks": checks or [],
+        }
+        report["warnings"] = warnings
+        report["stages"] = stage_times
+        payload = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        io_atomic_write(run_dir / "report.json", payload)
+        if run_dir != work_root:
+            io_atomic_write(work_root / "report.json", payload)
+
+    # --- verify: a failed check or injected fault keeps the package ---
+    from .verify import run as verify_run
+
+    try:
+        verification = stage("verify", lambda: verify_run(psarc, xml_path))
+        if not verification.ok:
+            failed = [c.id for c in verification.checks if not c.passed]
+            raise VerifyError("package verification failed: " + ", ".join(failed))
+    except Exception:
+        _write_final_report(False)
+        raise
+
+    checks = [{"id": c.id, "passed": c.passed, "detail": c.detail}
+              for c in verification.checks]
+    _write_final_report(True, checks)
+    return psarc
 
 
 def params_path() -> str:

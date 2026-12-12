@@ -1,8 +1,8 @@
 {
   "plan_version": "3.9",
-  "updated_utc": "2026-12-12T19:00:00Z",
+  "updated_utc": "2026-12-13T00:48:00Z",
   "status": "IN_PROGRESS",
-  "awaiting": null,
+  "awaiting": "DEV-039/DEV-040 minimal frozen-test repair rulings",
   "phases": {
     "0": "intake defaults adopted; G-000 passed (proceed)",
     "1": "research rounds 1-3 logged (rounds 4-5 invalid, DEV-003); spikes S1-S3, S5, S6, S8-S12",
@@ -129,6 +129,11 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "a2rs/verify.py: capped TOC reader (declared-length 512MB per-entry + cumulative caps before decompression, per-block inflate, defusedxml for XML; corrupt input -> failed toc report, never raised), checks toc/entries (graph + manifest vs entry list, basename agreement for upstream virtual paths)/sng_counts/lengths/note_times/banks/key; green end-to-end on built packages. build() now assembles <key>_p.psarc via vendored writer (raw SNG entries, D-003; tree SNGs via vendored encrypt_sng zero-IV matching oracle bytes) and returns the PSARC path. T-060, T-053c, T-063, T-064, T-077, T-068 green (psarcjs 1.3.2 installed, lock at tools/crosscheck/package-lock.json, node_modules git-ignored); crosscheck.yml + audit.yml + SECURITY.md + scripts/audit_waivers.py. sng.from_xml re-attaches per-level chords (vendored 0x0L Level struct predates the chords array). DEV-036a/DEV-037a human-authorised frozen repairs applied and re-frozen (T-062 XML notes + chord entities; T-061 symmetric WEM placeholder expectations). DEV-038a accepted pillow 13.0.0 lock upgrade plus justified TF-pinned keras/protobuf and setuptools waivers; T-061, T-062 and T-054 green."
+    },
+    "S-025": {
+      "status": "blocked(human)",
+      "date": "2026-12-13",
+      "notes": "Post-XML wem/package/verify stages implemented: WEM sample-count duration, event-replay silence handling, main/preview WEM selection or padded-Wwise conversion, ID reuse/new IDs, default tones and volumes, atomic final PSARC, report package.verify_ok on success/fault, auto-resume. Product fixes: generated section end-bar max, default phrase difficulty 0, portable DXT1 fallback, events_raw.json work-root mirror. T-075b and all T-078 green; T-025 builds and verifies but frozen helper returns 0.75s from dummy data/channels (DEV-039 proposed repair). Full suite 147 passed; remaining failures T-025 DEV-039, T-040 human benchmark, T-070 frozen generator ignores 240s argument (DEV-040 proposed repair)."
     }
   },
   "freeze": {
