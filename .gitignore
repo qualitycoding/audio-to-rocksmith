@@ -52,6 +52,8 @@ tests/fixtures/generated/**
 a2rs/_vendor/res/*
 !a2rs/_vendor/res/default_tone_guitar.json
 !a2rs/_vendor/res/default_tone_bass.json
+!a2rs/_vendor/res/rsenumerable_root.flat
+!a2rs/_vendor/res/rsenumerable_song.flat
 a2rs/_vendor/wwise_templates/
 
 # .NET build artifacts (local/CI)

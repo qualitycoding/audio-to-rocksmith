@@ -1,6 +1,6 @@
 {
   "plan_version": "3.9",
-  "updated_utc": "2026-12-12T00:00:00Z",
+  "updated_utc": "2026-12-12T19:00:00Z",
   "status": "IN_PROGRESS",
   "awaiting": null,
   "phases": {
@@ -114,6 +114,11 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "a2rs/sng/ port (reader 578 + convert 978 + fsharp_hash 142 lines); exact F# Note.hash reproduction; T-067 9/9 green after DEV-032a frozen repair (chord-ID order + D-016 hash exclusion); _io strip in Song.parse; oracle XML staging in fetch_refs.sh; C-027 actual counts recorded"
+    },
+    "S-022": {
+      "status": "done",
+      "date": "2026-12-12",
+      "notes": "Ported a2rs/package: bnk (byte-exact vs oracle except 4 pre-declared-volatile internal parent-bus bytes; DEV-033), xblock+c14n shim, manifest+hsan (match oracles exactly for guitar/bass/capo incl. Chords/Techniques maps, Tone DTO, DNA times, difficulties), graph (matches modulo pre-declared UUID/LLID; DEV-034), showlights (matches modulo random fog notes), volume/appid/toolkit/ids, dds (ImageMagick DXT1 + placeholder), build (full package tree + packed SNG writer), _vendor/res rsenumerable flats + LICENSE. T-069 2/2, T-073 3/3, T-075a green; T-066 fresh-ids green; T-074 manifest green for flat_guitar/flat_capo2, hsan/appid/toolkit all green. Suite: 122 passed / 28 failed, all failures mapped to DEV-033/DEV-034 (awaiting human ruling) or later stages (S-023 Wwise, S-024 verify, S-025 glue, T-040/T-070)."
     }
   },
   "freeze": {

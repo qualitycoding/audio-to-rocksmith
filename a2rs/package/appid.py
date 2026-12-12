@@ -1,6 +1,8 @@
-"""a2rs.package.appid — interface stub (D-002). Implemented in S-022."""
+"""a2rs.package.appid — appid.appid content (D-010, D-026 item 14)."""
+
+from __future__ import annotations
 
 
 def create() -> str:
-    """-> appid.appid content (D-026 item 14)."""
-    raise NotImplementedError
+    """Return the fixed Rocksmith 2014 AppId (Cherub Rock)."""
+    return "248750"
