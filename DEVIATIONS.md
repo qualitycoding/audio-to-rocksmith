@@ -608,3 +608,33 @@ Re-frozen per R8; T-066 7/7 green for all three cases, both banks.
 
 Both repairs are one-helper changes; no oracle bytes are regenerated and the
 R8 re-freeze command is unchanged in form.
+
+
+## DEV-035 (2026-12-12, S-023) — T-076: `_check_wem_header` reads fmt fields at the wrong offsets
+
+**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+
+`tests/test_T076_wwise_selftest.py` (frozen) validates the converted WEM with
+`fmt = data.index(b"fmt ")` then reads channels at `fmt + 6` and sample rate at
+`fmt + 8`. The recorded Wwise WEM layout (see the committed
+`tests/fixtures/generated/stub_42.48.wem`, "recorded from the MIT fixture
+BWV0573_wwise.wem", and `make_stub_wem.py`) is `RIFF size WAVE "fmt " <u32
+chunk size = 66> <u16 wFormatTag = -1> <u16 channels = 2> <u32 rate = 48000>
+…`, i.e. channels sit at `fmt + 10` and rate at `fmt + 12`. At `fmt + 6` the
+bytes are the upper half of the 4-byte chunk-size field, which is zero.
+
+Consequences: the frozen check fails on the committed stub itself
+(`channels == 0`, `rate == 0x0002FFFF`) and on any conforming output —
+verified for the S-023 converter, which produces a byte-correct WEM
+(`channels == 2` at `fmt + 10`, `rate == 48000` at `fmt + 12`, `u32@40 == 3`
+after the `Wwise.fs fixHeader` write). The `u32@40 == 3` part of the check is
+consistent with the recorded layout and needs no change.
+
+**Proposed minimal frozen repair (awaiting human ruling):** in
+`tests/test_T076_wwise_selftest.py::_check_wem_header`, read channels at
+`fmt + 10` and sample rate at `fmt + 12` (matching the recorded Wwise header
+layout that the stub generator already documents). No other change; no oracle
+bytes touched.
+
+Meanwhile T-050 (2/2) is green, and the S-023 converter is verified
+end-to-end against the fake console at the correct offsets (see above).

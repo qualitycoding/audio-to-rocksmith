@@ -119,6 +119,11 @@
       "status": "done",
       "date": "2026-12-12",
       "notes": "Ported a2rs/package: bnk, xblock+c14n shim, manifest+hsan, graph, showlights, volume/appid/toolkit/ids, dds, build, _vendor/res rsenumerable flats. DEV-033a/DEV-034a human-authorised frozen repairs applied (oracle_ids reads internal parent-bus id from oracle BNK sound body; T-074 bass oracle filename from route_mask; masks mask_xml_bytes masks graph UUID/LLID), re-frozen per R8. T-066 7/7, T-074 6/6 green. Suite: 132 passed / 18 failed, all failures mapped to later stages (S-023 Wwise T-050/T-076, S-024 verify T-053c/T-054/T-060-T-062/T-068, S-025 glue T-025/T-075b/T-078, T-040 blocked benchmark, T-070 perf)."
+    },
+    "S-023": {
+      "status": "done",
+      "date": "2026-12-12",
+      "notes": "a2rs/assets.py (asset_dir/path, InputError 'run a2rs fetch-assets') + a2rs/wwise.py per D-019 (finder: WWISEROOT first every OS, platform search unless A2RS_WWISE_SEARCH=none, newest supported year; seams A2RS_WWISE_CONSOLE/VERSION/RUNNER; fake console materialised when override path missing, D-025 12; template via assets.path, tolerated only in fake-seam mode; 48k stereo PCM_16 resample via soundfile+scipy; arg-list invocation, 600s timeout, spawn/timeout/nonzero -> WwiseFailed 12, unreadable input -> WwiseFailed 12; .cache/Windows/SFX WEM copy + fixHeader u32 3 @40) + preview_excerpt (28s, 2.5/3.0s fades, D-023 25). T-050 2/2 green. Converter verified byte-correct vs recorded Wwise layout (channels fmt+10, rate fmt+12, u32@40==3). T-076 blocked: frozen _check_wem_header reads fmt+6/fmt+8 (fails even on committed stub) -> DEV-035 awaiting human ruling. scripts/wwise_selftest.py stub already conforms (stdlib+soundfile via a2rs.wwise). research/spikes/S7-wwise/README.md written with empty result table + C-040 line for human hosts."
     }
   },
   "freeze": {
