@@ -641,7 +641,7 @@ end-to-end against the fake console at the correct offsets (see above).
 
 ## DEV-036 (2026-12-12, S-024) — T-062: note-count assertion contradicts the oracle SNG
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-036a (2026-12-12, human-authorised).**
 
 `tests/test_T062_sng_counts.py` (frozen) asserts the SNG max-level note count
 equals the XML `<note>` count. The SNG conversion (F# `XmlToSngLevel`, ported
@@ -657,15 +657,13 @@ re-attaches the converted chords to each level of `sng.from_xml` output (the
 vendored struct drops them on build, so packing/T-067 are unaffected) and
 `len(top["chords"]) == n_chords` (4 == 4) now holds.
 
-**Proposed minimal frozen repair (awaiting human ruling):** count XML entities
-(notes + chords) on the left-hand side, i.e.
-`assert len(sng_notes) == n_notes + n_chords`, keeping the chords assertion as
-frozen. One-line change; consistent with the oracle binary and with
-`a2rs.verify`'s `sng_counts` check (implemented the same way in S-024).
+**Ruled repair — DEV-036a (human-authorised 2026-12-12):** applied as proposed:
+`assert len(sng_notes) == n_notes + n_chords` (XML notes + chord entities),
+keeping the chords assertion as frozen. Re-frozen per R8; T-062 green.
 
 ## DEV-037 (2026-12-12, S-024) — T-061: WEM placeholder normalisation is one-sided
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-037a (2026-12-12, human-authorised).**
 
 `tests/test_T061_psarc_entries.py` (frozen) normalises *built* entries
 `audio/windows/<digits>.wem` to the single token `audio/windows/<fileid>.wem`,
@@ -687,9 +685,13 @@ tokens; both files stay frozen but consistent with the test), or
 Preference: (a) — the expected files then describe any build (oracle-ids or
 fresh-ids), matching the test's stated purpose.
 
+**Ruled repair — DEV-037a (human-authorised 2026-12-12):** applied option (a):
+replaced the two literal WEM names in each expected JSON with the single
+`audio/windows/<fileid>.wem` token. Re-frozen per R8; T-061 green.
+
 ## DEV-038 (2026-12-12, S-024) — T-054: HIGH/CRITICAL advisories in the pinned lock
 
-**Status: ESCALATED(human) — R7 high/critical route.**
+**Status: RESOLVED — DEV-038a (2026-12-12, human-authorised).**
 
 `pip-audit -r requirements-linux.lock` reports 58 advisories (44 pillow,
 11 keras, 2 setuptools, 1 protobuf; severities looked up by hand from
@@ -710,3 +712,10 @@ ruling:
 Ruling options: (1) authorise the pillow 13.0.0 lock upgrade plus waivers for
 the TF-pinned keras/protobuf pins; or (2) waive all with the documented
 threat-model justification (single-user local CLI).
+
+**Ruled repair — DEV-038a (human-authorised 2026-12-12):** accepted option (1).
+Upgraded pillow to 13.0.0 and regenerated its lock hashes; retained only the
+TF-pinned keras/protobuf and setuptools waivers, each justified by severity and
+the local-CLI threat model in SECURITY.md. Pillow Image/ImageDraw smoke test,
+`scripts/audit_waivers.py`, and T-054 green with the virtual environment on
+`PATH` (16 ignored advisories, none un-waived).

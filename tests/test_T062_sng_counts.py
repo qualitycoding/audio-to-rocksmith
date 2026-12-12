@@ -28,5 +28,5 @@ def test_T062_sng_counts_match_xml():
     top = max(levels_sng, key=lambda l: len(l["notes"]) if isinstance(l, dict) else len(l.notes))
     sng_notes = top["notes"] if isinstance(top, dict) else top.notes
     sng_chords = top["chords"] if isinstance(top, dict) else top.chords
-    assert len(sng_notes) == n_notes
+    assert len(sng_notes) == n_notes + n_chords  # SNG notes fold chord entities (DEV-036a)
     assert len(sng_chords) == n_chords

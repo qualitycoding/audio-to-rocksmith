@@ -128,17 +128,17 @@
     "S-024": {
       "status": "done",
       "date": "2026-12-12",
-      "notes": "a2rs/verify.py: capped TOC reader (declared-length 512MB per-entry + cumulative caps before decompression, per-block inflate, defusedxml for XML; corrupt input -> failed toc report, never raised), checks toc/entries (graph + manifest vs entry list, basename agreement for upstream virtual paths)/sng_counts/lengths/note_times/banks/key; green end-to-end on built packages. build() now assembles <key>_p.psarc via vendored writer (raw SNG entries, D-003; tree SNGs via vendored encrypt_sng zero-IV matching oracle bytes) and returns the PSARC path. T-060, T-053c, T-063, T-064, T-077, T-068 green (psarcjs 1.3.2 installed, lock at tools/crosscheck/package-lock.json, node_modules git-ignored); crosscheck.yml + audit.yml + SECURITY.md (LOW/MODERATE waivers, severities hand-looked-up from OSV/GHSA) + scripts/audit_waivers.py. sng.from_xml re-attaches per-level chords (vendored 0x0L Level struct predates the chords array). BLOCKED(human): DEV-036 (T-062 notes assertion contradicts oracle SNG: 17=13+4), DEV-037 (T-061 one-sided WEM placeholder normalisation), DEV-038 (T-054: 58 advisories; HIGH/CRITICAL pillow-major/keras/protobuf escalation)."
+      "notes": "a2rs/verify.py: capped TOC reader (declared-length 512MB per-entry + cumulative caps before decompression, per-block inflate, defusedxml for XML; corrupt input -> failed toc report, never raised), checks toc/entries (graph + manifest vs entry list, basename agreement for upstream virtual paths)/sng_counts/lengths/note_times/banks/key; green end-to-end on built packages. build() now assembles <key>_p.psarc via vendored writer (raw SNG entries, D-003; tree SNGs via vendored encrypt_sng zero-IV matching oracle bytes) and returns the PSARC path. T-060, T-053c, T-063, T-064, T-077, T-068 green (psarcjs 1.3.2 installed, lock at tools/crosscheck/package-lock.json, node_modules git-ignored); crosscheck.yml + audit.yml + SECURITY.md + scripts/audit_waivers.py. sng.from_xml re-attaches per-level chords (vendored 0x0L Level struct predates the chords array). DEV-036a/DEV-037a human-authorised frozen repairs applied and re-frozen (T-062 XML notes + chord entities; T-061 symmetric WEM placeholder expectations). DEV-038a accepted pillow 13.0.0 lock upgrade plus justified TF-pinned keras/protobuf and setuptools waivers; T-061, T-062 and T-054 green."
     }
   },
   "freeze": {
-    "hash": "292edbd34bc632044ecd8f3ab6bb86c8c70b27dbcca986f90baec4f0e15013a1",
+    "hash": "cbeef8b9df84adbd80552913f43121cf6161aeda33a4cbcb6532f0420c506326",
     "date": "2026-12-12",
     "files": 173
   },
   "env": {
     "locks": {
-      "linux": "aaab4e5d27b0ad77738a9752e5dac984b761d7a5e754f62f9fa5b59a5fcc8369",
+      "linux": "42741205249bf59044ab811380ce6751193edbc00601fa0e0381ec0475bf6ba2",
       "win": "0f89eea2205227be769a44c04e521cf54aadae35297f5fdd07cb6598dc75aa2d",
       "mac": "4c167b9891eea5fcb724e6ec190fd9c887024bfe59f3295b413648355cf00818",
       "dev": "e7541005f9d06e50c901f8554d1ec3fd75729d941b15cdc6b898e45cdcf0efc5",
