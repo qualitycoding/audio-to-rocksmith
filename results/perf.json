@@ -1,0 +1,14 @@
+[
+  {
+    "case": "t070",
+    "seconds": 6.832256619999981,
+    "peak_rss_mb": 1488.21484375,
+    "machine": "local"
+  },
+  {
+    "case": "t070",
+    "seconds": 7.02329520699999,
+    "peak_rss_mb": 1240.4921875,
+    "machine": "local"
+  }
+]

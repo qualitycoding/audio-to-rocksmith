@@ -66,9 +66,15 @@ def wem_duration(path: Path) -> float:
 
 
 def main() -> int:
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "generated" / "stub_42.48.wem"
+    if len(sys.argv) > 2:
+        duration_s = float(sys.argv[1])
+        out = Path(sys.argv[2])
+    else:
+        duration_s = 42.48
+        out = Path(__file__).parent / "generated" / "stub_42.48.wem"
     out.parent.mkdir(parents=True, exist_ok=True)
-    blob = build()
+    blob = bytearray(build())
+    struct.pack_into("<I", blob, 0x2C, round(duration_s * SAMPLE_RATE))
     out.write_bytes(blob)
     print(f"wrote {out} ({len(blob)} bytes, {wem_duration(out):.2f} s)")
     return 0

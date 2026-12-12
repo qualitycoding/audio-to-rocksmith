@@ -722,7 +722,7 @@ the local-CLI threat model in SECURITY.md. Pillow Image/ImageDraw smoke test,
 
 ## DEV-039 (2026-12-13, S-025) — T-025: frozen WEM duration helper contradicts the recorded stub layout
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-039a (2026-12-13, human-authorised).**
 
 The build now succeeds, `verify_run(psarc, work/arrangement.xml).ok` is true, and
 T-078 plus T-075b are green. Only the final assertion in frozen
@@ -742,9 +742,13 @@ return calculation in the test helper to read
 `pytest.approx(42.48, abs=0.001)` (or compare `round(..., 2) == 42.48`). No
 product or fixture bytes need changing. Do not re-freeze until authorised.
 
+**Ruled repair — DEV-039a (human-authorised 2026-12-13):** the helper now reads
+the sample count at `fmt+32` and returns its ratio to the sample rate rounded to
+two decimals. Re-frozen per R8; T-025 green.
+
 ## DEV-040 (2026-12-13, S-032) — T-070: frozen stub generator ignores its duration argument
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-040a (2026-12-13, human-authorised).**
 
 `tests/test_T070_perf.py::_stub240` invokes
 `make_stub_wem.py 240 <tmp>/stub_240.wem`, matching the generator's documented
@@ -761,3 +765,8 @@ build the normal stub, and overwrite the sample-count u32 at `0x2C` with
 `round(duration_s * SAMPLE_RATE)` before writing. This uses the generator's own
 recorded duration oracle and does not alter the committed 42.48 s stub. Do not
 re-freeze until authorised.
+
+**Ruled repair — DEV-040a (human-authorised 2026-12-13):** two CLI arguments now
+select duration and output path; the sample-count field at `0x2C` is regenerated
+for that duration. Re-frozen per R8; T-070 green in 6.83 s with 1488.2 MB peak
+RSS, recorded in `results/perf.json`.

@@ -21,11 +21,9 @@ def _wem_seconds(path: Path) -> float:
     # RIFF/fmt : sample rate at fmt chunk, sample count field recorded by S-005
     fmt = data.index(b"fmt ")
     (sample_rate,) = struct.unpack_from("<I", data, fmt + 12)
-    # data chunk size / block align
-    dpos = data.index(b"data")
-    (data_size,) = struct.unpack_from("<I", data, dpos + 4)
-    block_align = struct.unpack_from("<H", data, fmt + 10)[0]
-    return data_size / (sample_rate * block_align)
+    # Wwise sample count at fmt payload +24 (file offset 0x2C), not dummy data.
+    (sample_count,) = struct.unpack_from("<I", data, fmt + 32)
+    return round(sample_count / sample_rate, 2)
 
 
 def test_T025_package_and_verify(tmp_path: Path):
