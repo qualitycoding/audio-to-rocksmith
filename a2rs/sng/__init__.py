@@ -20,4 +20,11 @@ def from_xml(xml: ET.Element):
 
     arrangement = read_arrangement(xml)
     song = xml_to_sng(arrangement)
-    return Song.parse(Song.build(song))
+    container = Song.parse(Song.build(song))
+    # The vendored 0x0L Level struct predates the per-level chords array the F#
+    # format carries (XmlToSngLevel), so Song.build drops it; re-attach the
+    # converted chords for callers that read them (T-062). Packing is unaffected:
+    # the construct ignores the extra key on build.
+    for lvl, src in zip(container["levels"], song["levels"]):
+        lvl["chords"] = src["chords"]
+    return container

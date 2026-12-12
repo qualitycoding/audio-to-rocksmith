@@ -1,0 +1,85 @@
+# Cross-check job (T-068, C-023): an a2rs-built package is read by an
+# independent implementation, psarcjs (Node). The Python job builds a package
+# from the flat_guitar oracle XML plus the stub WEM and uploads it; the Node
+# job installs psarcjs@1.3.2 (--ignore-scripts, native image module stubbed as
+# in spike S6) and runs the frozen tools/crosscheck/check.js contract:
+#   node tools/crosscheck/check.js <psarc> <expected.sng> <entries.json> [--sub name=value]...
+name: crosscheck
+
+on:
+  push:
+    branches: [impl/main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install runtime deps
+        run: pip install -r requirements.lock -r requirements-linux.lock
+
+      - name: Fetch pinned refs (oracle XML)
+        run: bash scripts/fetch_refs.sh
+
+      - name: Stage the flat_guitar oracle XML
+        run: |
+          mkdir -p tests/oracle/xml
+          cp tests/fixtures/rsnet/tests/Rocksmith2014.DLCProject.Tests/fix_instrumental.xml tests/oracle/xml/flat_guitar.xml
+
+      - name: Build the cross-check package
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          from a2rs.package.build import build
+          from a2rs.package.ids import load_or_draw
+          from a2rs.types import ArrangementInput, Meta, Project
+          from tests.helpers import project_loader
+          project = project_loader.load_project("flat_guitar")
+          out = Path("crosscheck")
+          build(project, out)
+          EOF
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: crosscheck-package
+          path: crosscheck/
+
+  psarcjs:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install psarcjs 1.3.2 (pinned lock, scripts disabled)
+        run: |
+          cp tools/crosscheck/package-lock.json package-lock.json
+          npm ci --ignore-scripts
+
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: crosscheck-package
+          path: crosscheck/
+
+      - name: Run check.js contract
+        run: |
+          KEY=$(ls crosscheck/*_p.psarc | head -1)
+          node tools/crosscheck/check.js "$KEY" \
+            crosscheck/songs/bin/generic/*.sng \
+            tests/expected/psarc_entries_guitar.json

@@ -637,3 +637,76 @@ already documents). Re-frozen per R8; T-076 fake-console green, T-050 2/2 green.
 
 Meanwhile T-050 (2/2) is green, and the S-023 converter is verified
 end-to-end against the fake console at the correct offsets (see above).
+
+
+## DEV-036 (2026-12-12, S-024) — T-062: note-count assertion contradicts the oracle SNG
+
+**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+
+`tests/test_T062_sng_counts.py` (frozen) asserts the SNG max-level note count
+equals the XML `<note>` count. The SNG conversion (F# `XmlToSngLevel`, ported
+1:1 in S-021) folds chord entities into the notes array, and the **oracle SNG
+itself** shows this: `flat_guitar` XML max level has 13 notes + 4 chords, while
+the oracle binary (`tests/oracle/sng/flat_guitar.sng`, T-067 ground truth) has
+**17 notes** and no per-level chords array (the vendored 0x0L `Level` struct
+has no `chords` member and parses every oracle byte-exactly, T-067 9/9). The
+frozen assertion `len(sng_notes) == n_notes` therefore fails against the
+project's own oracle under any correct implementation. The companion
+assertion needs the level container to carry a `chords` key; S-024 already
+re-attaches the converted chords to each level of `sng.from_xml` output (the
+vendored struct drops them on build, so packing/T-067 are unaffected) and
+`len(top["chords"]) == n_chords` (4 == 4) now holds.
+
+**Proposed minimal frozen repair (awaiting human ruling):** count XML entities
+(notes + chords) on the left-hand side, i.e.
+`assert len(sng_notes) == n_notes + n_chords`, keeping the chords assertion as
+frozen. One-line change; consistent with the oracle binary and with
+`a2rs.verify`'s `sng_counts` check (implemented the same way in S-024).
+
+## DEV-037 (2026-12-12, S-024) — T-061: WEM placeholder normalisation is one-sided
+
+**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+
+`tests/test_T061_psarc_entries.py` (frozen) normalises *built* entries
+`audio/windows/<digits>.wem` to the single token `audio/windows/<fileid>.wem`,
+but the frozen `tests/expected/psarc_entries_{guitar,bass}.json` list **both**
+oracle WEM names literally (`1571281110.wem`, `78027800.wem` / `1317607406.wem`,
+`186413131.wem`). With two WEMs per package the built side always collapses to
+one token, so `entries == expected` can never hold — verified with a build that
+uses the oracle ids and produces exactly the oracle WEM names (T-077 confirms
+the ids). D-028 item 20's "placeholder tokens" intent is satisfied by the
+built-side normaliser; the expected file was evidently written with the
+recorded names instead of the token.
+
+**Proposed minimal frozen repair (awaiting human ruling), either:**
+(a) replace the two literal WEM lines in each expected JSON with the single
+line `"audio/windows/<fileid>.wem"` (honours D-028 item 20 placeholder
+tokens; both files stay frozen but consistent with the test), or
+(b) apply the same WEM normalisation to the `expected` set inside the test
+(one-line change).
+Preference: (a) — the expected files then describe any build (oracle-ids or
+fresh-ids), matching the test's stated purpose.
+
+## DEV-038 (2026-12-12, S-024) — T-054: HIGH/CRITICAL advisories in the pinned lock
+
+**Status: ESCALATED(human) — R7 high/critical route.**
+
+`pip-audit -r requirements-linux.lock` reports 58 advisories (44 pillow,
+11 keras, 2 setuptools, 1 protobuf; severities looked up by hand from
+OSV/GitHub Advisories on 2026-12-12 — see SECURITY.md). R7: upgrade within the
+lock if compatible, else waive, escalating high/critical. LOW/MODERATE
+advisories are waived in `SECURITY.md` with justifications (TF-pinned
+transitive deps; a2rs has no untrusted-model-load or untrusted-protobuf
+surface). The following are **not** waived, so T-054 stays red pending a
+ruling:
+
+- pillow 12.3.0 -> 13.0.0 fixes all 44 pillow advisories but is a **major**
+  bump requiring lock hash regeneration and a re-verified stack; direct a2rs
+  use is `pipeline.py`'s pianoroll ImageDraw only.
+- keras HIGH (GHSA-36fq-jgmw-4r9c, GHSA-hjqc-jx6g-rwp9, PYSEC-2026-2324,
+  PYSEC-2026-2547, PYSEC-2026-3631, PYSEC-2026-3634) and protobuf HIGH
+  (PYSEC-2026-1805) are TF-pinned with no compatible in-lock upgrade.
+
+Ruling options: (1) authorise the pillow 13.0.0 lock upgrade plus waivers for
+the TF-pinned keras/protobuf pins; or (2) waive all with the documented
+threat-model justification (single-user local CLI).

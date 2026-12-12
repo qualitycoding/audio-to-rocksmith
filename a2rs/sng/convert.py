@@ -902,12 +902,22 @@ def convert_level(accu: AccuData, pi_times: list, xml: R.Arrangement, xml_level:
             avg = 0.0
         average_notes.append(avg)
 
+    chords = [
+        {
+            "time": _f32(c.time / 1000.0),  # XML time code ms -> seconds
+            "chordId": c.chord_id,
+            "accent": bool(c.mask & 0b10),
+        }
+        for c in xml_level.chords
+    ]
+
     return {
         "difficulty": difficulty,
         "anchors": anchors,
         "anchor_extensions": accu.anchor_extensions[difficulty],
         "fingerprints": [hand_shapes, arpeggios],
         "notes": notes,
+        "chords": chords,
         "averageNotesPerIter": average_notes,
         "notesInIterCountNoIgnored": accu.notes_in_pi_excl[difficulty],
         "notesInIterCount": accu.notes_in_pi_all[difficulty],

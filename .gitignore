@@ -59,3 +59,7 @@ a2rs/_vendor/wwise_templates/
 # .NET build artifacts (local/CI)
 [Bb]in/
 [Oo]bj/
+node_modules/
+tests/oracle/xml/fix_*.xml
+^240$
+/240

@@ -1,17 +1,15 @@
-"""a2rs.package.build — package tree assembly (S-022, D-010).
+"""a2rs.package.build — package tree + PSARC assembly (S-022/S-024, D-010).
 
 Writes the PC package entries for ``project`` into ``out_dir`` (the unpacked
-PSARC layout used by the oracles and by ``a2rs verify`` in S-024).  ``ids``
-may be ``None`` to draw fresh bank ids (D-028 item 18); pass the oracle ids to
-reproduce an oracle package byte-for-byte.
+PSARC layout used by the oracles and by ``a2rs verify``) and assembles
+``<dlc_key>_p.psarc`` with the vendored writer (D-003).  ``ids`` may be
+``None`` to draw fresh bank ids (D-028 item 18); pass the oracle ids to
+reproduce an oracle package byte-for-byte.  Returns the PSARC path.
 """
 
 from __future__ import annotations
 
 import json
-import secrets
-import struct
-import zlib
 from pathlib import Path
 
 from a2rs._vendor.rocksmith.sng import Song as _SongIO
@@ -22,18 +20,12 @@ from a2rs.types import BnkIds, Project
 from . import appid, dds, graph, hsan, ids as ids_mod, manifest, showlights, toolkit, xblock
 from .bnk import write as bnk_write
 
-_SNG_MAGIC = struct.pack("<II", 74, 3)
-_SNG_TRAILER = bytes(56)
 
 
 def _save_packed(song, path: Path) -> None:
-    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    from a2rs._vendor.rocksmith.crypto import encrypt_sng
 
-    plain = _SongIO.build(song)
-    payload = struct.pack("<I", len(plain)) + zlib.compress(plain, zlib.Z_BEST_COMPRESSION)
-    iv = secrets.token_bytes(16)
-    enc = Cipher(algorithms.AES(WIN_KEY), modes.CTR(iv)).encryptor()
-    path.write_bytes(_SNG_MAGIC + iv + enc.update(payload) + enc.finalize() + _SNG_TRAILER)
+    path.write_bytes(encrypt_sng(_SongIO.build(song), WIN_KEY))
 
 
 def _arrangement_name(arr) -> str:
@@ -87,12 +79,18 @@ def build(project: Project, out_dir: Path, ids: BnkIds | None = None) -> Path:
 
     # arrangements: sng + manifest entries
     manifest_dir = f"manifests/songs_dlc_{key}"
+    raw_sngs: dict[str, bytes] = {}
     for arr in project.arrangements:
         name = _arrangement_name(arr)
-        sng_path = out_dir / f"songs/bin/generic/{key}_{name}.sng"
+        sng_rel = f"songs/bin/generic/{key}_{name}.sng"
+        sng_path = out_dir / sng_rel
         sng_path.parent.mkdir(parents=True, exist_ok=True)
         import xml.etree.ElementTree as ET
-        _save_packed(from_xml(ET.parse(Path(arr.xml)).getroot()), sng_path)
+        container = from_xml(ET.parse(Path(arr.xml)).getroot())
+        _save_packed(container, sng_path)
+        # PSARC SNG entries are the raw container bytes (D-003: the writer
+        # encrypts them itself; pre-encrypting would double-encrypt).
+        raw_sngs[sng_rel] = _SongIO.build(container)
         entry = manifest.create(project, arr)
         put(f"{manifest_dir}/{key}_{name}.json",
             (json.dumps(entry, indent=2, sort_keys=True) + "\n").encode("utf-8"))
@@ -111,4 +109,20 @@ def build(project: Project, out_dir: Path, ids: BnkIds | None = None) -> Path:
         "dlc_key": project.meta.dlc_key,
     }, indent=2, sort_keys=True) + "\n").encode("utf-8"))
 
-    return out_dir
+    # assemble the PSARC (vendored writer, D-003)
+    from a2rs._vendor.rocksmith.psarc import _PSARC
+
+    content: dict[str, bytes] = {}
+    for f in sorted(out_dir.rglob("*")):
+        if not f.is_file() or f.name.endswith("_p.psarc"):
+            continue
+        rel = f.relative_to(out_dir).as_posix()
+        if rel == "ids.json" or rel.startswith("work/"):
+            continue
+        content[rel] = f.read_bytes()
+    content.update(raw_sngs)
+    psarc_path = out_dir / f"{key}_p.psarc"
+    with psarc_path.open("wb") as fh:
+        _PSARC(True).build_stream(content, fh)
+
+    return psarc_path
