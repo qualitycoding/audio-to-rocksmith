@@ -612,7 +612,7 @@ R8 re-freeze command is unchanged in form.
 
 ## DEV-035 (2026-12-12, S-023) — T-076: `_check_wem_header` reads fmt fields at the wrong offsets
 
-**Status: BLOCKED(human) — proposed minimal frozen repair below.**
+**Status: RESOLVED — DEV-035a (2026-12-12, human-authorised).**
 
 `tests/test_T076_wwise_selftest.py` (frozen) validates the converted WEM with
 `fmt = data.index(b"fmt ")` then reads channels at `fmt + 6` and sample rate at
@@ -630,11 +630,10 @@ verified for the S-023 converter, which produces a byte-correct WEM
 after the `Wwise.fs fixHeader` write). The `u32@40 == 3` part of the check is
 consistent with the recorded layout and needs no change.
 
-**Proposed minimal frozen repair (awaiting human ruling):** in
-`tests/test_T076_wwise_selftest.py::_check_wem_header`, read channels at
-`fmt + 10` and sample rate at `fmt + 12` (matching the recorded Wwise header
-layout that the stub generator already documents). No other change; no oracle
-bytes touched.
+**Ruled repair — DEV-035a (human-authorised 2026-12-12):** applied as proposed:
+`_check_wem_header` now reads channels at `fmt + 10` and sample rate at
+`fmt + 12` (matching the recorded Wwise header layout that the stub generator
+already documents). Re-frozen per R8; T-076 fake-console green, T-050 2/2 green.
 
 Meanwhile T-050 (2/2) is green, and the S-023 converter is verified
 end-to-end against the fake console at the correct offsets (see above).

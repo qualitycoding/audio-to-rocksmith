@@ -123,11 +123,11 @@
     "S-023": {
       "status": "done",
       "date": "2026-12-12",
-      "notes": "a2rs/assets.py (asset_dir/path, InputError 'run a2rs fetch-assets') + a2rs/wwise.py per D-019 (finder: WWISEROOT first every OS, platform search unless A2RS_WWISE_SEARCH=none, newest supported year; seams A2RS_WWISE_CONSOLE/VERSION/RUNNER; fake console materialised when override path missing, D-025 12; template via assets.path, tolerated only in fake-seam mode; 48k stereo PCM_16 resample via soundfile+scipy; arg-list invocation, 600s timeout, spawn/timeout/nonzero -> WwiseFailed 12, unreadable input -> WwiseFailed 12; .cache/Windows/SFX WEM copy + fixHeader u32 3 @40) + preview_excerpt (28s, 2.5/3.0s fades, D-023 25). T-050 2/2 green. Converter verified byte-correct vs recorded Wwise layout (channels fmt+10, rate fmt+12, u32@40==3). T-076 blocked: frozen _check_wem_header reads fmt+6/fmt+8 (fails even on committed stub) -> DEV-035 awaiting human ruling. scripts/wwise_selftest.py stub already conforms (stdlib+soundfile via a2rs.wwise). research/spikes/S7-wwise/README.md written with empty result table + C-040 line for human hosts."
+      "notes": "a2rs/assets.py (asset_dir/path, InputError 'run a2rs fetch-assets') + a2rs/wwise.py per D-019 (finder: WWISEROOT first every OS, platform search unless A2RS_WWISE_SEARCH=none, newest supported year; seams A2RS_WWISE_CONSOLE/VERSION/RUNNER; fake console materialised when override path missing, D-025 12; template via assets.path, tolerated only in fake-seam mode; 48k stereo PCM_16 resample via soundfile+scipy; arg-list invocation, 600s timeout, spawn/timeout/nonzero -> WwiseFailed 12, unreadable input -> WwiseFailed 12; .cache/Windows/SFX WEM copy + fixHeader u32 3 @40) + preview_excerpt (28s, 2.5/3.0s fades, D-023 25). DEV-035a human-authorised frozen repair applied (_check_wem_header reads channels@fmt+10, rate@fmt+12 per recorded Wwise layout), re-frozen per R8. T-050 2/2, T-076 fake green. research/spikes/S7-wwise/README.md written with empty result table + C-040 line for human hosts. Suite: 135 passed / 15 failed (S-024 verify T-053c/T-054/T-060-T-062/T-068, S-025 glue T-025/T-075b/T-078, T-040 blocked, T-070 perf)."
     }
   },
   "freeze": {
-    "hash": "3cdf21c4d5d112b015a51d51d22b3069c8d9805340cf2b8fa749e0ca2822be49",
+    "hash": "292edbd34bc632044ecd8f3ab6bb86c8c70b27dbcca986f90baec4f0e15013a1",
     "date": "2026-12-12",
     "files": 173
   },

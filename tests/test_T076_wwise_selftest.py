@@ -19,8 +19,8 @@ def _check_wem_header(path: Path) -> None:
     assert data[:4] == b"RIFF"
     assert data[8:12] == b"WAVE"
     fmt = data.index(b"fmt ")
-    (channels,) = struct.unpack_from("<H", data, fmt + 6)
-    (sample_rate,) = struct.unpack_from("<I", data, fmt + 8)
+    (channels,) = struct.unpack_from("<H", data, fmt + 10)
+    (sample_rate,) = struct.unpack_from("<I", data, fmt + 12)
     assert channels == 2
     assert sample_rate == 48000
     (u32,) = struct.unpack_from("<I", data, 40)
